@@ -172,19 +172,52 @@ body.reference #frame{visibility:hidden}
 @media(max-width:660px){#frameBtn{height:23px;font-size:12px}#dimensions{display:none}.caption{justify-content:center}}
 @media(min-width:661px){.caption{container-type:inline-size}@container(max-width:330px){#dimensions{display:none}}}
 #dialog .shapeSection h3{display:none} #dialog .shapeSection{margin-top:18px}.frameList button:hover{border-color:var(--blue)}
+
+#detailBtn{background:#365cf6;color:#fff;font-size:13px;gap:5px;height:28px;padding:0 10px}
+#detailBtn:hover{background:#2649dc}
+#setup{color:#46516a;gap:6px}
+#copy{gap:7px}
+#menu{width:236px}#menu button:first-child{color:#304fc9}
+.fontTip{display:block;font-size:12px;color:#687289;margin-top:6px;line-height:1.5}
+#dialog:has(.quick){width:570px}
+.quickGrid{display:grid;grid-template-columns:1fr 1fr;gap:11px 14px}
+.quickGrid label{min-width:0;margin:0}.quickActions,.helpActions,.mailHead,.appTabs{display:flex;align-items:center;gap:8px}
+.quickActions{justify-content:flex-end;padding-top:16px;border-top:1px solid var(--line);margin-top:18px}
+.quickActions .primary,.helpActions .primary{padding-inline:20px}
+#dialog .helpActions{flex-wrap:wrap;gap:10px;margin-top:15px}
+#dialog .helpActions button{flex:auto}
+#dialog .appTabs{background:#f3f5fa;padding:4px;border-radius:11px;gap:3px;flex-wrap:wrap}
+#dialog .appTabs button{font-size:13px;flex:1;height:33px;color:#505c71}
+#dialog .appTabs button[aria-pressed=true]{background:white;color:#2347da;box-shadow:0 1px 4px #141c3818}
+#guideText{line-height:1.6;color:#334155;padding:3px}
+#dialog .mailHead{justify-content:space-between}.mailHead .row{gap:2px}.mailHead button{font-size:13px;padding-inline:10px}
+#emailPreview{width:max-content;margin:auto;max-width:none}
+#dialog .mail{background:#f6f8fc;padding:14px;max-width:100%;margin:12px auto}
+#emailPreview>table{box-shadow:0 1px 5px #10193612}
+.pasteHint{font-size:13px;line-height:1.6}
+#dialog .mailNote{margin:10px 0}
+#dialog .primary.block{font-size:15px;height:43px}
+#dialog .extraExports[open] summary{margin-bottom:13px}
+@container(max-width:435px){#dimensions{display:none}}
+@container(max-width:330px){#cardBtn,#frameBtn,#detailBtn{padding:0 5px;font-size:12px;gap:4px}#cardChip,#frameBtn b,#detailBtn svg{display:none}}
+@media(max-width:1100px){#setup{font-size:0;gap:0;padding:0 6px}#saved{display:none}}
+@media(max-width:660px){#setup{display:none}#detailBtn{height:23px;font-size:12px}.quickGrid{gap:10px}#dialog .quickGrid label{font-size:12px}.quickGrid input{padding:8px 6px}#dialog .appTabs button{font-size:12px}.mailHead .row button{font-size:0;gap:0}.caption{gap:4px}#dialog .mail{padding:6px}#copy{gap:4px}.split button{font-size:12px}}
+@media(max-width:380px){#history{gap:0}#history button{padding-inline:4px}#copy svg{display:none}#preview{padding:0 5px}}
+
+@media(max-width:380px){#cardBtn,#frameBtn,#detailBtn{font-size:11px;padding:0 6px}#cardChip,#frameBtn b,#detailBtn svg{display:none}.caption{gap:3px}.toolbar button{width:clamp(24px,7.7vw,31px)}}
 </style></head>
 <body>
 <header><div class="brand"><svg width="38" height="36" viewBox="0 0 42 38" fill="none" stroke="#365CF6" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 27C9 26 33 6 25 3C17 0 5 34 11 34C16 34 28 12 27 18L24 26Q23 29 30 23T39 23"/></svg>HueDrop</div>
 <div class="project"><input id="title" aria-label="Signature title" maxlength="55"><button id="rename" title="Rename signature"></button><span id="saved"></span></div>
 <div class="spacer"></div><div id="history"></div><i></i>
-<button id="preview" class="border"></button><div class="split"><button id="copy"></button><button id="more" title="More export options"></button></div>
+<button id="setup" title="Email setup" aria-label="Email setup"></button><button id="preview" aria-label="Preview" class="border"></button><div class="split"><button id="copy"></button><button id="more" title="More export options"></button></div>
 <div id="menu" hidden></div></header>
 <main>
 <nav id="nav"></nav>
 <aside id="library"></aside>
 <div id="workspace">
 <div class="toolbar" id="toolbar"></div>
-<div id="scene"><div id="frame"><div class="caption"><button id="cardBtn" title="Edit the signature card color"><b id="cardChip"></b>Card color</button><button id="frameBtn" title="Change photo, logo or social icon shape"><b></b>Image shape</button><span id="dimensions"></span></div><div id="board"></div></div></div>
+<div id="scene"><div id="frame"><div class="caption"><button id="detailBtn" title="Edit details"></button><button id="cardBtn" title="Edit the signature card color"><b id="cardChip"></b>Card color</button><button id="frameBtn" title="Change photo, logo or social icon shape"><b></b>Image shape</button><span id="dimensions"></span></div><div id="board"></div></div></div>
 <div id="footer"><button id="shortcuts" title="Keyboard shortcuts"></button><div id="zoom"></div></div>
 </div>
 <aside id="inspector"></aside>
@@ -246,7 +279,7 @@ function content(o,p=D.p){
  return (o.kind?'<span style="color:'+o.accent+';margin-right:11px;display:flex">'+icon(o.kind,o.size+2)+'</span>':'')+'<div>'+text+'</div>';
 }
 function markup(o,i,p=D.p,active=false){
- const style='left:'+o.x+'px;top:'+o.y+'px;width:'+o.w+'px;height:'+o.h+'px;font-family:'+o.font+',Arial,sans-serif;font-size:'+o.size+'px;line-height:1.15;color:'+o.color+';font-weight:'+(o.bold?700:400)+';font-style:'+(o.italic?'italic':'normal')+';text-decoration:'+(o.underline?'underline':'none')+';text-align:'+o.align+';border-radius:'+cssRadius(o)+';justify-content:center;background:'+(o.type=='text'?'transparent':o.type=='image'?(safeSrc(resolve(o.src,p))?(o.matte?o.bg:'transparent'):'#e7ebf2'):o.bg);
+ const style='left:'+o.x+'px;top:'+o.y+'px;width:'+o.w+'px;height:'+o.h+'px;font-family:'+face(o.font)+';font-size:'+o.size+'px;line-height:1.15;color:'+o.color+';font-weight:'+(o.bold?700:400)+';font-style:'+(o.italic?'italic':'normal')+';text-decoration:'+(o.underline?'underline':'none')+';text-align:'+o.align+';border-radius:'+cssRadius(o)+';justify-content:center;background:'+(o.type=='text'?'transparent':o.type=='image'?(safeSrc(resolve(o.src,p))?(o.matte?o.bg:'transparent'):'#e7ebf2'):o.bg);
  return '<div data-index="'+i+'" class="item '+(active?'sel ':'')+(o.lock?'locked':'')+'" style="'+esc(style)+'">'+content(o,p)+(active&&!o.lock?[[0,0],[1,0],[1,1],[0,1],[.5,0],[1,.5],[.5,1],[0,.5]].map(([x,y])=>'<span class="handle" data-handle="'+x+','+y+'" style="left:'+x*100+'%;top:'+y*100+'%;cursor:'+(x==.5?'ns':y==.5?'ew':x==y?'nwse':'nesw')+'-resize"></span>').join(''):'')+'</div>';
 }
 function fit(){
@@ -299,23 +332,23 @@ function inspector(){
  if(!o){
  html='<h2>Design</h2>'+group('Canvas','<div class="row">'+num('width',D.w,'W')+num('height',D.h,'H')+'</div>'+cardTools())+
  group('Brand color','<div class="palette">'+pipette('brand','brand color')+colors.map((c,i)=>'<button aria-label="Use '+c+'" style="background:'+c+';--sw:'+c+'" class="'+(c==D.c?'active':'')+'" data-action="color'+i+'">'+(c==D.c?icon('Check',16):'')+'</button>').join('')+'<button title="Custom color">'+icon('Plus',16)+'<input aria-label="Custom color" type="color" data-key="brand" value="'+D.c+'"></button></div>'+color('Brand color','brand',D.c))+
- group('Typography',choose('Font family','fonts',D.a.find(o=>o.type=='text')?.font||'Arial',fonts))+
+ group('Typography',fontAll())+
  group('Workspace',toggle('snap','Snap to guides',snap)+toggle('grid','Show grid',grid))+'<section>'+btn('blank','FilePlus2','New signature','','border block')+'</section>'
  }else{
  let type=o.type,field=o.text.match(/^{{(\w+)}}$/)?.[1],linkField=o.link.match(/^{{(\w+)}}$/)?.[1];
  html='<div class="between"><h2>'+({text:'Text',image:'Image',shape:'Shape',button:'Button',social:'Social icon'})[type]+'</h2>'+btn('close','X','','Canvas settings')+'</div>';
  if(o.lock)html+='<p>This layer is locked.</p>'+btn('unlock','LockOpen','Unlock','','border block');
  else{
- if(['text','button'].includes(type))html+=(field?input(fields[field]||field,'p.'+field,D.p[field]):'')+'<label>'+(field?'Placeholder':'Content')+'<textarea rows="2" data-key="text">'+esc(o.text)+'</textarea></label><label>Insert placeholder<select data-key="insert"><option value="">Choose a field</option>'+Object.keys(D.p).filter(k=>k!='photo').map(k=>'<option value="'+k+'">'+esc(fields[k]||k)+'</option>').join('')+'</select></label>';
+ if(['text','button'].includes(type))html+=(field?input(fields[field]||field,'p.'+field,D.p[field]):'')+(field?'<details class="extraExports"><summary>Customize placeholder</summary>':'')+'<label>'+(field?'Placeholder':'Content')+'<textarea rows="2" data-key="text">'+esc(o.text)+'</textarea></label><label>Insert placeholder<select data-key="insert"><option value="">Choose a field</option>'+Object.keys(D.p).filter(k=>k!='photo').map(k=>'<option value="'+k+'">'+esc(fields[k]||k)+'</option>').join('')+'</select></label>'+(field?'</details>':'');
  if(type=='image')html+=shapeControls(o)+btn('replace','ImageUp',o.src?'Replace image':'Add image','Choose image file','border block')+'<p class="mediaTip">PNG and SVG keep transparent areas.</p>'+toggle('matte','Fill behind image',!!o.matte)+(o.matte?color('Frame color','bg',o.bg):'')+input('Image URL', 'src',/^https?:/.test(resolve(o.src))?resolve(o.src):'','url')+input('Alt text','alt',o.alt)+choose('Image fit','fit',o.fit||'cover',['cover','contain','fill']);
  if(type=='social')html+=shapeControls(o)+choose('Network','kind',o.kind,['Linkedin','Instagram','Xbrand','Facebook']);
- html+=group('Position & size','<div class="row">'+num('x',o.x)+num('y',o.y)+'</div><div class="row" style="margin-top:8px">'+num('w',o.w)+num('h',o.h)+'</div><div class="row" style="margin-top:8px">'+['Left','Center','Right'].map(n=>btn('pos'+n,'Align'+n,'','Move to '+n.toLowerCase())).join('')+'</div>');
- if(type=='text')html+=btn('autofit','Scan','Fit box to text','Fit box to text','border block');if(type=='text'||type=='button')html+=group('Typography',choose('Font family','font',o.font,fonts)+'<div class="row" style="margin-top:10px">'+num('size',o.size,'px')+['Bold','Italic','Underline'].map(n=>btn(n.toLowerCase(),n,'',n,o[n.toLowerCase()]?'on':'')).join('')+'</div><div class="row">'+['Left','Center','Right'].map(n=>btn('align'+n,'Align'+n,'','Align '+n,o.align==n.toLowerCase()?'on':'')).join('')+'</div>'+color('Text color','color',o.color)+(o.kind?color('Icon color','accent',o.accent)+choose('Icon','kind',o.kind,['Phone','Mail','Globe','MapPin','None']):''));
+ html+='<details class="extraExports"><summary>Position &amp; size</summary>'+group('Dimensions','<div class="row">'+num('x',o.x)+num('y',o.y)+'</div><div class="row" style="margin-top:8px">'+num('w',o.w)+num('h',o.h)+'</div><div class="row" style="margin-top:8px">'+['Left','Center','Right'].map(n=>btn('pos'+n,'Align'+n,'','Move to '+n.toLowerCase())).join('')+'</div>')+'</details>';
+ if(type=='text')html+=btn('autofit','Scan','Fit box to text','Fit box to text','border block');if(type=='text'||type=='button')html+=group('Typography',fontMenu('font','Font family',o.font)+'<div class="row" style="margin-top:10px">'+num('size',o.size,'px')+['Bold','Italic','Underline'].map(n=>btn(n.toLowerCase(),n,'',n,o[n.toLowerCase()]?'on':'')).join('')+'</div><div class="row">'+['Left','Center','Right'].map(n=>btn('align'+n,'Align'+n,'','Align '+n,o.align==n.toLowerCase()?'on':'')).join('')+'</div>'+color('Text color','color',o.color)+(o.kind?color('Icon color','accent',o.accent)+choose('Icon','kind',o.kind,['Phone','Mail','Globe','MapPin','None']):''));
  if(type!='text')html+=(type!='image'?color('Fill','bg',o.bg):'')+(type=='social'?color('Icon color','color',o.color):'')+input('Corner radius (%)','round',o.round,'number');
  html+=(linkField?input('Link URL','p.'+linkField,D.p[linkField]):'')+input(linkField?'Link placeholder':'Link or URL','link',o.link);
  html+=group('Layer','<div class="row">'+btn('forward','MoveUp','','Bring forward')+btn('back','MoveDown','','Send backward')+btn('lock'+sel,'Lock','','Lock')+btn('duplicate','Copy','','Duplicate')+btn('delete','Trash2','','Delete','danger')+'</div>')
  }}
- $('#inspector').innerHTML=html;$('#inspector').querySelectorAll('input[type=number]').forEach(n=>n.onkeydown=e=>{if(e.key=='Enter')n.blur()})
+ let openPos=$$('#inspector details[open] summary').map(el=>el.textContent);$('#inspector').innerHTML=html;if(openPos)for(let d of $$('#inspector details'))if(openPos.includes(d.firstElementChild.textContent))d.open=true;$('#inspector').querySelectorAll('input[type=number]').forEach(n=>n.onkeydown=e=>{if(e.key=='Enter')n.blur()})
 }
 function toast(s){clearTimeout(toastTimer);let t=$('#toast');($('#dialog').open?$('#dialog'):document.body).append(t);t.hidden=false;t.textContent=s;toastTimer=setTimeout(()=>t.hidden=true,4200)}
 function status(saved=true){$('#saved').innerHTML=icon(saved?'CloudCheck':'Info',17)+(saved?'Saved locally':'Save a file');$('#title').value=D.title;$('#title').style.width=Math.max(65,D.title.length*8.4+15)+'px';$('#history').innerHTML=btn('undo','Undo2','','Undo (Ctrl+Z)')+btn('redo','Redo2','','Redo (Ctrl+Y)');$('[data-action=undo]').disabled=!undo.length;$('[data-action=redo]').disabled=!redo.length}
@@ -370,8 +403,8 @@ document.addEventListener('change',e=>{let k=e.target.dataset.key;if(k&&k!='remo
 $('#title').oninput=e=>{D.title=e.target.value;commit('title')};
 $('#title').onchange=()=>{D.title=D.title.trim()||'My signature';commit();status(!!db)};
 $('#rename').innerHTML=icon('Pencil',15);$('#rename').onclick=()=>$('#title').select();
-$('#copy').innerHTML=icon('Copy',17)+'Copy for Gmail';$('#more').innerHTML=icon('ChevronDown',17);$('#preview').innerHTML=icon('Eye',18)+'Preview';$('#shortcuts').innerHTML=icon('Keyboard',20);
-$('#menu').innerHTML=btn('preview','Mail','Email preview')+btn('copyimage','Image','Copy as image')+btn('html','FileCode2','Download HTML')+btn('png','Image','Download PNG')+btn('source','Code2','Copy HTML code')+btn('plain','FileText','Copy plain text')+'<hr style="border:0;border-top:1px solid #edf0f4">'+btn('save','Save','Save design')+btn('open','FolderOpen','Open design');
+$('#detailBtn').innerHTML=icon('Pencil',14)+'Edit details';$('#setup').innerHTML=icon('HelpCircle',17)+'Email setup';$('#copy').innerHTML=icon('Copy',17)+'Copy signature';$('#more').innerHTML=icon('ChevronDown',17);$('#preview').innerHTML=icon('Eye',18)+'Preview';$('#shortcuts').innerHTML=icon('Keyboard',20);
+$('#menu').innerHTML=btn('setup','Mail','Email setup')+btn('preview','Eye','Email preview')+btn('copyimage','Image','Copy as image')+btn('html','FileCode2','Download HTML')+btn('png','Image','Download PNG')+btn('source','Code2','Copy HTML code')+btn('plain','FileText','Copy plain text')+'<hr style="border:0;border-top:1px solid #edf0f4">'+btn('save','Save','Save design')+btn('open','FolderOpen','Open design');
 function dialog(title,html){
  let d=$('#dialog');document.body.append($('#toast'));$('#toast').hidden=true;d.innerHTML='<div class="dialogTitle"><h2>'+esc(title)+'</h2>'+btn('dismiss','X','','Close')+'</div>'+html;if(!d.open)d.showModal()
 }
@@ -380,6 +413,10 @@ function act(a){
  let o=selected(),n=parseInt(a.match(/\d+$/)?.[0]);
  if(a.startsWith('piece')||a.startsWith('asset'))return piece(active().filter(needsImage)[n],a.startsWith('asset')).catch(()=>toast('Image could not be copied.'));
  if(a.startsWith('logo'))return logoAction(a,n);if(a=='dismiss')return $('#dialog').close();
+ if(a==='detailBtn')return showQuick();
+ if(a==='detailsSave')return saveQuick();
+ if(a==='setup')return setup();
+ if(a.startsWith('guide'))return guide(n);
  if(a=='frameBtn')return frameChooser();
  if(a.startsWith('framePick'))return frameChooser(n);
  if(a=='cardBtn')return showCardSettings();
@@ -439,7 +476,7 @@ document.addEventListener('pointerdown',e=>{
  if(e.button&&e.button!=1||$('#dialog').open)return;
  const start={x:e.clientX,y:e.clientY},item=e.target.closest('[data-index]'),tile=e.target.closest('[data-add]');suppress=false;
  if(tile){drag={start,key:tile.dataset.add,name:tile.textContent||'Image'};return}
- if(e.target.closest('#cardBtn,#frameBtn')||!e.target.closest('#scene'))return;e.preventDefault();
+ if(e.target.closest('#cardBtn,#frameBtn,#detailBtn')||!e.target.closest('#scene'))return;e.preventDefault();
  if(hand||space||e.button==1){drag={start,pan:true,panX,panY};return}
  if(!item){select(-1);return}
  const i=+item.dataset.index;
@@ -478,7 +515,7 @@ function endDrag(e){if(!drag)return;let d=drag;drag=null;d.el?.remove();if(!d.mo
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 $('#board').ondblclick=e=>{if(!selected()||selected().lock)return;let t=$('#inspector textarea'),inp=$('#inspector [data-key^="p."]');if(selected().type=='image')act('replace');else if(t||inp)(inp||t).select()};
 document.addEventListener('keydown',e=>{
- if($('#dialog').open||e.target.closest('input,textarea,select'))return;
+ if(e.target.isContentEditable||$('#dialog').open||e.target.closest('input,textarea,select'))return;
  let key=e.key.toLowerCase(),mod=e.metaKey||e.ctrlKey,o=selected();
  if(key==' '&&e.target.tagName!='BUTTON'){space=true;e.preventDefault();return}
  if(mod&&['z','y','d','s'].includes(key)){e.preventDefault();act(key=='z'&&!e.shiftKey?'undo':key=='d'?'duplicate':key=='s'?'save':'redo');return}
@@ -562,23 +599,50 @@ function fixFrame(o,b,axis,anchor){
 
 
 
-function cell(o){
- let h=href(o),body='',text=esc(resolve(o.text)).replaceAll('\n','<br>'),src=resolve(o.src);
- if(o.type=='image'&&o.slot){
- return {style:'padding:0;text-align:center;font:600 13px Arial,sans-serif;color:'+(parseInt(D.bg.slice(1,3),16)*.3+parseInt(D.bg.slice(3,5),16)*.6+parseInt(D.bg.slice(5),16)*.1<140?'#ffffff':'#334a92')+';',body:'Image'+o.slot}
- }else if(o.type=='image'){
- if(/^sample[0-4]$/.test(src))src=photoUrls[+src.slice(-1)];
- body='<img alt="'+esc(o.alt)+'" src="'+esc(safeSrc(src))+'" width="'+o.w+'" height="'+o.h+'" style="width:'+o.w+'px;height:'+o.h+'px;object-fit:'+(o.fit||'cover')+';display:block;border:0;border-radius:'+cssRadius(o)+'">';
- }else if(o.type=='social'){
- const img=mailIcon(o);
- return {style:'padding:0;text-align:center;background-color:'+o.bg+';border-radius:'+cssRadius(o)+';font-size:0;line-height:0',body:h?'<a href="'+esc(h)+'" style="display:block;padding:'+Math.floor((o.h-Math.round(Math.min(o.w,o.h)*.61))/2)+'px 0;text-decoration:none">'+img+'</a>':img}
- }else if(o.type!='shape')body=(o.kind?mailIcon(o):'')+text;
- let size=['image','shape'].includes(o.type)?0:o.size;
- let style='padding:0;vertical-align:middle;text-align:'+(o.type=='social'?'center':o.align)+';white-space:nowrap;font-family:'+o.font+',Arial,sans-serif;font-size:'+size+'px;line-height:'+Math.round(size*1.15)+'px;font-weight:'+(o.bold?'bold':'normal')+';font-style:'+(o.italic?'italic':'normal')+';color:'+o.color+';text-decoration:'+(o.underline?'underline':'none')+';border-radius:'+cssRadius(o)+';'+(['text','image'].includes(o.type)&&!o.matte?'':'background-color:'+o.bg+';');
- if(o.type==='text'||o.type==='button')body='<span style="font-family:'+o.font+',Arial,sans-serif;font-size:'+size+'px;color:'+o.color+'">'+(o.bold?'<b>'+body+'</b>':body)+'</span>';
- if(h)body='<a href="'+esc(h)+'" style="color:'+o.color+';text-decoration:'+(o.underline?'underline':'none')+';display:block">'+body+'</a>';
- return {style,body:body||'&nbsp;'}
+const mailApps=[
+ ['Gmail','Open Settings → See all settings → General. Find Signature, create or select a signature, paste and save changes.'],
+ ['Outlook','In new Outlook, open Settings → Accounts → Signatures. In classic Outlook, open a new message and choose Signature → Signatures. Paste with source formatting and save.'],
+ ['Zoho Mail','Open Settings → Signatures and create or edit a signature. Paste in the rich text editor and associate your sending address. For Insert HTML, use Copy HTML code.'],
+ ['Apple Mail','On Mac, open Mail → Settings → Signatures. Choose an account, add a signature and paste. If the font changes, turn off matching the default message font.'],
+ ['Other mail','Find your account’s signature settings. Choose rich text or HTML and paste normally. For source editors, use Copy HTML code. If the app only accepts plain text, choose Copy text only.']
+];
+function installTips(){
+ return '<div class="installTips"><div class="appTabs">'+mailApps.map(([name],i)=>'<button data-action="guide'+i+'" aria-pressed="'+(i===0)+'">'+name+'</button>').join('')+'</div><p id="guideText">'+mailApps[0][1]+'</p></div>'
 }
+function guide(n){
+ $$('.appTabs button').forEach((button,i)=>button.setAttribute('aria-pressed',i===n));
+ $('#guideText').textContent=mailApps[n][1]
+}
+function showQuick(){
+ const used=new Set();
+ for(const o of D.a.filter(o=>!o.hide))for(const f of [o.text,o.link])for(const m of f.matchAll(/\{\{(\w+)\}\}/g))used.add(m[1]);
+ let keys=Object.keys(D.p).filter(k=>k!=='photo'&&used.has(k));
+ if(!keys.length)keys=['name','role','company','phone','email','web'].filter(k=>Object.hasOwn(D.p,k));
+ const editor=keys.map(k=>'<label>'+esc(fields[k]||k)+'<input data-quick="'+esc(k)+'" value="'+esc(D.p[k])+'"></label>').join('');
+ const custom=D.a.map((o,i)=>o.type==='text'&&!o.hide&&!o.lock&&!o.text.includes('{{')?'<label>Custom text<textarea data-line="'+i+'" rows="1">'+esc(o.text)+'</textarea></label>':'').join('');
+ dialog('Edit details','<div class="quick"><p>Update the details used in your signature. Linked fields update together.</p><div class="quickGrid">'+editor+custom+'</div>'+fontAll().replace('data-key="fonts"','id="quickFace"')+'<div class="quickActions">'+btn('dismiss','','Cancel')+btn('detailsSave','Check','Apply changes','Apply changes','primary')+'</div></div>');
+ $('#quickFace').onchange=e=>e.target.style.fontFamily=face(e.target.value);
+ $('#dialog input')?.focus()
+}
+function saveQuick(){
+ for(const el of $$('#dialog [data-quick]'))D.p[el.dataset.quick]=el.value.trim();
+ for(const el of $$('#dialog [data-line]'))D.a[+el.dataset.line].text=el.value;
+ const font=$('#quickFace').value;
+ for(const o of D.a){
+  if(font&&['text','button'].includes(o.type))o.font=font;
+  tighten(o)
+ }
+ $('#dialog').close();commit();sel=-1;render()
+}
+
+
+function instructions(){
+ return '<p class="pasteHint">Paste with <b>Ctrl+V</b> or <b>⌘V</b> in rich text. Select words and type to edit them in your email. When changing a linked address or number, edit its link too.</p>'
+}
+function setup(){
+ dialog('Set up your signature',installTips()+instructions()+btn('copy','Copy','Copy signature','Copy signature','primary block')+'<div class="helpActions">'+btn('source','Code2','Copy HTML code')+btn('plain','Type','Copy text only')+'</div><p>Fonts and corners can vary by device. Use a public image link for a single paste, or add a private image after pasting.</p>')
+}
+
 async function raster(sampling=null){
  let canvas=document.createElement('canvas');canvas.width=D.w*3;canvas.height=D.h*3;
  let ctx=canvas.getContext('2d');ctx.scale(3,3);ctx.fillStyle=D.bg;ctx.fillRect(0,0,D.w,D.h);
@@ -607,64 +671,157 @@ async function clipboard(s,html){
  try{if(html)await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([s],{type:'text/plain'})})]);else await navigator.clipboard.writeText(s)}
  catch{let copied=false;const fn=e=>{e.preventDefault();e.clipboardData.setData('text/plain',s);if(html)e.clipboardData.setData('text/html',html);copied=true};
  document.addEventListener('copy',fn);try{document.execCommand('copy')}catch{}document.removeEventListener('copy',fn);if(!copied){dialog('Copy manually','<p>Select the signature below and press Ctrl+C or ⌘C.</p><div id="manual" style="overflow:auto">'+(html||'<pre>'+esc(s)+'</pre>')+'</div>');let r=document.createRange();r.selectNodeContents($('#manual'));getSelection().removeAllRanges();getSelection().addRange(r);return}}
- toast(html?'Editable signature copied. Use Ctrl+V or ⌘V in Gmail.':'Copied to clipboard.')
+ toast(html?'Signature copied. Paste with Ctrl+V or ⌘V, then edit the text in your email.':'Copied to clipboard.')
 }
 
-// Emit real text, links and images inside ordinary table cells.
-// Separate the layout into rows and columns before resolving intersecting layers.
+// Use installed font families with compatible substitutes. Avoid applying bold twice.
+function face(name){
+ const stacks={
+  'Georgia':'Georgia, Times New Roman, serif',
+  'Times New Roman':'Times New Roman, Times, serif',
+  'Palatino Linotype':'Palatino Linotype, Palatino, Georgia, serif',
+  'Courier New':'Courier New, Courier, monospace',
+  'Trebuchet MS':'Trebuchet MS, Verdana, Arial, sans-serif',
+  'Segoe UI':'Segoe UI, Tahoma, Arial, sans-serif',
+  'Tahoma':'Tahoma, Verdana, Arial, sans-serif',
+  'Verdana':'Verdana, Geneva, Arial, sans-serif',
+  'Impact':'Impact, Arial Black, Arial, sans-serif',
+  'Helvetica':'Helvetica, Arial, sans-serif'
+ };
+ return Object.hasOwn(stacks,name)?stacks[name]:'Arial, Helvetica, sans-serif'
+}
+function fontMenu(k,label,current,mixed=false){
+ const choices=fonts.map(n=>'<option style="font-family:'+face(n)+'" '+(n===current?'selected':'')+'>'+n+'</option>');
+ if(mixed)choices.unshift('<option selected disabled value="">Mixed fonts</option>');
+ return '<label>'+label+'<select class="fontChoice" style="font-family:'+face(current)+'" data-key="'+k+'">'+choices.join('')+'</select></label><small class="fontTip">If a font is missing, the next font in its family is used.</small>'
+}
+function fontAll(){
+ const choice=[...new Set(D.a.filter(o=>['button','text'].includes(o.type)).map(o=>o.font))];
+ return fontMenu('fonts','Signature font',choice[0]||'Arial',choice.length>1)
+}
+function lineHTML(o,space,indent){
+ const f=face(o.font),h=href(o),size=o.size,lh=Math.ceil(size*1.18);
+ const style='font-family:'+f+';font-size:'+size+'px;color:'+o.color+';font-weight:'+(o.bold?700:400)+';'+(o.italic?'font-style:italic;':'');
+ const format='text-decoration:'+(o.underline?'underline':'none')+';';
+ const raw=esc(resolve(o.text)).replaceAll('\n','<br>');
+ const link=h; let text=link?'<a href="'+esc(h)+'" style="'+style+format+'">'+raw+'</a>':raw;
+ // Each line keeps normal text flow. Give the icon its own boundary outside the link.
+ const leading=o.kind?mailIcon(o):'';
+ const markup='<font face="'+f+'" color="'+o.color+'" style="font-size:'+size+'px">'+text+'</font>';
+ return '<div style="'+style+format+'line-height:'+lh+'px;text-align:'+o.align+';overflow-wrap:anywhere;padding:'+space+'px 0 0 '+indent+'px">'+leading+markup+'</div>'
+}
 function mailLayout(objects){
  let adjusted=false;
- const bounds=items=>{
-  let x=Math.min(...items.map(o=>o.x)),y=Math.min(...items.map(o=>o.y));
-  return {x,y,w:Math.max(...items.map(o=>o.x+o.w))-x,h:Math.max(...items.map(o=>o.y+o.h))-y}
+ const bounds=a=>{
+  const x=Math.min(...a.map(o=>o.x)),y=Math.min(...a.map(o=>o.y));
+  return {x,y,w:Math.max(...a.map(o=>o.x+o.w))-x,h:Math.max(...a.map(o=>o.y+o.h))-y}
  };
- const split=(items,key,size)=>{
+ const table=(w,rows)=>'<table role="presentation" width="'+w+'" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;width:'+w+'px;border-spacing:0;border-collapse:separate"><tbody>'+rows+'</tbody></table>';
+ // A row of icons has an explicit width independent of the surrounding text.
+ function strip(row){
+  let right=row[0].x,cells='',height=0;
+  for(const o of row){
+   const gap=Math.max(0,o.x-right),hrefValue=href(o),img=mailIcon(o);
+   if(gap)cells+='<td width="'+gap+'" style="padding:0;font-size:0;line-height:0"></td>';
+   const item=hrefValue?'<a href="'+esc(hrefValue)+'" style="text-decoration:none">'+img+'</a>':img;
+   const pill='<td align="center" valign="middle" width="'+o.w+'" height="'+o.h+'" bgcolor="'+o.bg+'" style="padding:0;width:'+o.w+'px;height:'+o.h+'px;border-radius:'+cssRadius(o)+';background-color:'+o.bg+';line-height:0;font-size:0">'+item+'</td>';
+   cells+=row.some(v=>v.h!==o.h)?'<td valign="middle" width="'+o.w+'" style="padding:0">'+table(o.w,'<tr>'+pill+'</tr>')+'</td>':pill;
+   height=Math.max(height,o.h);right+=gap+o.w
+  }
+  const w=right-row[0].x;
+  return {x:row[0].x,y:Math.min(...row.map(o=>o.y)),w,h:height,type:'strip',code:table(w,'<tr>'+cells+'</tr>')}
+ }
+ function pack(list){
+  const rest=list.filter(o=>o.type!=='social');
+  const icons=list.filter(o=>o.type==='social').sort((a,b)=>a.x-b.x);
+  const rows=[];
+  for(const o of icons){
+   let row=rows.find(a=>{const b=a.at(-1);const gap=o.x-b.x-b.w;return gap<=Math.max(b.w,24)&&Math.abs((o.y+o.h/2)-(b.y+b.h/2))<=Math.max(3,Math.min(b.h,o.h)*.3)});
+   if(!row){row=[];rows.push(row)}
+   if(row.length&&o.x<row.at(-1).x+row.at(-1).w){adjusted=true;row.push({...o,x:row.at(-1).x+row.at(-1).w+5})}else row.push(o)
+  }
+  return rest.concat(rows.map(strip))
+ }
+ function split(items,axis,size){
   let groups=[],limit=-1;
-  for(let item of [...items].sort((a,b)=>a[key]-b[key])){
-   if(item[key]>=limit)groups.push([]);
-   groups.at(-1).push(item);limit=Math.max(limit,item[key]+item[size])
+  for(const item of [...items].sort((a,b)=>a[axis]-b[axis])){
+   if(item[axis]>=limit)groups.push([]);
+   groups.at(-1).push(item);limit=Math.max(limit,item[axis]+item[size])
   }
   return groups
- };
- const table=(rows,w)=>'<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="'+w+'" style="border-collapse:separate;border-spacing:0;width:'+w+'px"><tbody>'+rows+'</tbody></table>';
- function paint(items){
-  const box=bounds(items);
-  if(items.length===1){
-   const obj=items[0],{body,style}=cell(obj);
-   const code=table('<tr><td width="'+obj.w+'" height="'+obj.h+'" valign="middle" style="'+style+'">'+body+'</td></tr>',obj.w);
-   return {...box,code}
-  }
+ }
+ function paint(items,available){
+  let box=bounds(items),w=Math.max(box.w,available||0);
   let rows=split(items,'y','h'),cols=split(items,'x','w');
-  let horizontal=cols.length>1&&(rows.length===1||cols.length<rows.length);
+  if(items.every(o=>o.type==='text')&&(rows.length===items.length||cols.length===1)){
+   let y=box.y,code='';
+   for(const o of [...items].sort((a,b)=>a.y-b.y||a.x-b.x)){
+    const lh=Math.ceil(o.size*1.18)*resolve(o.text).split('\n').length;
+    const top=o.y+Math.max(0,Math.round((o.h-lh)/2));
+    if(top<y-1)adjusted=true;
+    const pad=Math.max(0,top-y);
+    let line=lineHTML(o,pad,o.x-box.x);
+    if(o.align!=='left'&&o.x+o.w<box.x+w)line='<div style="padding-right:'+(box.x+w-o.x-o.w)+'px">'+line+'</div>';
+    code+=line;y+=pad+lh
+   }
+   return {...box,w,h:y-box.y,code}
+  }
+  if(items.length===1){
+   const o=items[0];
+   if(o.type==='strip')return o;
+   if(o.type==='image'){
+    let img;
+    if(o.slot)img='<span style="font:14px Arial,sans-serif;color:'+(parseInt(D.bg.slice(1,3),16)<115?'#ffffff':'#354576')+'">Image'+o.slot+'</span>';
+    else{
+     let s=resolve(o.src);if(/^sample[0-4]$/.test(s))s=photoUrls[+s.slice(-1)];
+     img='<img src="'+esc(safeSrc(s))+'" alt="'+esc(o.alt)+'" width="'+o.w+'" height="'+o.h+'" style="display:block;width:'+o.w+'px;height:'+o.h+'px;border:0;object-fit:'+(o.fit||'cover')+';border-radius:'+cssRadius(o)+';'+(o.matte?'background-color:'+o.bg:'')+'">';
+     if(href(o))img='<a href="'+esc(href(o))+'">'+img+'</a>'
+    }
+    return {...box,code:o.slot?table(o.w,'<tr><td height="'+o.h+'" align="center" valign="middle">'+img+'</td></tr>'):img}
+   }
+   const body=o.type==='button'?lineHTML(o,0,0):'&#8203;';
+   return {...box,code:table(o.w,'<tr><td valign="middle" width="'+o.w+'" height="'+o.h+'" bgcolor="'+o.bg+'" style="padding:0;height:'+o.h+'px;background-color:'+o.bg+';border-radius:'+cssRadius(o)+';'+(o.type==='shape'?'line-height:0;font-size:0;':'')+'">'+body+'</td></tr>')}
+  }
+  const horizontal=cols.length>1&&(rows.length===1||cols.length<rows.length);
   let parts=horizontal?cols:rows;
   if(parts.length===1){
-   adjusted=true;
-   parts=[...items].sort((a,b)=>a.y-b.y||a.x-b.x).map(o=>[o])
+   adjusted=true;parts=[...items].sort((a,b)=>a.y-b.y||a.x-b.x).map(o=>[o])
   }
-  let y=box.y,x=box.x,str='',bottom=0,right=0;
-  for(let part of parts){
-   const b=paint(part),top=b.y>=y?b.y-y:5,left=Math.max(0,b.x-x);
-   const pad=top+'px 0 0 '+left+'px';
-   const td='<td valign="top" style="vertical-align:top;padding:'+pad+'">'+b.code+'</td>';
-   str+=horizontal?td:'<tr>'+td+'</tr>';
-   bottom=Math.max(bottom,y+top+b.h);right=Math.max(right,x+left+b.w);
-   if(horizontal)x+=left+b.w;else y+=top+b.h
+  if(!horizontal){
+   const joined=[];
+   for(const part of parts){
+    if(part.length===1&&part[0].type==='text'&&joined.at(-1)?.every(o=>o.type==='text')&&part[0].y>=bounds(joined.at(-1)).y+bounds(joined.at(-1)).h)joined.at(-1).push(part[0]);
+    else joined.push(part)
+   }
+   parts=joined
   }
-  box.h=bottom-box.y;box.w=right-box.x;
-  return {...box,code:table(horizontal?'<tr>'+str+'</tr>':str,box.w)}
+  let y=box.y,x=box.x,str='',bottom=0;
+  for(let i=0;i<parts.length;i++){
+   const part=parts[i],p=bounds(part),left=Math.max(0,p.x-x),top=p.y>=y?p.y-y:5;
+   const end=horizontal&&i<parts.length-1?bounds(parts[i+1]).x-Math.min(8,Math.max(0,bounds(parts[i+1]).x-p.x-p.w)):box.x+w;
+   const allocated=Math.max(p.w,end-p.x);
+   const b=paint(part,allocated);
+   const td='<td valign="top"'+(horizontal?' width="'+allocated+'"':'')+' style="padding:'+top+'px 0 0 '+left+'px;vertical-align:top">'+b.code+'</td>';
+   str+=horizontal?td:'<tr>'+td+'</tr>';bottom=Math.max(bottom,y+top+b.h);
+   if(horizontal)x+=left+allocated;else y+=top+b.h
+  }
+  return {...box,w,h:bottom-box.y,code:table(w,horizontal?'<tr>'+str+'</tr>':str)}
  }
- let elements=objects.filter(o=>{
+ const layers=objects.filter(o=>{
   if(o.type!=='shape')return true;
-  let covered=objects.some(b=>o!==b&&b.type!=='shape'&&overlap(o,b));
+  const covered=objects.some(b=>o!==b&&b.type!=='shape'&&overlap(o,b));
   if(covered)adjusted=true;
   return !covered
  });
- if(!elements.length)elements=objects;
- const b=paint(elements);
+ const items=pack(layers.length?layers:objects);
+ const left=bounds(items).x;
+ const b=paint(items,D.w-left-Math.min(left,16));
  const padding=[b.y,Math.max(0,D.w-b.x-b.w),Math.max(0,D.h-b.y-b.h),b.x].map(n=>n+'px').join(' ');
- const html='<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="'+D.w+'" bgcolor="'+D.bg+'" style="width:'+D.w+'px;background-color:'+D.bg+';border-spacing:0;border-collapse:separate"><tbody><tr><td bgcolor="'+D.bg+'" style="background-color:'+D.bg+';padding:'+padding+';vertical-align:top">'+b.code+'</td></tr></tbody></table>';
+ const html='<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="'+D.w+'" bgcolor="'+D.bg+'" style="width:'+D.w+'px;background-color:'+D.bg+';border-spacing:0;border-collapse:separate;table-layout:fixed"><tbody><tr><td bgcolor="'+D.bg+'" style="background-color:'+D.bg+';padding:'+padding+';vertical-align:top">'+b.code+'</td></tr></tbody></table>';
  return {html,adjusted}
 }
+
+
 const needsImage=o=>o.type==='image'&&/^data:/i.test(resolve(o.src));
 function editableMail(all){
  let files=[];
@@ -677,15 +834,15 @@ function editableMail(all){
 }
 function imageSteps(files){
  if(!files.length)return '';
- return '<div class="imageSteps"><h3>Finish your local images in Gmail</h3><p>Local files stay in your browser. Paste the signature first. Use Copy image below, then double-click the matching Image1 or Image2 label in Gmail and paste. In Gmail settings, you can also replace the label with Insert image.</p>'+files.map((o,i)=>'<div class="stepImage"><img src="'+esc(safeSrc(resolve(o.src)))+'" alt=""><strong>Image '+(i+1)+'</strong>'+btn('piece'+i,'Copy','Copy image','Copy image '+(i+1),'border')+btn('asset'+i,'Download','','Download image '+(i+1),'border')+'</div>').join('')+'<p>For a single paste, select the logo on the canvas and enter a public HTTPS image URL in Image URL.</p></div>'
+ return '<div class="imageSteps"><h3>Add your local images</h3><p>Local files stay in your browser. Paste the signature first. Use Copy image below, then double-click the matching Image1 or Image2 label in your email and paste. You can also replace the label with Insert image.</p>'+files.map((o,i)=>'<div class="stepImage"><img src="'+esc(safeSrc(resolve(o.src)))+'" alt=""><strong>Image '+(i+1)+'</strong>'+btn('piece'+i,'Copy','Copy image','Copy image '+(i+1),'border')+btn('asset'+i,'Download','','Download image '+(i+1),'border')+'</div>').join('')+'<p>For a single paste, select the logo on the canvas and enter a public HTTPS image URL in Image URL.</p></div>'
 }
 async function piece(o,save){
  let im=await loadImg(resolve(o.src)),canvas=document.createElement('canvas');canvas.width=o.w;canvas.height=o.h;
  let ctx=canvas.getContext('2d');ctx.beginPath();ctx.roundRect(0,0,o.w,o.h,shapeRadius(o));ctx.clip();drawAsset(ctx,im,o);
  const blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
  if(save)return download(blob,'png');
- try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Image copied. Select the matching label in Gmail and paste.')}
- catch{download(blob,'png');toast('Use Insert image in Gmail to place the downloaded file.')}
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Image copied. Select the matching label in your email and paste.')}
+ catch{download(blob,'png');toast('Use Insert image in your mail app to place the downloaded file.')}
 }
 async function output(a){
  try{
@@ -700,7 +857,7 @@ async function output(a){
  if(a=='html'){
  const portable=files.length?mailLayout(await emailLayers(all)).html:html;
  download(new Blob(['<!doctype html><meta charset="utf-8"><title>Email signature</title>'+portable],{type:'text/html'}),'html');
- if(files.length)toast('HTML includes local images. Use Copy for Gmail for email.');return
+ if(files.length)toast('HTML includes local images. Use Copy signature for email.');return
  }
  if(a=='confirmcopy')return clipboard(plain(),html);
  if(a!=='preview'&&!files.length&&!adjusted&&html.length<=9500)return clipboard(plain(),html);
@@ -715,8 +872,8 @@ async function output(a){
  if(all.some(o=>o.kind&&'#'+iconTone(o.kind,o.type==='social'?o.color:o.accent||ink)!==(o.type==='social'?o.color:o.accent||ink).toLowerCase()))tips+='<p>Custom icon colors use the nearest available email icon color. The button background keeps your exact color.</p>';
  if(adjusted)tips+='<p class="mailNote">We separated overlapping items and omitted any shapes behind them so the text stays editable. Check the layout below.</p>';
  if(html.length>9500)tips+='<p class="mailNote">This design may exceed Gmail’s signature limit. Remove a few elements if Gmail reports that it is too long.</p>';
- if(files.length)tips+='<p class="mailNote">Your local images have numbered positions. Paste the editable layout first, then add the images below.</p>';if(!files.length&&all.some(o=>o.type=='image'))tips+='<p>Keep linked images publicly available. Email apps may simplify their shapes.</p>';
- dialog('Editable email signature','<div class="row">'+btn('desktop','Monitor','Desktop','','selected')+btn('mobile','Smartphone','Mobile')+'</div>'+tips+'<div class="mail" style="width:100%"><div id="emailPreview">'+preview+'</div></div><p>Use regular paste (Ctrl+V or ⌘V) in Gmail with plain text mode off. Click any line in Gmail to edit it. If you change a phone number or email, update its link too.</p>'+btn('confirmcopy','Copy','Copy for Gmail','Copy editable signature for Gmail','primary block')+imageSteps(files)+'<details class="extraExports"><summary>Other formats</summary><div class="row">'+btn('html','FileCode2','HTML','','border')+btn('png','Download','PNG','','border')+btn('plain','Type','Text only','','border')+'</div></details>');
+ if(files.length)tips+='<p class="mailNote">Your local images have numbered positions. Paste the editable layout first, then add the images below.</p>';if(!files.length&&all.some(o=>o.type=='image'))tips+='<p>Keep linked images public. Some email apps substitute fonts or simplify image shapes.</p>';
+ dialog('Email preview','<div class="mailHead"><strong>Editable signature</strong><div class="row">'+btn('desktop','Monitor','Desktop','Desktop','selected')+btn('mobile','Smartphone','Narrow','Narrow')+'</div></div><div class="mail" style="width:100%"><div id="emailPreview">'+preview+'</div></div>'+tips+btn('confirmcopy','Copy','Copy signature','Copy signature','primary block')+instructions()+imageSteps(files)+'<details class="extraExports"><summary>Set up in your email app</summary>'+installTips()+'</details><details class="extraExports"><summary>Other formats</summary><div class="row">'+btn('source','Code2','HTML code')+btn('html','FileCode2','HTML file')+btn('png','Download','PNG')+btn('plain','Type','Text only')+'</div></details>');
  $('#emailPreview').onclick=e=>e.preventDefault();
  }catch(err){toast(err.message||'Could not export. Check the image URLs.')}
 }
@@ -728,7 +885,7 @@ function tighten(o,p=D.p){
  let ctx=document.createElement('canvas').getContext('2d');
  ctx.font=(o.italic?'italic ':'')+(o.bold?'bold ':'')+o.size+'px "'+o.font+'", Arial';
  const lines=resolve(o.text,p).split('\n'),natural=Math.ceil(Math.max(...lines.map(line=>ctx.measureText(line).width)))+4+(o.kind?o.size+13:0);
- let w=Math.min(natural,D.w),h=Math.min(Math.ceil(o.size*1.15*lines.length)+3,D.h);
+ let w=Math.min(natural,o.align==='left'?Math.max(1,D.w-o.x):D.w),h=Math.min(Math.ceil(o.size*1.15*lines.length)+3,D.h);
  o.x+=Math.round((o.w-w)*(o.align=='center'?.5:o.align=='right'?1:0));
  o.y+=Math.round((o.h-h)/2);o.w=w;o.h=h;bound(o)
 }
@@ -871,7 +1028,7 @@ function setupPicker(){
  },true);
  document.addEventListener('keydown',e=>{
  if(sampler){e.stopImmediatePropagation();if(e.key=='Escape'){e.preventDefault();stopPick()}else if(e.key=='Enter'&&sampler.hex){e.preventDefault();finishPick()}return}
- if(e.key.toLowerCase()=='i'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!drag&&!$('#dialog').open&&!e.target.closest('input,select,textarea')){e.preventDefault();e.stopImmediatePropagation();beginPick('auto',$('#toolbar .pipette'))}
+ if(!e.target.isContentEditable&&e.key.toLowerCase()=='i'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!drag&&!$('#dialog').open&&!e.target.closest('input,select,textarea')){e.preventDefault();e.stopImmediatePropagation();beginPick('auto',$('#toolbar .pipette'))}
  },true);
  document.addEventListener('drop',stopPick,true);document.addEventListener('paste',stopPick,true)
 }
