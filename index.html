@@ -28,6 +28,17 @@ dialog{border:0;width:min(475px,94vw);padding:25px;overflow:auto;max-height:92dv
 @media(max-width:640px){header{padding:0 12px;height:63px;gap:3px}.logo{font-size:18px;gap:5px}.logo svg{width:29px}header i,#history,#head button span,#tools [data-a=select] span,#tools i{display:none}#head{gap:5px}#head button{min-height:36px;padding:0 9px;font-size:12px}main{padding:20px 12px}.intro{align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:13px}.intro p{font-size:12px}#load{width:100%}#load button:first-child{flex:1}#tools{gap:3px;padding:6px}#tools button{gap:4px;font-size:11px;padding:0 4px;min-width:27px}#tools button svg{width:15px}#tools .spacer{display:none}#foot{padding:7px;gap:4px}#foot .cut{max-width:33%}#stage{height:265px;padding:15px}.studio,aside{border-radius:13px}dialog{padding:16px}#board{touch-action:none}#tools [data-a=detect]{margin-left:auto}.tag{display:none}}
 
 [hidden]{display:none!important}.area:hover{outline-offset:-1px}
+
+.original{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f4f7f5}.original>div,.candidate span{display:flex;align-items:center;justify-content:center;min-width:0;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.original>div{margin-top:6px;padding:5px}.original img,.candidate img{max-width:100%;max-height:52px;object-fit:contain}.original button{margin:8px 0 4px;min-height:33px;font-size:12px}
+.candidate{margin:8px 0 0;display:grid;align-items:center;grid-template-columns:45% minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.candidate label{margin:0;display:flex;gap:9px;align-items:center;cursor:pointer}.candidate input[type=checkbox]{flex:none;margin:0;width:18px;height:18px}.candidate span{flex:1;min-height:42px;padding:3px}.candidate input:disabled{background:#f6f8f7;color:#77827b;border-color:#edf0ee}.candidate:has(:checked) span{border-color:var(--green)}.applyBar{position:sticky;bottom:-25px;background:white;padding:1px 0 14px}.review{padding-bottom:4px}
+@media(max-width:640px){.applyBar{bottom:-16px}.candidate{grid-template-columns:1fr;gap:5px}.candidate input:not([type=checkbox]){margin-left:27px;width:calc(100% - 27px)}}
+
+.formatTabs{display:flex;background:#f2f5f3;border:1px solid var(--line);border-radius:11px;gap:3px;padding:4px;margin-bottom:16px}.formatTabs button{flex:1;font-size:13px;padding:0 5px;gap:6px;min-width:0}.formatTabs button.active{background:white;color:var(--green);box-shadow:0 1px 4px #1230211f}
+#pngView{background:#f6f8f7;border:1px solid var(--line);border-radius:10px;margin-bottom:17px;display:grid;place-items:center;padding:12px;max-height:33vh;overflow:auto}
+#pngView canvas{max-width:100%;height:auto;display:block;background:white}
+.include{margin:9px 0 12px;font-size:13px;cursor:pointer}.include input{margin:0}
+@media(max-width:480px){.formatTabs button{font-size:12px}.formatTabs button svg{display:none}}
 </style></head>
 <body><header><div class="logo"><svg width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#164c3d"/><path fill="#cdf7a5" d="M7 12h26L20 23zM7 15l10 9-10 5zm26 0-10 9 10 5z"/><path fill="#fff" d="M10 30l8-5 2 2 2-2 8 5z"/></svg>HueDrop</div><div class="spacer"></div><div id="history"></div><i></i><div id="head"></div></header>
 <main><section><div class="intro"><div><h1>Image to email signature</h1><p>Start with your design. Add clickable links and editable text.</p></div><div id="load"></div></div>
@@ -111,8 +122,25 @@ function render(){
  historyUI();
  $('#tools').innerHTML=ib('select','MousePointer2','Select and move',mode==='select'?'active':'')+'<i></i>'+btn('link','Link2','Add link',mode==='link'?'active':'')+btn('text','Type','Editable text',mode==='text'?'active':'')+'<div class="spacer"></div>'+btn('detect','ScanText','Detect text','soft');
  $('#foot').innerHTML=icon('FileImage',16)+'<div class="cut">'+esc(D.name)+'</div>'+(D.example?'<span class="tag">· Example</span>':'')+'<div class="spacer"></div>'+ib('show',show?'EyeOff':'Eye',show?'Hide areas':'Show all areas',show?'active':'')+'<i></i>'+ib('minus','Minus','Zoom out')+btn('fit','',Math.round(zoom*100)+'%','','Fit to view')+ib('plus','Plus','Zoom in');
- $('#tip').innerHTML=icon('Info',16)+(mode==='select'?'Only editable text can be retyped in email. Use Preview to try an edit before copying.':'Drag a rectangle around '+(mode==='text'?'a line of text on a solid background. Include the entire line.':'the logo, button or section you want to link.'));
+ $('#tip').innerHTML=icon('Info',16)+(mode==='select'?'Use One image to keep the artwork intact. Choose Editable & linked for live text and separate links.':'Drag a rectangle around '+(mode==='text'?'a line of text on a solid background. Include the entire line.':'the logo, button or section you want to link.'));
  paint();side();sizeUI()
+}
+function originalPreview(a){
+ const canvas=document.createElement('canvas'),scale=Math.min(1,480/a.w,112/a.h);
+ canvas.width=Math.max(1,Math.round(a.w*scale));canvas.height=Math.max(1,Math.round(a.h*scale));
+ canvas.getContext('2d').drawImage(src,a.x,a.y,a.w,a.h,0,0,canvas.width,canvas.height);
+ return '<img alt="Original image area" src="'+canvas.toDataURL()+'">'
+}
+function restoreArtwork(){
+ if(pick<0||D.areas[pick].k!=='text')return;
+ const {x,y,w,h,url}=D.areas[pick],keep=Boolean(link(url));
+ if(url&&!keep)throw Error('Correct the link or clear it before restoring the image.');
+ change(()=>{
+ if(keep)D.areas[pick]={k:'link',x,y,w,h,text:'Image link',url};
+ else D.areas.splice(pick,1);
+ pick=-1;mode='select';show=false
+ });
+ toast(keep?'Original image restored. Link kept.':'Original image restored.')
 }
 function side(){
  let a=D.areas[pick],el=$('#side');
@@ -123,6 +151,7 @@ function side(){
  el.innerHTML=html+group('text','Editable text')+group('link','Image links')+btn('whole','Globe',D.url?'Edit default link':'Link entire image','out full');return}
  const tx=a.k==='text',fs=D.width/src.width;
  el.innerHTML='<div class="spread">'+ib('done','ArrowLeft','Back to areas')+'<h2>'+(tx?'Editable text':'Image link')+'</h2><span class="spacer"></span>'+ib('remove','Trash2','Remove area','red')+'</div>'+
+ (tx?'<div class="original"><small>Original artwork</small><div>'+originalPreview(a)+'</div>'+btn('restoreImage','Image','Restore original image','out full')+'<small>Removes this text box and keeps its link.</small></div>':'')+
  '<label for="val">'+(tx?'Text in email':'Label for this area')+'</label><input id="val" data-field="text" value="'+esc(a.text)+'" placeholder="'+(tx?'Type the text in this box':'e.g. Instagram')+'">'+
  '<label for="dest">Link destination'+(tx?' (optional)':'')+'</label><input id="dest" data-field="url" value="'+esc(a.url)+'" placeholder="Website, email or phone"><small>Use a URL, email address or phone number.</small>'+
  (tx?'<label for="face">Font and size in email</label><div class="row"><select id="face" data-field="font">'+fonts.map(f=>'<option '+(f===a.font?'selected':'')+'>'+f+'</option>').join('')+'</select><input aria-label="Font size" type="number" data-field="size" min="5" max="100" value="'+Math.round(a.size*fs)+'"></div><div class="row" style="margin-top:10px">'+ib('bold','Bold','Bold',a.bold?'active':'')+ib('italic','Italic','Italic',a.italic?'active':'')+'<i></i>'+['left','center','right'].map((k,j)=>ib(k,['AlignLeft','AlignCenter','AlignRight'][j],k,a.align===k?'active':'')).join('')+'</div><div class="row">'+['color','bg'].map((k,i)=>'<div class="grow"><label for="'+k+'">'+(i?'Background':'Text color')+'</label><input type="color" id="'+k+'" data-field="'+k+'" value="'+a[k]+'"></div>').join('')+'</div><div id="wrap"></div>':'')+
@@ -195,7 +224,7 @@ function source(i){
 async function loadImage(url,name,remote){
  const img=await image(url);source(img);
  reset({width:clamp(src.width,240,540),areas:[],name,remote,alt:name.replace(/\.[a-z]+$/i,'')});save();
- dialog('Make your signature editable','<p>Detect English text on this device, then check each line. You can also draw editable text boxes yourself.</p><p>Use <b>Add link</b> for a logo or icon. The rest of the artwork stays as an image.</p>'+btn('detect','ScanText','Detect text','primary full')+btn('link','Link2','Draw a link area','out full')+btn('close','','Start manually','full'))
+ dialog('Your image is ready','<p>The original artwork stays intact. Draw a link over a logo or icon to make it clickable without changing its appearance.</p>'+btn('link','Link2','Add link to an area','primary full')+btn('close','Image','Keep original image','out full')+'<div class="bar">Optional</div><p>Choose individual text lines to make editable in email. Leave logos and graphics unselected.</p>'+btn('detect','ScanText','Detect text','soft full'))
 }
 function https(u){try{const a=new URL(u);return a.protocol==='https:'&&!a.username&&!a.password}catch{return false}}
 async function restore(v){
@@ -236,7 +265,10 @@ async function action(a){
  if(a==='whole')return whole();
  if(a==='saveWhole'){let url=$('#allUrl').value.trim();if(url&&!link(url))throw Error('Check the image link.');change(()=>{D.url=url;D.alt=$('#alt').value});dlg.close();return}
  if(a==='preview')return preview();
- if(a==='copy'||a==='embed')return copyMail(a==='embed');
+ if(a==='copy'||a==='single')return copyOptions();
+ if(a==='linked')return linkedOptions();
+ if(a==='rich')return copyMail();
+ if(a==='pngCopy'||a==='pngSave')return sendPng(a==='pngSave');
  if(a==='zip')return bundle();
  if(a==='attach')return eml();
  if(a==='hosted')return hosted();
@@ -248,6 +280,7 @@ async function action(a){
  if(a==='undo'||a==='redo'){
  const [from,to]=a==='undo'?[undo,redo]:[redo,undo];if(!from.length)return;to.push(D);D=from.pop();mode='select';pick=-1;save()
  }
+ if(a==='restoreImage')return restoreArtwork();
  if(a==='remove'&&pick>=0)return change(()=>{D.areas.splice(pick,1);pick=-1});
  if(['bold','italic'].includes(a))return change(()=>{D.areas[pick][a]=!D.areas[pick][a]});
  if(['left','center','right'].includes(a))return change(()=>{D.areas[pick].align=a});
@@ -262,6 +295,56 @@ document.onkeydown=e=>{
  if(e.key==='Delete'&&pick>=0)action('remove');
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();action(e.shiftKey?'redo':'undo')}
 };
+
+// Native image paste carries only PNG, so a mail composer cannot rearrange the pieces.
+let pasteCanvas;
+function renderPng(){
+ const canvas=document.createElement('canvas'),w=D.width,h=Math.max(1,Math.round(src.height*w/src.width));
+ if(h>12000)throw Error('This image is too tall for a signature. Use a wider crop.');
+ const c=canvas.getContext('2d');canvas.width=w;canvas.height=h;c.imageSmoothingQuality='high';c.drawImage(src,0,0,w,h);
+ const edits=$('#includeEdits')?.checked;
+ if(edits){
+ c.scale(w/src.width,h/src.height);
+ for(const a of D.areas){
+ if(a.k!=='text'||!a.text)continue;
+ c.save();c.fillStyle=a.bg;c.fillRect(a.x,a.y,a.w,a.h);c.beginPath();c.rect(a.x,a.y,a.w,a.h);c.clip();
+ c.fillStyle=a.color;c.font=(a.italic?'italic ':'')+(a.bold?'bold ':'')+a.size+'px '+a.font;
+ c.textBaseline='middle';c.textAlign=a.align;
+ c.fillText(a.text,a.x+(a.align==='right'?a.w:a.align==='center'?a.w/2:0),a.y+a.h/2,a.w);c.restore()
+ }}
+ pasteCanvas=canvas;
+ $('#pngView').replaceChildren(canvas);$('#pngDims').textContent=w+' × '+h+' px';
+}
+function copyOptions(){
+ const text=D.areas.some(a=>a.k==='text'&&a.text);
+ dialog('Copy signature','<div class="formatTabs">'+btn('single','Image','One image','active')+btn('linked','Link2','Editable & linked')+'</div><div id="pngView"></div><div class="spread"><label for="pngWidth" style="margin:0">Image width</label><small id="pngDims"></small></div><input id="pngWidth" type="range" min="180" max="900" step="1" value="'+D.width+'">'+(text?'<label class="row include"><input type="checkbox" id="includeEdits">Include my text edits in the image</label>':'')+'<p id="aboutPng">Your original artwork will paste as a single PNG. The PNG has no editable text or clickable areas. For a single link, select the pasted image in your mail app and add a link there.</p><div class="row">'+btn('pngCopy','Copy','Copy image','primary grow')+btn('pngSave','Download','Save PNG','out')+'</div><div id="pngStatus" role="status"></div>');
+ let start=clone(D);
+ $('#pngWidth').oninput=e=>{D.width=+e.target.value;renderPng();sizeUI();side()};
+ $('#pngWidth').onchange=()=>{record(start);start=clone(D)};
+ if(text)$('#includeEdits').onchange=()=>renderPng();
+ renderPng()
+}
+function linkedOptions(){
+ dialog('Copy signature','<div class="formatTabs">'+btn('single','Image','One image')+btn('linked','Link2','Editable & linked','active')+'</div><div id="linkedBody"></div>');
+ const out=build();
+ let available=verified?.key===layoutKey(out)||D.remote||standard()||!out.files.length;
+ const small=D.areas.some(a=>a.k==='text'&&a.size*D.width/src.width<11);
+ $('#linkedBody').innerHTML='<p>Use this for individually clickable areas or editable text. Some email apps may separate the image parts.</p>'+(small?'<div class="notice">Some text is smaller than 11 px. Increase the signature width or font size before copying.</div>':'')+
+ (available?btn('rich','Copy','Copy editable layout','primary full'):'<p>To avoid missing images, use a public image URL or host the '+out.files.length+' image '+(out.files.length===1?'file':'files')+' on your website.</p>'+btn('hosted','Globe','Use hosted images','primary full'))+
+ btn('attach','Mail','Download email with inline images','out full')+'<p>For desktop mail apps that can open .eml drafts.</p>'+btn('preview','Eye','Preview editable layout','out full');
+}
+async function sendPng(saveFile){
+ const png=pasteCanvas;
+ if(!png)return;
+ const blob=new Promise((resolve,reject)=>png.toBlob(b=>b?resolve(b):reject(Error('Could not create this PNG.')),'image/png'));
+ if(saveFile){download(await blob,'signature.png');return}
+ try{
+ await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+ dlg.close();toast('Copied one image. Paste into your email with Ctrl+V or ⌘V.')
+ }catch{
+ $('#pngStatus').innerHTML='<div class="notice">Image copying is unavailable here. Use Save PNG and insert the saved picture in your email.</div>'
+ }
+}
 
 function link(raw){
  let s=String(raw||'').trim();if(!s)return '';
@@ -327,20 +410,20 @@ function build(type='inline',base=''){
  if(type==='demo')url='https://komquestt.github.io/huedrop/folio-'+name;
  const alt=a?(a.text||'Link'):described?'':D.alt||'Signature';if(!a)described=true;
  files.push({name,url,data:part.data,r});
- inside=anchor('<img src="'+esc(url)+'" alt="'+esc(alt)+'" width="'+w+'" height="'+h+'" border="0" style="display:block">','display:block;')
+ inside=anchor('<img src="'+esc(url)+'" alt="'+esc(alt)+'" width="'+w+'" height="'+h+'" border="0" style="display:block;width:'+w+'px;height:'+h+'px;border:0;margin:0;vertical-align:top">','display:block;line-height:0;font-size:0;border:0;')
  }}
- return '<td width="'+w+'" height="'+h+'" valign="'+vert+'"'+(bg?' bgcolor="'+bg+'"':'')+' style="'+css+'">'+inside+'</td>'
+ return '<td width="'+w+'" height="'+h+'" valign="'+vert+'"'+(bg?' bgcolor="'+bg+'"':'')+' style="padding:0;width:'+w+'px;'+css+'">'+inside+'</td>'
  }
  function table(p){
  const w=dim(p.r,'x'),items=p.children||[p];let rows=items.map(cell).filter(Boolean);
- return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;width:'+w+'px"><tbody><tr>'+rows.join(p.k==='y'?'</tr><tr>':'')+'</tr></tbody></table>'
+ return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="'+w+'" style="border-spacing:0;border-collapse:collapse;table-layout:fixed;width:'+w+'px"><tbody><tr>'+rows.join(p.k==='y'?'</tr><tr>':'')+'</tr></tbody></table>'
  }
  const html=table(tree);const text=[...D.areas].sort((a,b)=>a.y-b.y||a.x-b.x).map(a=>[a.text,a.url&&link(a.url)].filter(Boolean).join(' ')).join('\n')||D.alt||'Signature';
  return {html,text:text+(D.url?'\n'+link(D.url):''),files}
 }
 function preview(){
  const out=build();
- dialog('Email preview','<p>Try changing the text below. Edits here are temporary. After editing linked text in your mail app, check the destination too.</p><div class="sample"><div id="mail" contenteditable="true" spellcheck="false">'+out.html+'</div></div><small id="metrics"></small><div id="links"></div>'+btn('close','ArrowLeft','Back to editor','out full'),true);
+ dialog('Editable layout preview','<p>Try changing the text below. Edits here are temporary. After editing linked text in your mail app, check the destination too.</p><div class="sample"><div id="mail" contenteditable="true" spellcheck="false">'+out.html+'</div></div><small id="metrics"></small><div id="links"></div>'+btn('close','ArrowLeft','Back to editor','out full'),true);
  const m=$('#mail');const measure=()=>{$('#metrics').textContent=m.firstElementChild?.offsetWidth+' px wide · '+D.areas.filter(a=>a.k==='text').length+' editable lines · '+out.files.length+' image parts'};measure();m.oninput=measure;
  m.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
  const urls=[...new Set([...m.querySelectorAll('a')].map(a=>a.href))];$('#links').innerHTML=urls.map(url=>'<p class="cut">'+icon('Link2',14)+' '+esc(url)+'</p>').join('');
@@ -348,14 +431,14 @@ function preview(){
 let verified=null;
 function layoutKey(out){return JSON.stringify(out.files.map(f=>[f.r.x,f.r.y,f.r.w,f.r.h]))+':'+version}
 function standard(){return D.example&&D.areas.length===5&&D.areas.every((a,i)=>[a.x,a.y,a.w,a.h,a.k].join(',')===['450,78,508,114,text','450,198,508,54,text','450,306,508,54,text','450,364,508,56,text','1200,38,198,92,link'][i])&&!D.url}
-async function copyMail(embed){
+async function copyMail(){
  let out=build();
- if(!embed&&out.files.length){
+ if(out.files.length){
  if(verified?.key===layoutKey(out))out=build('folder',verified.base);
  else if(D.remote)out=build('remote');
  else if(standard())out=build('demo');
  else{
- dialog('Keep images visible','<p>This design uses '+out.files.length+' image part'+(out.files.length===1?'':'s')+'. Some mail apps remove pasted local images. For reliable pasting, host the image parts on your website.</p>'+btn('hosted','CloudUpload','Use hosted images','primary full')+btn('attach','Mail','Download email with inline images','out full')+'<small>For desktop mail apps that open .eml drafts.</small>'+btn('embed','Copy','Copy with local images','out full')+'<small>Check the result in your mail app before sending. Some apps hide these images.</small>');return
+ return linkedOptions()
  }}
  try{
  await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([out.html],{type:'text/html'}),'text/plain':new Blob([out.text],{type:'text/plain'})})]);
@@ -372,7 +455,7 @@ async function verify(){
  if(!https(base)||/[?#]/.test(base))throw Error('Use the folder’s HTTPS address without query parameters.');
  const out=build('folder',base);
  try{await Promise.all(out.files.map(f=>new Promise((ok,bad)=>{let i=new Image();i.onload=()=>i.width===f.r.w&&i.height===f.r.h?ok():bad();i.onerror=bad;i.src=f.url})))}catch{throw Error('Check the folder address. One or more images could not load at the correct size.')}
- verified={base,key:layoutKey(out)};dialog('Images ready','<p>All image files loaded. Keep them available for recipients.</p>'+btn('copy','Copy','Copy signature','primary full'))
+ verified={base,key:layoutKey(out)};dialog('Images ready','<p>All image files loaded. Keep them available for recipients.</p>'+btn('rich','Copy','Copy editable layout','primary full'))
 }
 async function bundle(){
  const out=build('folder','images/'),z=new JSZip();z.file('signature.html','<!doctype html><meta charset="utf-8"><title>Email signature</title>'+out.html);
@@ -456,12 +539,21 @@ async function detect(){
  if(near){cx.font=(near.bold?'bold ':'')+'100px '+near.font;a.size=Math.min(near.size,99*a.w/cx.measureText(a.text).width);a.font=near.font;a.bold=near.bold}
  }
  if(!found.length){dialog('No new text found','<p>Draw a box around a full line, then enter the wording. Use a solid background for best results.</p>'+btn('text','Type','Mark editable text','primary full'));return}
- dialog('Review detected text','<p>Correct any mistakes and uncheck logos or artwork. Selected lines will become editable text on a solid background.</p>'+found.map((a,i)=>'<div class="row" style="margin:8px 0"><input aria-label="Include line '+(i+1)+'" type="checkbox" id="tick'+i+'" checked><input id="line'+i+'" aria-label="Line '+(i+1)+'" value="'+esc(a.text)+'"></div>').join('')+btn('scanApply','Check','Use selected lines','primary full'))
+ dialog('Choose editable text','<p>Check only the lines you want to retype in email. Leave logos unchecked to keep the original image.</p><div class="review">'+found.map((a,i)=>'<div class="candidate"><label for="tick'+i+'"><input type="checkbox" aria-label="Make line '+(i+1)+' editable" id="tick'+i+'"><span>'+originalPreview(a)+'</span></label><input id="line'+i+'" aria-label="Line '+(i+1)+'" value="'+esc(a.text)+'" disabled></div>').join('')+'</div><div class="applyBar">'+btn('scanApply','Check','Keep original image','primary full')+'</div>');
+ for(const [i,a] of found.entries()){
+ const tick=$('#tick'+i);
+ tick.onchange=()=>{
+ $('#line'+i).disabled=!tick.checked;
+ const n=document.querySelectorAll('.candidate input:checked').length;
+ $('[data-a="scanApply"]').innerHTML=icon('Check')+(n?'Make '+n+' line'+(n===1?'':'s')+' editable':'Keep original image')
+ }
+ }
  }catch(e){if(valid())dialog('Text detection unavailable','<p>Check your connection or mark the lines manually.</p>'+btn('text','Type','Mark editable text','primary full'))}
  finally{if(local)local.terminate();if(worker===local)worker=null}
 }
 dlg.addEventListener('close',()=>{if(worker){worker.terminate();worker=null}});
 function scanApply(){
+ if(!document.querySelectorAll('.candidate input:checked').length){dlg.close();return}
  change(()=>{found.forEach((a,i)=>{const t=$('#line'+i).value.trim();if($('#tick'+i).checked&&t)D.areas.push({...a,text:t,url:a.url?link(t):''})});pick=-1;show=true;mode='select'});dlg.close()
 }
 
