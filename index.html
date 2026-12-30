@@ -214,6 +214,11 @@ body.reference #frame{visibility:hidden}
 .returnBox textarea{padding:18px;border:1px dashed #8fa4ef;background:#f6f8ff}
 @media(max-width:1110px){.footTools #shortcuts{display:none}#pasteMail{padding-inline:7px;font-size:12px}}
 @media(max-width:380px){#pasteMail svg{display:none}#pasteMail{font-size:11px;padding-inline:4px}}
+
+#dialog .embeddedNote{display:flex;align-items:center;gap:7px;color:#22654e;font-weight:500;margin:10px 0;font-size:13px}
+#dialog .stepImage strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dialog .stepImage .border{flex-shrink:0}
+#dialog .imageSteps{border-top:0;padding:0;margin:12px 0}
 </style></head>
 <body>
 <header><div class="brand"><svg width="38" height="36" viewBox="0 0 42 38" fill="none" stroke="#365CF6" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 27C9 26 33 6 25 3C17 0 5 34 11 34C16 34 28 12 27 18L24 26Q23 29 30 23T39 23"/></svg>HueDrop</div>
@@ -456,7 +461,7 @@ function act(a){
  else if(a=='shortcuts')return dialog('Keyboard shortcuts',[['Pick a color','I'],['Select and move','V'],['Pan','H or hold Space'],['Add text','T'],['Move selection','Arrow keys'],['Move by 10 pixels','Shift + arrow keys'],['Duplicate','Ctrl / ⌘ + D'],['Undo / redo','Ctrl / ⌘ + Z / Shift + Z'],['Delete','Delete or Backspace'],['Deselect','Esc']].map(([s,k])=>'<section class="between">'+s+'<b>'+k+'</b></section>').join(''));
  else if(a=='open')return $('#openFile').click();
  else if(a=='save')return download(new Blob([JSON.stringify(D)],{type:'application/json'}),'json');
- else if(['copyimage','simple','preview','html','source','copy','plain','png','mobile','desktop','confirmcopy'].includes(a))return output(a);
+ else if(['copyimage','simple','preview','html','source','copy','plain','png','mobile','desktop','confirmcopy','draft'].includes(a))return output(a);
  else if(o){
  if(a=='unlock')o.lock=false;
  else if(o.lock)return;
@@ -539,8 +544,11 @@ const readFile=f=>new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r
 const loadImg=(src,cors=false)=>new Promise((ok,no)=>{let im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=no;im.src=src});
 async function images(files,x,y){
  for(let f of files){try{let {data,im}=await imageAsset(f);let ratio=Math.min(1,1000/Math.max(im.width,im.height));
- if((ratio<1||f.size>500000)&&!data.startsWith('data:image/png')&&!data.startsWith('data:image/gif')){let c=document.createElement('canvas');c.width=Math.round(im.width*ratio);c.height=Math.round(im.height*ratio);c.getContext('2d').drawImage(im,0,0,c.width,c.height);data=c.toDataURL('image/webp',.9)}
+ if((ratio<1||f.size>500000)&&!data.startsWith('data:image/png')&&!data.startsWith('data:image/gif')){let c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*ratio));c.height=Math.max(1,Math.round(im.height*ratio));c.getContext('2d').drawImage(im,0,0,c.width,c.height);data=c.toDataURL('image/webp',.9)}
  uploads.push(data);
+ // Wide logos should not lose their edges when replacing the default portrait.
+ const dest=replaceIndex==='profile'?D.a.find(o=>o.src==='{{photo}}'&&!o.hide):replaceIndex!=null?D.a[replaceIndex]:null;
+ if(dest&&!dest.frame&&!dest.fit&&im.width>im.height*1.6){dest.round=0;dest.fit='contain'}
  if(replaceIndex=='profile'){D.p.photo=data;sel=D.a.findIndex(v=>v.src==='{{photo}}'&&!v.hide);$('#inspector').scrollTop=0}else if(replaceIndex!=null){let o=D.a[replaceIndex];if(o.src=='{{photo}}')D.p.photo=data;else o.src=data}
  else{const factor=Math.min(170/im.width,115/im.height,D.w/im.width,D.h/im.height);add('image',x,y,data,{w:Math.max(1,Math.round(im.width*factor)),h:Math.max(1,Math.round(im.height*factor)),alt:f.name.replace(/\.[^.]+$/,'')})}
  replaceIndex=null;commit();persist();render()}catch(err){toast(err.message||'Choose a valid PNG, SVG, JPG, WebP, GIF, AVIF or BMP file.')}}
@@ -548,7 +556,48 @@ async function images(files,x,y){
 $('#imageFile').onchange=e=>{images([...e.target.files]);e.target.value=''};
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();replaceIndex=null;let {x,y}=point(e);if(e.dataTransfer.files.length)images(e.dataTransfer.files,x,y);else{let u=e.dataTransfer.getData('text/uri-list');if(/^https?:\/\//i.test(u))add('image',x,y,u)}});
-document.addEventListener('paste',e=>{if(e.clipboardData.files.length){replaceIndex=null;images(e.clipboardData.files)}});
+// Prefer the actual clipboard file over the accompanying browser markup.
+function imagePaste(e){
+ const c=e.clipboardData;
+ const field=e.target.closest('textarea,input,select');
+ if(!c||e.defaultPrevented||$('#dialog').open||e.target.isContentEditable||(field&&field.dataset.key!=='src'))return;
+ const files=Array.from(c.files).filter(f=>f.type.startsWith('image/')||/\.(png|svg|jpe?g|webp|gif|avif|bmp)$/i.test(f.name));
+ const target=selected();
+ const insert=list=>{
+  replaceIndex=target?.type==='image'&&!target.lock&&(!resolve(target.src)||field)&&list.length===1?sel:null;
+  return images(list)
+ };
+ if(files.length){e.preventDefault();return insert(files)}
+ if(field)return;
+ const html=c.getData('text/html'),text=c.getData('text/plain').trim();
+ let src='',alt='Pasted image';
+ if(html&&html.length<16000000){
+  const t=document.createElement('template');t.innerHTML=html;
+  const imgs=t.content.querySelectorAll('img');
+  if(imgs.length===1){
+   src=imgs[0].getAttribute('src')||'';
+   alt=imgs[0].getAttribute('alt')||alt
+  }
+ }
+ if(!src&&/^data:image\//i.test(text))src=text;
+ if(!src&&/^(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(text)&&/<\/svg>$/i.test(text)){
+  e.preventDefault();return insert([new File([text],'Pasted.svg',{type:'image/svg+xml'})])
+ }
+ if(/^data:image\/(png|gif|jpeg|webp|bmp|avif|svg\+xml)[;,]/i.test(src)){
+  e.preventDefault();
+  if(src.length>15000000)return toast('Choose an image smaller than 10 MB.');
+  return fetch(src).then(r=>r.blob()).then(b=>insert([new File([b],alt,{type:b.type})])).catch(()=>toast('This picture could not be read. Try uploading the original file.'))
+ }
+ if(/^https:\/\//i.test(src)){
+  e.preventDefault();
+  return loadImg(src).then(im=>{
+   const f=Math.min(170/im.width,115/im.height,D.w/im.width,D.h/im.height);
+   add('image',undefined,undefined,src,{w:Math.max(1,Math.round(im.width*f)),h:Math.max(1,Math.round(im.height*f)),alt})
+  }).catch(()=>toast('That image link could not be opened. Upload the file instead.'))
+ }
+}
+document.addEventListener('paste',imagePaste);
+
 $('#openFile').onchange=async e=>{try{
  const v=JSON.parse(await e.target.files[0].text()),hex=c=>/^#[a-f0-9]{6}$/i.test(c),valid=n=>Number.isInteger(n)&&n>=0&&n<=1600;
  if(!v||!valid(v.w)||!valid(v.h)||!v.w||!v.h||!hex(v.bg)||!hex(v.c)||typeof v.title!='string'||!v.p||typeof v.p.photo!='string'||Object.keys(v.p).some(k=>!/^[a-zA-Z]\w*$/.test(k)||typeof v.p[k]!='string')||!Array.isArray(v.a)||v.a.length>500)throw Error();
@@ -558,7 +607,10 @@ $('#openFile').onchange=async e=>{try{
 
 function download(blob,ext){let a=document.createElement('a');a.download=(D.title||'signature').replace(/[^a-zA-Z0-9_-]+/g,'-')+'.'+ext;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const active=()=>D.a.filter(visible);
-const plain=()=>active().sort((a,b)=>a.y-b.y||a.x-b.x).map(o=>resolve(o.text)||resolve(o.link)).filter(Boolean).join('\n');
+const plain=()=>{
+ const items=active().sort((a,b)=>a.y-b.y||a.x-b.x);
+ return items.map(o=>resolve(o.text)||resolve(o.link)).filter(Boolean).join('\n')||items.filter(o=>o.type==='image').map(o=>o.alt||'Image').join('\n')
+};
 const href=o=>{let s=resolve(o.link).trim();return url(s.startsWith('tel:')?'tel:'+s.slice(4).replace(/[^+\d]/g,''):s)};
 // Public PNGs are rendered from the same artwork used by the canvas.
 const iconColors=['ffffff','192235','365cf6','8245df','e04b86','ed7a32','149578','172036'];
@@ -649,7 +701,7 @@ function instructions(){
  return '<p class="pasteHint">Paste with <b>Ctrl+V</b> or <b>⌘V</b> in rich text. Select words and type to edit them in your email. When changing a linked address or number, edit its link too.</p>'
 }
 function setup(){
- dialog('Set up your signature',installTips()+instructions()+btn('copy','Copy','Copy signature','Copy signature','primary block')+'<div class="helpActions">'+btn('source','Code2','Copy HTML code')+btn('plain','Type','Copy text only')+'</div><p>Fonts and corners can vary by device. Use a public image link for a single paste, or add a private image after pasting.</p>')
+ dialog('Set up your signature',installTips()+instructions()+btn('copy','Copy','Copy signature','Copy signature','primary block')+'<div class="helpActions">'+btn('source','Code2','Copy HTML code')+btn('plain','Type','Copy text only')+'</div><p>Uploaded pictures are included. If your mail app removes one, use Insert image in your mail app or give it a public HTTPS image URL in HueDrop.</p>')
 }
 
 async function raster(sampling=null){
@@ -676,11 +728,18 @@ async function raster(sampling=null){
  }
  return canvas
 }
-async function clipboard(s,html){
- try{if(html)await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([s],{type:'text/plain'})})]);else await navigator.clipboard.writeText(s)}
- catch{let copied=false;const fn=e=>{e.preventDefault();e.clipboardData.setData('text/plain',s);if(html)e.clipboardData.setData('text/html',html);copied=true};
+async function clipboard(s,html,localCount=0){
+ try{
+  if(html){
+   const asBlob=value=>new Blob([value],{type:'text/html'});
+   const rich=typeof html==='string'?asBlob(html):html.then(asBlob);
+   if(rich instanceof Promise)rich.catch(()=>{});
+   await navigator.clipboard.write([new ClipboardItem({'text/html':rich,'text/plain':new Blob([s],{type:'text/plain'})})])
+  }else await navigator.clipboard.writeText(s)
+ }
+ catch{html=await html;let copied=false;const fn=e=>{e.preventDefault();e.clipboardData.setData('text/plain',s);if(html)e.clipboardData.setData('text/html',html);copied=true};
  document.addEventListener('copy',fn);try{document.execCommand('copy')}catch{}document.removeEventListener('copy',fn);if(!copied){dialog('Copy manually','<p>Select the signature below and press Ctrl+C or ⌘C.</p><div id="manual" style="overflow:auto">'+(html||'<pre>'+esc(s)+'</pre>')+'</div>');let r=document.createRange();r.selectNodeContents($('#manual'));getSelection().removeAllRanges();getSelection().addRange(r);return}}
- toast(html?'Signature copied. Paste with Ctrl+V or ⌘V, then edit the text in your email.':'Copied to clipboard.')
+ toast(localCount?'Copied with embedded pictures. If any are missing, open Preview for image options.':html?'Signature copied. Paste with Ctrl+V or ⌘V, then edit the text in your email.':'Copied to clipboard.')
 }
 
 // Use installed font families with compatible substitutes. Avoid applying bold twice.
@@ -782,14 +841,10 @@ function mailLayout(objects){
    const o=items[0];
    if(o.type==='strip')return o;
    if(o.type==='image'){
-    let img;
-    if(o.slot)img='<span style="font:14px Arial,sans-serif;color:'+(parseInt(D.bg.slice(1,3),16)<115?'#ffffff':'#354576')+'">Image'+o.slot+'</span>';
-    else{
-     let s=resolve(o.src);if(/^sample[0-4]$/.test(s))s=photoUrls[+s.slice(-1)];
-     img='<img src="'+esc(safeSrc(s))+'" alt="'+esc(o.alt)+'" width="'+o.w+'" height="'+o.h+'" style="display:block;width:'+o.w+'px;height:'+o.h+'px;border:0;object-fit:'+(o.fit||'cover')+';border-radius:'+cssRadius(o)+';'+(o.matte?'background-color:'+o.bg:'')+'">';
-     if(href(o))img='<a href="'+esc(href(o))+'">'+img+'</a>'
-    }
-    return {...box,code:o.slot?table(o.w,'<tr><td height="'+o.h+'" align="center" valign="middle">'+img+'</td></tr>'):img}
+    let s=resolve(o.src);if(/^sample[0-4]$/.test(s))s=photoUrls[+s.slice(-1)];
+    let img='<img src="'+esc(safeSrc(s))+'" alt="'+esc(o.alt||'Image')+'" width="'+o.w+'" height="'+o.h+'" border="0" style="display:block;width:'+o.w+'px;height:'+o.h+'px;border:0;object-fit:'+(o.fit||'cover')+';border-radius:'+cssRadius(o)+';'+(o.matte?'background-color:'+o.bg:'')+'">';
+    if(href(o))img='<a style="display:block;text-decoration:none;border:0" href="'+esc(href(o))+'">'+img+'</a>';
+    return {...box,code:img}
    }
    const body=o.type==='button'?recorded(o,0,0):'&#8203;';
    return {...box,code:table(o.w,'<tr><td valign="middle" width="'+o.w+'" height="'+o.h+'" bgcolor="'+o.bg+'" style="padding:0;height:'+o.h+'px;background-color:'+o.bg+';border-radius:'+cssRadius(o)+';'+(o.type==='shape'?'line-height:0;font-size:0;':'')+'">'+body+'</td></tr>')}
@@ -852,24 +907,37 @@ function mailLayout(objects){
 
 const needsImage=o=>o.type==='image'&&/^data:/i.test(resolve(o.src));
 function editableMail(all){
- let files=[];
- let items=all.map(o=>{
-  if(!needsImage(o))return o;
-  files.push(o);
-  return {...o,slot:files.length}
- });
- return {...mailLayout(items),files}
+ return {...mailLayout(all),files:all.filter(needsImage)}
 }
 function imageSteps(files){
  if(!files.length)return '';
- return '<div class="imageSteps"><h3>Add your local images</h3><p>Local files stay in your browser. Paste the signature first. Use Copy image below, then double-click the matching Image1 or Image2 label in your email and paste. You can also replace the label with Insert image.</p>'+files.map((o,i)=>'<div class="stepImage"><img src="'+esc(safeSrc(resolve(o.src)))+'" alt=""><strong>Image '+(i+1)+'</strong>'+btn('piece'+i,'Copy','Copy image','Copy image '+(i+1),'border')+btn('asset'+i,'Download','','Download image '+(i+1),'border')+'</div>').join('')+'<p>For a single paste, select the logo on the canvas and enter a public HTTPS image URL in Image URL.</p></div>'
+ return '<details class="extraExports"><summary>Image missing after pasting?</summary><p>If your mail app removes an embedded picture, insert it using the controls below. For a hosted logo, select it on the canvas and enter a public HTTPS link in Image URL. Desktop mail apps that support .eml drafts can open a copy with inline pictures.</p><div class="imageSteps">'+files.map((o,i)=>'<div class="stepImage"><img src="'+esc(safeSrc(resolve(o.src)))+'" alt=""><strong>'+esc(o.alt||'Picture')+'</strong>'+btn('piece'+i,'Copy','Copy image','Copy this image','border')+btn('asset'+i,'Download','','Download this image','border')+'</div>').join('')+'</div>'+btn('draft','Mail','Download email draft (.eml)','Download with inline images','border block')+'</details>'
+}
+// Only image bytes are encoded. The email body remains editable HTML.
+function inlineDraft(html){
+ const parts=[],template=document.createElement('template');
+ template.innerHTML=html;
+ for(const img of template.content.querySelectorAll('img')){
+  const match=/^data:image\/(png|jpeg|gif|webp);base64,([a-z0-9+/=]+)$/i.exec(img.getAttribute('src'));
+  if(!match)continue;
+  const id='picture-'+(parts.length+1)+'@huedrop.local';
+  img.setAttribute('src','cid:'+id);
+  parts.push({id,type:match[1],content:match[2]})
+ }
+ const boundary='huedrop-'+Date.now(),lines=s=>s.match(/.{1,76}/g).join('\r\n');
+ const utf8=new TextEncoder().encode('<!doctype html><html><body><p><br></p>'+template.innerHTML+'</body></html>');
+ let bytes='';for(let i=0;i<utf8.length;i+=8192)bytes+=String.fromCharCode(...utf8.subarray(i,i+8192));
+ const body=['X-Unsent: 1','Subject: ','MIME-Version: 1.0','Content-Type: multipart/related; boundary="'+boundary+'"','','--'+boundary,'Content-Type: text/html; charset=utf-8','Content-Transfer-Encoding: base64','',lines(btoa(bytes))];
+ for(const [i,p] of parts.entries())body.push('--'+boundary,'Content-Type: image/'+p.type,'Content-Disposition: inline; filename="picture-'+(i+1)+'.'+p.type+'"','Content-ID: <'+p.id+'>','Content-Transfer-Encoding: base64','',lines(p.content));
+ body.push('--'+boundary+'--','');
+ download(new Blob([body.join('\r\n')],{type:'message/rfc822'}),'eml')
 }
 async function piece(o,save){
  let im=await loadImg(resolve(o.src)),canvas=document.createElement('canvas');canvas.width=o.w;canvas.height=o.h;
  let ctx=canvas.getContext('2d');ctx.beginPath();ctx.roundRect(0,0,o.w,o.h,shapeRadius(o));ctx.clip();drawAsset(ctx,im,o);
  const blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
  if(save)return download(blob,'png');
- try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Image copied. Select the matching label in your email and paste.')}
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('Image copied. Paste it directly into your email.')}
  catch{download(blob,'png');toast('Use Insert image in your mail app to place the downloaded file.')}
 }
 async function output(a){
@@ -880,15 +948,24 @@ async function output(a){
  if(a=='copyimage')return await copyImage();
  if(a=='png'){let canvas=await raster();return canvas.toBlob(blob=>download(blob,'png'))}
  if(all.some(o=>o.type=='image'&&!safeSrc(resolve(o.src))))return toast('Replace or remove empty image placeholders first.');
- const {html,adjusted,files}=editableMail(all);
+ // Embed local artwork while keeping all the text as editable HTML.
+ const localCount=all.filter(needsImage).length;
+ if(localCount&&(a==='confirmcopy'||a==='copy'&&!mailLayout(all).adjusted)){
+  // Start writing within the click event, even when an image still needs decoding.
+  const pending=emailLayers(all).then(layers=>mailLayout(layers).html);
+  return await clipboard(plain(),pending,localCount)
+ }
+ const layers=localCount?await emailLayers(all):all;
+ const {html,adjusted,files}=editableMail(layers);
+ if(a==='draft')return inlineDraft(html);
  if(a=='source')return clipboard(html);
  if(a=='html'){
- const portable=files.length?mailLayout(await emailLayers(all)).html:html;
- download(new Blob(['<!doctype html><meta charset="utf-8"><title>Email signature</title>'+portable],{type:'text/html'}),'html');
- if(files.length)toast('HTML includes local images. Use Copy signature for email.');return
+ download(new Blob(['<!doctype html><meta charset="utf-8"><title>Email signature</title>'+html],{type:'text/html'}),'html');
+ if(files.length)toast('Saved HTML with your uploaded images.');return
  }
- if(a=='confirmcopy')return clipboard(plain(),html);
- if(a!=='preview'&&!files.length&&!adjusted&&html.length<=9500)return clipboard(plain(),html);
+ if(a==='confirmcopy'||(a!=='preview'&&!adjusted&&html.length<=9500)){
+  return clipboard(plain(),html,files.length)
+ }
  let preview=html;
  for(const o of all.filter(o=>o.kind)){
  const kind=o.kind,col=o.type==='social'?o.color:o.accent||ink,tone=iconTone(kind,col);
@@ -899,10 +976,13 @@ async function output(a){
  let tips='';
  if(all.some(o=>o.kind&&'#'+iconTone(o.kind,o.type==='social'?o.color:o.accent||ink)!==(o.type==='social'?o.color:o.accent||ink).toLowerCase()))tips+='<p>Custom icon colors use the nearest available email icon color. The button background keeps your exact color.</p>';
  if(adjusted)tips+='<p class="mailNote">We separated overlapping items and omitted any shapes behind them so the text stays editable. Check the layout below.</p>';
- if(html.length>9500)tips+='<p class="mailNote">This design may exceed Gmail’s signature limit. Remove a few elements if Gmail reports that it is too long.</p>';
- if(files.length)tips+='<p class="mailNote">Your local images have numbered positions. Paste the editable layout first, then add the images below.</p>';if(!files.length&&all.some(o=>o.type=='image'))tips+='<p>Keep linked images public. Some email apps substitute fonts or simplify image shapes.</p>';
+ if(!files.length&&html.length>9500)tips+='<p class="mailNote">This design may exceed Gmail’s signature limit. Remove a few elements if Gmail reports that it is too long.</p>';
+ if(files.length)tips+='<p class="embeddedNote">'+icon('Check',16)+'<span>Pictures included. Your text stays editable.</span></p>';if(!files.length&&all.some(o=>o.type=='image'))tips+='<p>Keep linked images public. Some email apps substitute fonts or simplify image shapes.</p>';
  dialog('Email preview','<div class="mailHead"><strong>Editable signature</strong><div class="row">'+btn('desktop','Monitor','Desktop','Desktop','selected')+btn('mobile','Smartphone','Narrow','Narrow')+'</div></div><div class="mail" style="width:100%"><div id="emailPreview">'+preview+'</div></div>'+tips+btn('confirmcopy','Copy','Copy signature','Copy signature','primary block')+instructions()+imageSteps(files)+'<details class="extraExports"><summary>Set up in your email app</summary>'+installTips()+'</details><details class="extraExports"><summary>Other formats</summary><div class="row">'+btn('source','Code2','HTML code')+btn('html','FileCode2','HTML file')+btn('png','Download','PNG')+btn('plain','Type','Text only')+'</div></details>');
  $('#emailPreview').onclick=e=>e.preventDefault();
+ const previewRoot=$('#emailPreview');
+ const broken=()=>{if(previewRoot.isConnected&&!$('#imageError'))$('#emailPreview').parentElement.insertAdjacentHTML('afterend','<p class="mailNote" id="imageError">An image could not load. Check its URL or upload the original file.</p>')};
+ for(const image of $$('#emailPreview img')){image.onerror=broken;if(image.complete&&!image.naturalWidth)broken()}
  }catch(err){toast(err.message||'Could not export. Check the image URLs.')}
 }
 
@@ -927,7 +1007,9 @@ function pasteReview(e){
  const c=e.clipboardData;if(!c)return;
  const box=e.target.id==='dropMail';
  if(!box&&($('#dialog').open||e.target.closest('input,textarea,select')||e.target.isContentEditable))return;
+ if(!box&&(Array.from(c.files).some(f=>f.type.startsWith('image/'))||/^(?:(?:<\?xml[^>]*>\s*)?<svg[\s>]|data:image\/)/i.test(c.getData('text/plain').trim())))return;
  const html=c.getData('text/html'),txt=c.getData('text/plain');
+ if(!box&&/<img\b/i.test(html)&&!txt.trim()&&(html.match(/<img\b/ig)||[]).length===1)return;
  if(!box&&!(/<table\b/i.test(html)||txt.trim().split(/\r?\n/).length>=2))return;
  if(!box&&c.files.length&&!html)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -1218,7 +1300,12 @@ function setupLogos(){
 
 // Decode uploads as images only. No uploaded SVG markup is inserted into the document.
 async function imageAsset(file){
- const svg=file.type==='image/svg+xml'||/\.svg$/i.test(file.name);
+ const ext=String(file.name||'').split('.').pop().toLowerCase();
+ const fallback=({jpg:'jpeg',jpeg:'jpeg',png:'png',webp:'webp',avif:'avif',gif:'gif',svg:'svg+xml',bmp:'bmp'})[ext];
+ const mime=(file.type||'').toLowerCase().replace(/^image\/(jpg|pjpeg)$/,'image/jpeg').replace('image/x-png','image/png').replace('image/x-ms-bmp','image/bmp');
+ const type=(!mime||mime==='application/octet-stream')&&fallback?'image/'+fallback:mime;
+ if(type!==file.type)file=new Blob([file],{type});
+ const svg=type==='image/svg+xml'||ext==='svg';
  if(file.size>10000000)throw Error('Choose an image smaller than 10 MB.');
  if(!svg&&!/^image\/(png|jpeg|webp|gif|bmp|avif)$/i.test(file.type))throw Error('Choose a PNG, SVG, JPG, WebP, GIF, AVIF or BMP image.');
  let source=svg?new Blob([file],{type:'image/svg+xml'}):file;
@@ -1278,14 +1365,40 @@ function drawAsset(ctx,im,o){
  else ctx.drawImage(im,(w-im.width*f)/2,(h-im.height*f)/2,im.width*f,im.height*f)
 }
 // Flatten only each uploaded image's mask for mail clients that ignore CSS cropping.
+// Prepare each uploaded picture at its visible dimensions. Neither templates
+// nor saved designs are mutated. Keep public image URLs for webmail.
+const preparedImages=new WeakMap();
+async function preparePicture(o){
+ const src=resolve(o.src);
+ // Keep animations in GIFs instead of freezing their current frame.
+ if(!needsImage(o)||/^data:image\/gif;/i.test(src))return o;
+ const key=JSON.stringify([o.w,o.h,o.fit,o.round,o.frame,o.matte,o.bg]);
+ let entry=preparedImages.get(o);
+ if(!entry||entry.src!==src||entry.key!==key){
+  const frame={...o};
+  const task=(async()=>{
+   const im=await loadImg(src).catch(()=>{throw Error('Could not read the uploaded picture. Try replacing it with the original file.')});
+   const w=frame.w,h=frame.h;
+   if(w<1||h<1)throw Error('Resize the image before copying.');
+   const c=document.createElement('canvas');
+   // Rasterize masks and padding once so they survive mail editors which strip object-fit.
+   const scale=Math.min(2,Math.max(1,Math.max(im.width/w,im.height/h)));
+   c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+   const ctx=c.getContext('2d');ctx.scale(c.width/w,c.height/h);
+   ctx.beginPath();ctx.roundRect(0,0,w,h,shapeRadius(frame));ctx.clip();drawAsset(ctx,im,frame);
+   const opaquePhoto=src.startsWith('data:image/jpeg;')&&!frame.round&&(frame.matte||frame.fit!=='contain');
+   const data=opaquePhoto?c.toDataURL('image/jpeg',.94):c.toDataURL('image/png');
+   if(!safeSrc(data))throw Error('Could not prepare this image. Try a smaller file.');
+   return data
+  })();
+  entry={src,key,task};preparedImages.set(o,entry);
+  task.catch(()=>{if(preparedImages.get(o)===entry)preparedImages.delete(o)})
+ }
+ const data=await entry.task;
+ return {...o,src:data,fit:'fill',round:0,frame:undefined,matte:false}
+}
 async function emailLayers(layers){
- return Promise.all(layers.map(async o=>{
-  if(o.type!=='image'||!resolve(o.src).startsWith('data:')||resolve(o.src).startsWith('data:image/gif;'))return o;
-  const im=await loadImg(resolve(o.src)),c=document.createElement('canvas');
-  c.width=o.w*3;c.height=o.h*3;const ctx=c.getContext('2d');
-  ctx.scale(3,3);ctx.beginPath();ctx.roundRect(0,0,o.w,o.h,shapeRadius(o));ctx.clip();drawAsset(ctx,im,o);
-  return {...o,src:c.toDataURL('image/png'),fit:'fill',round:0,frame:undefined}
- }))
+ return Promise.all(layers.map(o=>o.type==='image'?preparePicture(o):o))
 }
 function showCardSettings(){
  if(innerWidth<=880)tab='Design';sel=-1;hand=false;render();
