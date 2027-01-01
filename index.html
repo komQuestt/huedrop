@@ -1243,7 +1243,18 @@ body.reference #frame{visibility:hidden}
 .templateReuse{display:flex;align-items:center;gap:7px;color:#465571;font-size:12px;font-weight:480;margin:0 0 12px;cursor:pointer;line-height:1.4}
 .templateReuse input{width:15px;height:15px;margin:0;accent-color:#355df5;cursor:pointer}
 
-#dialog #restoreFit{display:inline-flex;align-items:center;color:#2849d8;font:inherit;line-height:1.35;font-weight:650;padding:3px 6px;border:0;background:#edf1ff;white-space:nowrap;border-radius:5px;min-height:24px;height:auto}
+#dialog #fullRoute{margin:12px 0 2px;padding:13px 15px;border:1px solid #d5defb;border-radius:10px;background:#f6f8ff;color:#293d68;font-size:13px;line-height:1.55}
+#fullRoute[hidden]{display:none}
+#fullRoute strong{display:block;font-size:13.5px;font-weight:620;color:#1d2c52}
+#dialog #fullRoute p{margin:4px 0 0;font-size:13px;line-height:1.55;color:#41506c}
+.fullPic{margin-top:11px}
+#dialog .fullPic label{display:block;margin:0 0 5px;font-size:12.5px;font-weight:570;color:#41506c}
+.fullRow{display:flex;flex-wrap:wrap;gap:8px}
+#dialog .fullRow input{flex:1 1 220px;min-width:0;width:auto;height:38px;margin:0;font-size:14px;background:#fff}
+#dialog .fullRow button{flex:0 0 auto;height:38px;background:#fff}
+#dialog .fullPic p:empty{display:none}
+#dialog .fullPic p.bad{color:#b3262f}
+#restoreFit{display:inline-flex;align-items:center;color:#2849d8;font:inherit;line-height:1.35;font-weight:650;padding:3px 6px;border:0;background:#edf1ff;white-space:nowrap;border-radius:5px;min-height:24px;height:auto}
 #dialog #restoreFit:hover{background:#dce5ff;color:#1536bc}
 #dialog #restoreFit:focus-visible{outline:2px solid #385cf6;outline-offset:2px}
 </style></head>
@@ -6875,6 +6886,47 @@ const mailInline=(()=>{
 
 // Fit actual local GIF frames and editable HTML into a saved signature.
 // No pixels or contact data leave this browser. Only <img src> can contain bytes.
+// A saved signature can point to an uploaded picture instead of embedding it.
+// Addresses stay in this browser, matched to the exact picture bytes.
+const pictureLinks=(()=>{
+ 'use strict';
+ const store='huedrop.pictures.v1',ids=new Map();
+ let saved=Object.create(null);
+ try{Object.assign(saved,JSON.parse(localStorage.getItem(store)||'{}'))}catch{}
+ const id=src=>{
+  let key=ids.get(src);
+  if(!key){
+   let a=0xdeadbeef,b=0x41c6ce57;
+   for(let i=0;i<src.length;i++){const c=src.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+   key=src.length.toString(36)+'-'+(a>>>0).toString(36)+(b>>>0).toString(36);
+   if(ids.size>40)ids.clear();
+   ids.set(src,key)
+  }
+  return key
+ };
+ const get=src=>mailDelivery.address(saved[id(src)]);
+ function set(src,url){
+  if(url)saved[id(src)]=url;else delete saved[id(src)];
+  try{localStorage.setItem(store,JSON.stringify(saved))}catch{}
+ }
+ const open=src=>new Promise((ok,no)=>{
+  const image=new Image(),stop=setTimeout(()=>no(Error('timeout')),15000);
+  image.referrerPolicy='no-referrer';
+  image.onload=()=>{clearTimeout(stop);ok({w:image.naturalWidth,h:image.naturalHeight})};
+  image.onerror=()=>{clearTimeout(stop);no(Error('unavailable'))};
+  image.src=src
+ });
+ // Accept only the same picture, with enough pixels for a sharp display.
+ async function check(url,src,width){
+  const own=await open(src);
+  let seen;
+  try{seen=await open(url)}catch{throw Error('No picture loaded from this address. Use the direct link to the file and check that it opens without signing in.')}
+  if(Math.abs(seen.w/seen.h/(own.w/own.h)-1)>.03)throw Error('This address shows a different picture ('+seen.w+' × '+seen.h+' px). Upload the file saved here.');
+  if(seen.w<Math.min(own.w,width*2)-2)throw Error('This address has a smaller copy ('+seen.w+' px wide). Upload the original file to keep the quality.');
+  return seen
+ }
+ return {get,set,check}
+})();
 const savedMotion=(()=>{
  'use strict';
  const wait=()=>new Promise(done=>setTimeout(done,0));
@@ -7182,8 +7234,23 @@ const savedMotion=(()=>{
 
  // Use the normal geometry engine. Compact repeated runs of text, icon rows
  // and footers so more of the character allowance is left for real GIF data.
+ const badge=o=>o.type==='social'&&/^data:image\/(?:png|jpeg|webp);base64,/i.test(o.src||'')?{...o,type:'image',alt:o.alt||socialTitle(o),ownBadge:true,round:0,frame:'Original'}:o;
+ const localStill=o=>o.type==='image'&&/^data:image\/(?:png|jpeg|webp);base64,/i.test(o.src);
+ const standIn=(o,j)=>localStill(o)&&!o.ownBadge&&!o[mailBackdrop]&&o.w<=96&&o.h<=96?mailInline.savedParts({all:[o],design:j.design}):null;
+ // Every local picture that the saved layout would otherwise embed.
+ function pictures(j){
+  const found=new Map();
+  for(const raw of flatMailLayers(j.inlineLayers||[])){
+   const o=badge(raw),gif=o.type==='image'&&isData(o.src);
+   if(!gif&&(!localStill(o)||standIn(o,j)?.substituted)||found.has(o.src))continue;
+   found.set(o.src,{src:o.src,gif,alt:o.alt||''})
+  }
+  return [...found.values()]
+ }
+ const linkStamp=j=>pictures(j).map(o=>pictureLinks.get(o.src)).join('|');
+ const allLinked=j=>{const list=pictures(j);return !!list.length&&list.every(o=>pictureLinks.get(o.src))};
  function skeleton(j,width,fallback,minimal=false,flow=false){
-  const pictures=[],glyphs=[],tokens=[],info={omitted:0,substituted:0};
+  const pictures=[],glyphs=[],tokens=[],info={omitted:0,substituted:0,linkedPictures:0};
   const hex=c=>String(c||'#182135').replace(/^#(.)\1(.)\2(.)\3$/i,'#$1$2$3');
   const attr=s=>s?' style="'+esc(s)+'"':'';
   const render=(o,inner,css='')=>{
@@ -7197,11 +7264,13 @@ const savedMotion=(()=>{
      if(/^sample[0-4]$/.test(s))return [{...o,src:photoUrls[+s.slice(-1)].replace('w=400&h=400','w=100&h=100')}];
      if(mailDelivery.address(s))return [{...o,src:s}]
     }
-    if(o.type==='social'&&/^data:image\/(?:png|jpeg|webp);base64,/i.test(o.src||''))o={...o,type:'image',alt:o.alt||socialTitle(o),ownBadge:true,round:0,frame:'Original'};
+    o=badge(o);
     let part=o;
-    const local=o.type==='image'&&/^data:image\/(?:png|jpeg|webp);base64,/i.test(o.src);
-    const regular=local&&!o.ownBadge&&!o[mailBackdrop]&&o.w<=96&&o.h<=96?mailInline.savedParts({all:[o],design:j.design}):null;
-    if(o.type==='image'&&isData(o.src)||local&&!regular?.substituted){
+    const local=localStill(o),regular=standIn(o,j);
+    const embed=o.type==='image'&&isData(o.src)||local&&!regular?.substituted,web=embed?pictureLinks.get(o.src):'';
+    if(web){
+     part={...o,src:web};info.linkedPictures++
+    }else if(embed){
      const k=pictures.length;
      const token='https://huedrop.invalid/motion/'+k+'/';
      tokens.push(token);pictures.push({src:o.src,w:o.w,h:o.h,back:!!o[mailBackdrop],still:local});
@@ -7598,7 +7667,7 @@ const savedMotion=(()=>{
  async function build(j,profile,width,fallback,alive=()=>true){
   const cap=profile.cap;
   const limit=profile.gmail?8920:Math.floor(cap*.91);
-  const gifCount=flatMailLayers(j.inlineLayers).filter(o=>o.type==='image'&&isData(o.src)).length;
+  const gifCount=flatMailLayers(j.inlineLayers).filter(o=>o.type==='image'&&isData(o.src)&&!pictureLinks.get(o.src)).length;
   const space=b=>limit-b.html.length+b.tokens.reduce((a,x)=>a+x.length,0);
   const types=flatMailLayers(j.inlineLayers).filter(o=>o.type==='text'||o.type==='button');
   let base;
@@ -7671,7 +7740,7 @@ const savedMotion=(()=>{
   if(r.gifs.length+r.stills.length!==check.images||r.gifs.some(o=>o.n<2||!code.includes('src="'+o.src+'"'))||r.stills.some(src=>!code.includes('src="'+src+'"')))throw Error('The pictures could not be included.');
   r.gifs.forEach(o=>gifCheck(o.src))
  }
- return {shrink,wants,build,verify,skeleton,original}
+ return {shrink,wants,build,verify,skeleton,original,pictures,linkStamp,allLinked}
 })();
 
 // An offline check of what can actually be observed in the clipboard.
@@ -7822,21 +7891,21 @@ const mailDelivery=(()=>{
  const profiles={
   gmail:{width:400,normal:true,wide:720,name:'Gmail · Signature settings',short:'Gmail',cap:10000,official:true,gmail:true,guide:'Settings → See all settings → General → Signature. Replace the old signature, paste normally and save changes.',ref:'https://support.google.com/mail/answer/8395?hl=en'},
   gmailapp:{name:'Gmail · Mobile',short:'Gmail mobile',plain:true,guide:'Use the plain text in Mobile signature, or set up the image in Gmail on a computer and leave Mobile signature empty.'},
-  message:{width:900,sizeName:'Message',name:'Gmail · New message',short:'Gmail message',cap:10000,guide:'Use Ctrl+V or ⌘V in the message body. Wait for Draft saved. The automatic signature field has its own limit.'},
-  outlookmac:{name:'Outlook · Mac',short:'Outlook Mac',width:720,cap:8000,guide:'Outlook → Settings → Signatures. Edit your signature, paste with formatting and save.'},
+  message:{width:600,normal:true,wide:720,sizeName:'Message',name:'Gmail · New message',short:'Gmail message',cap:10000,guide:'Use Ctrl+V or ⌘V in the message body. Wait for Draft saved. The automatic signature field has its own limit.'},
+  outlookmac:{name:'Outlook · Mac',short:'Outlook Mac',width:420,normal:true,wide:660,cap:8000,guide:'Outlook → Settings → Signatures. Edit your signature, paste with formatting and save.'},
   outlookmobile:{name:'Outlook · Mobile',short:'Outlook mobile',plain:true,guide:'Open Settings → Signature. Paste the text into the field for your sending account.'},
   outlook:{width:420,normal:true,wide:660,name:'Outlook · New & web',short:'Outlook',cap:8000,guide:'Settings → Accounts → Signatures. Paste the formatted signature, save and open a new message to check the GIF.'},
-  classic:{width:600,name:'Outlook · Classic Windows',short:'Classic Outlook',cap:5000,classic:true,guide:'New email → Signature → Signatures. Use Keep Source Formatting. The first GIF frame should work as a still picture. Backgrounds and curves are simplified.'},
+  classic:{width:420,normal:true,wide:600,name:'Outlook · Classic Windows',short:'Classic Outlook',cap:5000,classic:true,guide:'New email → Signature → Signatures. Use Keep Source Formatting. The first GIF frame should work as a still picture. Backgrounds and curves are simplified.'},
   zoho:{width:440,normal:true,wide:800,sizeName:'Zoho fit',name:'Zoho Mail',short:'Zoho Mail',cap:50000,official:true,guide:'Open Settings → Signatures and paste into the rich text editor. Use HTML code only with Insert HTML. Zoho allows up to 3 MB per inserted image.',ref:'https://www.zoho.com/mail/help/signatures.html'},
   icloud:{name:'iCloud Mail · Web',short:'iCloud Mail',plain:true,guide:'In Mail at iCloud.com go to Settings → Signature. Enter the plain text and save.'},
-  apple:{width:800,name:'Apple Mail · Mac',short:'Apple Mail',cap:8000,guide:'Mail → Settings → Signatures. Select the account and paste. Turn off matching the default message font to preserve formatting.'},
+  apple:{width:420,normal:true,wide:660,name:'Apple Mail · Mac',short:'Apple Mail',cap:8000,guide:'Mail → Settings → Signatures. Select the account and paste. Turn off matching the default message font to preserve formatting.'},
   iphone:{name:'iPhone Mail · Plain text',short:'iPhone Mail',plain:true,guide:'Settings → Apps → Mail → Signature. Paste the plain text. Web and email addresses stay readable without pictures.'},
-  yahoo:{width:600,name:'Yahoo Mail',short:'Yahoo Mail',cap:1000,reported:true,guide:'Open signature settings for the sending account. Paste in rich text. Reported limits vary, so HueDrop uses a conservative target.'},
-  aol:{width:600,name:'AOL Mail',short:'AOL Mail',cap:1000,reported:true,guide:'Open your writing or signature settings and paste. Use a short text layout for this conservative target.'},
-  proton:{width:680,name:'Proton Mail',short:'Proton Mail',cap:5000,guide:'Choose the sending address in your identity and signature settings. Readers may need to load remote images.'},
-  roundcube:{name:'Roundcube · Webmail',short:'Roundcube',width:640,cap:7000,guide:'Settings → Identities. Select the email address, enable HTML signature, paste in the visual editor and save.'},
-  fastmail:{webOnly:true,name:'Fastmail',short:'Fastmail',width:600,cap:6000,guide:'Settings → My email addresses → Signatures. Enable rich text. Fastmail requires a public image address for pictures.'},
-  thunderbird:{width:800,name:'Thunderbird',short:'Thunderbird',cap:8000,source:true,guide:'Account Settings → Signature text. Enable Use HTML, then paste the code into that field. You can also attach a saved HTML file.'},
+  yahoo:{width:400,normal:true,wide:600,name:'Yahoo Mail',short:'Yahoo Mail',cap:1000,reported:true,guide:'Open signature settings for the sending account. Paste in rich text. Reported limits vary, so HueDrop uses a conservative target.'},
+  aol:{width:400,normal:true,wide:600,name:'AOL Mail',short:'AOL Mail',cap:1000,reported:true,guide:'Open your writing or signature settings and paste. Use a short text layout for this conservative target.'},
+  proton:{width:420,normal:true,wide:600,name:'Proton Mail',short:'Proton Mail',cap:5000,guide:'Choose the sending address in your identity and signature settings. Readers may need to load remote images.'},
+  roundcube:{name:'Roundcube · Webmail',short:'Roundcube',width:400,normal:true,wide:600,cap:7000,guide:'Settings → Identities. Select the email address, enable HTML signature, paste in the visual editor and save.'},
+  fastmail:{webOnly:true,name:'Fastmail',short:'Fastmail',width:420,normal:true,wide:600,cap:6000,guide:'Settings → My email addresses → Signatures. Enable rich text. Fastmail requires a public image address for pictures.'},
+  thunderbird:{width:420,normal:true,wide:660,name:'Thunderbird',short:'Thunderbird',cap:8000,source:true,guide:'Account Settings → Signature text. Enable Use HTML, then paste the code into that field. You can also attach a saved HTML file.'},
   workspace:{width:560,admin:true,name:'Google Workspace · Admin footer',short:'Workspace footer',cap:10000,official:true,guide:'Use the Append footer editor. It accepts plain or formatted text and requires a public URL for any picture.',ref:'https://knowledge.workspace.google.com/admin/gmail/advanced/add-a-standard-footer-to-outgoing-emails'},
   exchange:{width:560,admin:true,name:'Microsoft 365 · Company footer',short:'Company footer',cap:5000,official:true,classic:true,source:true,guide:'Use the HTML in an Exchange mail flow rule. The 5,000-character limit includes all tags. Pictures require a web address.',ref:'https://learn.microsoft.com/en-us/exchange/security-and-compliance/mail-flow-rules/mail-flow-rule-actions'},
   other:{width:400,normal:true,wide:600,name:'Company webmail',short:'Company webmail',cap:8000,guide:'Open the signature editor for your email address. Enable rich text or HTML, paste in the visual editor, then save. In SmarterMail, use Settings → Signatures → New Signature. Save it, then select it for your address under Mapped Field. Limits depend on your host.'},
@@ -7854,7 +7923,7 @@ const mailDelivery=(()=>{
   return reviewed
  }
  function copyTitle(r){
-  if(r?.full)return 'Copy for message';
+  if(r?.full)return 'Copy full quality';
   if(r?.picture)return 'Download artwork';
   if(r?.plain)return 'Copy text';
   if(r?.omit)return 'Copy text & links';
@@ -8259,22 +8328,23 @@ const mailDelivery=(()=>{
  let fitted=null;
  async function fitAnimation(j,p,width,fallback,alive){
   const rev=last;
-  if(fitted&&fitted.rev===rev&&fitted.d===D&&fitted.p===p&&fitted.width===width&&fitted.fallback===fallback){
+  if(fitted&&fitted.rev===rev&&fitted.d===D&&fitted.p===p&&fitted.width===width&&fitted.fallback===fallback&&fitted.links===savedMotion.linkStamp(j)){
    savedMotion.verify(fitted.r,j,p.cap);
    return fitted.r
   }
-  const r=await savedMotion.build(j,p,width,fallback,alive);
+  const links=savedMotion.linkStamp(j),r=await savedMotion.build(j,p,width,fallback,alive);
   if(!alive()||last!==rev||D!==j.design)throw Error('The design changed. Copy the new version.');
-  fitted={p,width,fallback,rev,d:D,r};return r
+  fitted={p,width,fallback,rev,d:D,links,r};return r
  }
  function animatedSettings(j,p,fallback){
   const sizes=mailInline.sizes(j,p);
   const width=sizes.find(s=>s.w===j.widthPrefs?.[j.key])?.w||sizes[0].w;
-  const key=j.key+'-'+width+'-'+Number(fallback);
+  const key=j.key+'-'+width+'-'+Number(fallback)+'-'+savedMotion.linkStamp(j);
   const cache=j.motionResults||=new Map();
   const cached=cache.get(key);
   if(cached?.error){
    const plain=linked(j,p,fallback,true);
+   if(linkOnly(p))return plain;
    return {...plain,motionFailed:cached.error,blocked:true,issue:cached.error}
   }
   if(cached?.result)return cached.result;
@@ -8440,7 +8510,7 @@ const mailDelivery=(()=>{
    if(r.adjusted)notices.push('Some overlapping layers were separated for editing.');
    return notices
   }
-  if(r.full)return [];
+  if(r.full)return tooLong(r,p)||r.count<=p.cap?[]:['This is above HueDrop’s estimate for '+p.short+', which publishes no limit. If the signature does not save, use a web address for the picture or Fit to app.'];
   if(r.inline){
    if(r.issue)return [r.issue+' Choose Text + icons or save a picture.'];
    if(r.adjusted)notices.push('Overlapping text was adjusted for editing. Check the spacing.');
@@ -8449,6 +8519,7 @@ const mailDelivery=(()=>{
   }
   if(r.plainBudget)return ['The full design exceeds this target. This copy lists the text and destinations without images or formatting.'];
   if((r.linked||r.shortSettings)&&!r.blocked){
+   if(linkOnly(p)&&savedMotion.pictures(job).length)return [savedMotion.allLinked(job)?'The picture, text and links together are too long for '+p.short+'. Shorten the text to include the picture.':p.short+' needs a web address for pictures. Add one below to include yours.'];
    if(p.webOnly)return ['This app requires a web address for pictures. Local files stay on the card.'];
    if(p.gmail)return ['This format uses standard icons. Choose Fit to app to include your pictures.'];
    return ['This version keeps text and links. Custom artwork is omitted to fit this layout.']
@@ -8521,7 +8592,7 @@ const mailDelivery=(()=>{
      delete widthPrefs[j.key];j.full=false;syncDestination();refresh(j);$('#mailTarget').focus({preventScroll:true})
     };
     hint.append(reset)
-   }else if(!$('#motionQuality').hidden)hint.append('Full quality keeps the original for a message.');
+   }else if(!$('#motionQuality').hidden)hint.append('Full quality keeps the original.');
    else hint.append('Use a larger source image for more detail.')
   };
   for(const im of pics)if(!im.complete)im.addEventListener('load',update,{once:true});
@@ -8536,7 +8607,7 @@ const mailDelivery=(()=>{
  function blocks(j){
   const r=j.current;
   if(r.picture)return !j.file;
-  if(r.blocked)return true;
+  if(r.blocked||tooLong(r,j.profile))return true;
   if(r.plain)return !r.txt;
   return r.blocked||r.assets.some(a=>!a.missing&&a.index<0&&(j.checks.get(a.src)?.status!=='ok'||sizeIssue(j.profile,j.checks.get(a.src))))
  }
@@ -8583,8 +8654,9 @@ const mailDelivery=(()=>{
   if(r.pending||r.issue){meter.hidden=true;meter.replaceChildren();return}
   if(r.picture){meter.hidden=true;meter.replaceChildren();return}
   if(r.inline){
-   meter.className='messageSize';
-   meter.innerHTML='<div><strong>'+num(r.html.length)+' characters</strong></div>';
+   const over=!!r.full&&r.count>p.cap;
+   meter.className=over?p.official?'over':'near':'messageSize';
+   meter.innerHTML='<div><strong>'+num(r.html.length)+(r.full?' / '+num(p.cap):'')+' characters</strong>'+(over&&!p.official?'<span>'+targetInfo(p,r)+'</span>':'')+'</div>';
    meter.hidden=false;return
   }
   const label=r.plain?num(r.count)+' text characters':num(r.count)+' / '+num(p.cap)+' characters';
@@ -8621,7 +8693,7 @@ const mailDelivery=(()=>{
   if(auto)auto.textContent=hasChoice||result.normal||result.motion&&!result.pending
     ?(j.plan.background?(j.plan.animated?'Text over GIF':'Text over image'):'Editable')
     :'Fit to app';
-  reviewed=!r.pending&&!r.blocked&&(mode!=='auto'||r.full)?{r,mode,key,rev:last,design:D}:null;
+  reviewed=!r.pending&&!r.blocked&&!tooLong(r,p)&&(mode!=='auto'||r.full)?{r,mode,key,rev:last,design:D}:null;
   syncDestination();
   const offline=$('#offlineRoute');
   offline.hidden=!(j.assets.length&&(p.plain||p.admin));
@@ -8646,7 +8718,7 @@ const mailDelivery=(()=>{
    select.value=String(r.chosenWidth||r.width);select.disabled=!!r.pending||select.options.length<2;
    select.onchange=()=>{widthPrefs[j.key]=+select.value;syncDestination();refresh(j,true)};
    $('#inlineInfo b').textContent=r.issue?'':[(r.anchors||0)+' link'+(r.anchors===1?'':'s'),r.inline&&r.localCount?mailMedia.sizeLabel(r.localBytes)+' in pictures':''].filter(Boolean).join(' · ');
-   if(r.motion||r.full)$('#inlineInfo b').textContent=r.pending?'':[(r.gifs.length?r.gifs.length===1?'Animated GIF':r.gifs.length+' GIFs':r.stills.length?r.stills.length+' image'+(r.stills.length===1?'':'s'):'Icons'),r.anchors+' link'+(r.anchors===1?'':'s')].join(' · ');
+   if(r.motion||r.full)$('#inlineInfo b').textContent=r.pending?'':[(r.linkedPictures&&!r.gifs.length&&!r.stills.length?'Original quality':r.gifs.length?r.gifs.length===1?'Animated GIF':r.gifs.length+' GIFs':r.stills.length?r.stills.length+' image'+(r.stills.length===1?'':'s'):'Icons'),r.anchors+' link'+(r.anchors===1?'':'s')].join(' · ');
   }else $('#inlineInfo b').textContent='';
   hide('#mailLayoutLabel',p.plain);
   hide('.previewFonts',r.plain||r.picture||r.level===4);
@@ -8661,7 +8733,7 @@ const mailDelivery=(()=>{
   hide('[data-action=mailFileSave]',!r.picture);
   const fmt={motion:r.pending?'Preparing':j.plan.background?(r.gifs?.length?'Text over GIF':'Text over image'):r.gifs?.length?'Animated GIF':'Pictures',inline:j.plan.background?(j.plan.animated?'Text over GIF':'Text over image'):'Pictures',linked:'Standard icons',plain:'Plain text',picture:'Single image',text:'Text & links',compact:'Compact',banner:'Banner on top',design:'Original'};
   $('#mailVersion').textContent=r.picture?(j.plan.animated?'Single GIF':'Single PNG'):r.plain?fmt.plain:'Editable · '+(r.mode==='design'&&j.plan.background?'Text over '+(j.plan.animated?'GIF':'image'):fmt[r.mode]);
-  $('#mailIntro').textContent=r.full?'Paste into the message body and wait for the pictures to load.':p.guide;
+  $('#mailIntro').textContent=p.guide;
   const guide=$('#mailLink'),link=p.ref||refs[key];guide.hidden=!link;guide.href=link||'#';
 
   const main=$('#dialog [data-action=confirmcopy]');
@@ -8673,12 +8745,13 @@ const mailDelivery=(()=>{
   const detail=notes(j,p,r);
   $('#mailNotices').innerHTML=detail.length?'<div class="'+(r.blocked?'mailNote':'formatHint')+'">'+detail.map(esc).join(' ')+'</div>':'';
   $('#mailBodyOptions').textContent=r.pending?'':r.plain?'Paste in the text field. Links are written out.':codeAction?'Paste in the HTML source editor.':p===profiles.message?'Paste in a new message and wait for the images to load.':p.admin?'Paste into your organization’s footer editor.':'Paste in signature settings, save, then check a new message.';
-  if(r.full)$('#mailBodyOptions').textContent='Original pictures for a message. Choose Fit to app for '+p.short+' signature settings.';
+  if(r.full)$('#mailBodyOptions').textContent=tooLong(r,p)?'':'Original pictures. Paste in signature settings, save, then check a new message.';
+  else if(r.linkedPictures&&!r.gifs?.length)$('#mailBodyOptions').textContent='The original picture loads from your web address. Paste in signature settings and save.';
   else if(hasChoice&&r.gifs.length){
    const gif=r.gifs[0];
    $('#mailBodyOptions').textContent=gif&&!gif.original&&r.gifs.length===1?
-    p.short+' copy · '+gif.w+' × '+gif.h+' px · '+gif.n+' of '+gif.sourceFrames+' frames. Full quality is for messages.':
-    'Pictures fitted for '+p.short+'. Full quality keeps the originals for a message.'
+    p.short+' copy · '+gif.w+' × '+gif.h+' px · '+gif.n+' of '+gif.sourceFrames+' frames. Full quality keeps the original.':
+    'Pictures fitted for '+p.short+'. Full quality keeps the originals.'
   }
   const totalPics=r.html?.includes('data:image/')?Array.from(r.html.matchAll(/<img\b[^>]*?\bsrc="(data:image\/[^"]+)"/gi)).reduce((n,m)=>n+m[1].length,0):0;
   const breakdown=totalPics?num(r.html.length-totalPics)+' characters for layout and links + '+num(totalPics)+' for pictures.':'';
@@ -8693,8 +8766,49 @@ const mailDelivery=(()=>{
   hide('#mailAdvanced [data-action=source]',codeAction);
   hide('.mailRules',r.plain||r.inline);
   hide('#mailAdvanced',r.plain||r.picture);
+  showFullRoute(j,p,r);
   validate(j,r);showReview(j,r);showPictureScale(j,p,r);updateStatus(j);
   privateExport.show(j,r,()=>refresh(j,true),()=>isOpen(j)&&j.current===r)
+ }
+ // Offer the original picture as a file or a web address. Either one keeps
+ // every pixel, color and frame without counting against the signature.
+ function showFullRoute(j,p,r){
+  const box=$('#fullRoute');
+  const pics=p.plain||p.admin||p===profiles.message||r.picture||r.pending?[]:savedMotion.pictures(j);
+  const done=pics.filter(o=>pictureLinks.get(o.src)).length;
+  box.hidden=!pics.length||!(r.full||done||linkOnly(p));
+  if(box.hidden){box.replaceChildren();return}
+  const only=j.all.every(o=>o.type==='image'&&!href(o)),ready=done===pics.length;
+  const insert=only&&!linkOnly(p),kind=pics.some(o=>o.gif)?'GIF':'picture';
+  const lead=ready?'':tooLong(r,p)?'Embedded, this copy is '+num(r.count)+' characters and '+p.short+' saves up to '+num(p.cap)+'. ':'';
+  box.innerHTML='<strong>'+(ready?'Original quality is on':'Keep full quality in '+esc(p.short))+'</strong>'+
+   '<p>'+esc(lead+(ready?'The signature loads your uploaded '+kind+'. Keep the file online while you use it.':
+    insert?'Save the '+kind+' and add it with the picture button in your signature settings, or upload it to your website and paste its address here.':
+    'Save the '+kind+', upload it to your website, then paste its address here. Text and links stay editable.'))+'</p>'+
+   (insert&&!ready?'<p>'+esc(privateExport.insertion(j.key,kind==='GIF'))+'</p>':'')+
+   pics.map((o,i)=>'<div class="fullPic"><label for="fullUrl'+i+'">'+esc((o.gif?'GIF':'Picture')+(pics.length>1?' '+(i+1):'')+' web address')+'</label>'+
+    '<div class="fullRow"><input id="fullUrl'+i+'" type="url" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="fullState'+i+'" placeholder="https://your-site.com/signature.'+(o.gif?'gif':'png')+'" value="'+esc(pictureLinks.get(o.src))+'">'+
+    '<button type="button" class="border" data-full-save="'+i+'">'+icon('Download',15)+'Save '+(o.gif?'GIF':'picture')+'</button></div><p id="fullState'+i+'" role="status"></p></div>').join('');
+  for(const control of box.querySelectorAll('[data-full-save]'))control.onclick=async()=>{
+   const o=pics[+control.dataset.fullSave],ext=o.gif?'gif':/^data:image\/jpeg/i.test(o.src)?'jpg':/^data:image\/webp/i.test(o.src)?'webp':'png';
+   download(await (await fetch(o.src)).blob(),ext);toast('Original '+(o.gif?'GIF':'picture')+' saved.')
+  };
+  pics.forEach((o,i)=>{
+   const input=$('#fullUrl'+i),state=$('#fullState'+i);
+   const say=(text,bad)=>{state.textContent=text;state.className=bad?'bad':'';input.setAttribute('aria-invalid',String(!!bad))};
+   input.onchange=async()=>{
+    const typed=input.value.trim();
+    if(!typed){pictureLinks.set(o.src,'');refresh(j);return}
+    const url=address(typed);
+    if(!url)return say('Enter a public address that starts with https://',true);
+    say('Checking the picture…');
+    try{
+     await pictureLinks.check(url,o.src,r.width);
+     if(!isOpen(j)||j.current!==r||input.value.trim()!==typed)return;
+     pictureLinks.set(o.src,url);j.full=false;refresh(j)
+    }catch(e){if(isOpen(j)&&input.isConnected)say(e.message,true)}
+   }
+  })
  }
  function openReview(j,choiceKey){
   const modes=layouts(j,j.resumeMode||(j.intent==='picture'?'picture':'auto'));
@@ -8704,7 +8818,7 @@ const mailDelivery=(()=>{
    '<label id="widthField" for="inlineWidth">Width<select id="inlineWidth" title="Display width in email. A wider copy can stretch compressed images."></select></label></div>'+
    '<div class="mailHead"><strong id="mailVersion" class="srOnly">Editable signature</strong><div class="row" role="group" aria-label="Preview size">'+btn('desktop','Monitor','Desktop','Desktop','selected')+btn('mobile','Smartphone','Mobile','Mobile')+'</div></div>'+
    '<div class="mail" style="width:100%"><div id="emailPreview"></div></div>'+
-   '<div class="deliverySummary"><div id="motionQuality" role="group" aria-label="Picture quality" hidden><button type="button" id="qualityFit" title="Fit images and animation within the signature budget" aria-pressed="true">Fit to app</button><button type="button" id="qualityFull" title="Keep the original picture quality for a message body" aria-pressed="false">Full quality</button></div><div id="inlineInfo" hidden><b role="status"></b></div><div id="mailMeter" role="status" aria-live="polite"></div></div>'+
+   '<div class="deliverySummary"><div id="motionQuality" role="group" aria-label="Picture quality" hidden><button type="button" id="qualityFit" title="Fit images and animation within the signature budget" aria-pressed="true">Fit to app</button><button type="button" id="qualityFull" title="Keep the original picture quality" aria-pressed="false">Full quality</button></div><div id="inlineInfo" hidden><b role="status"></b></div><div id="mailMeter" role="status" aria-live="polite"></div></div><section id="fullRoute" aria-label="Full quality" hidden></section>'+
    privateExport.setup()+'<div id="mailNotices"></div><p id="mailChecks" role="status" hidden></p>'+
    '<div class="mailActions">'+button('confirmcopy','Copy','Copy signature','primary block')+button('mailFileSave','Copy','Copy image')+'</div>'+
    '<p id="mailBodyOptions" class="pasteHint"></p>'+
@@ -8786,8 +8900,12 @@ const mailDelivery=(()=>{
  // The editor and Preview share the destination, width, font preferences
  // and the same measured renderer. Raw source is always an explicit action.
  function canFitPictures(j,p){
-  return p!==profiles.message&&!p.admin&&!p.webOnly&&p.cap>=4000&&savedMotion.wants(j)
+  return p!==profiles.message&&!p.admin&&savedMotion.wants(j)&&(!linkOnly(p)||savedMotion.allLinked(j))
  }
+ // These fields have no room for picture data. A web address still works.
+ function linkOnly(p){return !!p.webOnly||p.cap<4000}
+ // A published limit is firm. Other figures are estimates and only warn.
+ function tooLong(r,p){return !!(r?.full&&p.official&&r.count>p.cap)}
  const currentWidth=(j,p)=>{
   const choices=mailInline.sizes(j,p);
   return choices.find(i=>i.w===j.widthPrefs?.[j.key])?.w||choices[0].w
@@ -8801,7 +8919,9 @@ const mailDelivery=(()=>{
   const j=Object.assign(await inspect(active()),{key,widthPrefs});
   if(!alive())throw Error('The design or app changed. Copy again.');
   const fallback=!!fontPrefs[key],width=currentWidth(j,p);
-  const r=canFitPictures(j,p)?await fitAnimation(j,p,width,fallback,alive):build(j,p,'auto',fallback);
+  let r;
+  if(canFitPictures(j,p))try{r=await fitAnimation(j,p,width,fallback,alive)}catch(e){if(!linkOnly(p)||!alive())throw e;r=linked(j,p,fallback,true)}
+  else r=build(j,p,'auto',fallback);
   if(!alive())throw Error('The design or app changed. Copy again.');
   if(r.blocked||r.pending||r.picture||(!r.plain&&!r.html))throw Error(r.issue||'Check Preview to see what needs to change.');
   if(!r.inline&&!r.plain&&r.html.length>p.cap)throw Error('This copy is too long. Open Preview to adjust it.');
@@ -8834,9 +8954,15 @@ const mailDelivery=(()=>{
      const r=await ready;
      if(r.plain)return await clipboard(r.txt,null,0,'Text and links copied for '+p.short+'.');
     }
+    if(linkOnly(p)){
+     const r=await ready;
+     if(r.motion)return await clipboard(plain||title,r.html,0,'Signature copied for '+p.short+'. Paste with Ctrl+V or ⌘V.','fitted')
+    }
     const markup=ready.then(r=>r.html);
     const message=p.admin||p.webOnly||p.cap<=1000?'Text and links copied for '+p.short+'.':'Signature copied for '+p.short+'. Paste with Ctrl+V or ⌘V.';
     await clipboard(plain||title,markup,0,message,'fitted');
+    const sent=await ready;
+    if(sent.gifs?.some(g=>!g.original))toast('Signature copied for '+p.short+' with a smaller GIF. For the original, open Preview → Full quality.');
     return
    }
    const markup=(async()=>{
@@ -8877,7 +9003,8 @@ const mailDelivery=(()=>{
     if(r.picture)return run('preview');
     if(r.blocked||r.pending||r.assets?.some(x=>x.missing||x.index<0))return run('preview');
     if(r.plain)return clipboard(r.txt,null,0,'Text copied for '+profile.short+'.');
-    if(r.full){inspectInlineHTML(r.html);return clipboard(r.txt||D.title,r.html,r.localCount,'Full quality copied for a message.',true)}
+    if(tooLong(r,profile))return run('preview');
+    if(r.full){inspectInlineHTML(r.html);return clipboard(r.txt||D.title,r.html,r.localCount,'Full quality copied for '+profile.short+'.',true)}
     if(!r.html||r.html.length>profile.cap)return run('preview');
     if(profile.source&&!r.motion&&!r.inline)return clipboard(r.html,null,0,'HTML copied for your source editor.');
     return clipboard(r.txt||D.title,r.html,0,copyTitle(r).replace('Copy ','')+' copied.')
@@ -9944,7 +10071,7 @@ const guideSections=[
   ['Mail','Paste in a new Gmail message','Use Gmail · New message to copy into the body of a message. For a saved signature choose Gmail · Signature settings. These fields treat pictures differently. Wait for the images to finish loading and check a new message after saving.'],
   ['Image','Choose a width','Choose an email app and click Copy signature. HueDrop fits a copy and leaves your canvas unchanged. In Preview, Normal is the suggested width. Card width can stretch a compressed GIF. Click the suggested size under Copy signature to undo the stretch. Switch between Desktop and Mobile to check long lines.'],
   ['Download','When to use one picture','Single GIF and Single PNG turn the design into a file. Only the entire image can have a link. Choose Fit to app to keep text and links separate. A desktop email draft is also available in the download menu.'],
-  ['Video','Fit to app or Full quality','Fit to app keeps editable text and links, then fits your artwork into the remaining space. Large GIFs can lose detail, colors and frames. For sharper lettering, use a text layer over the GIF. Full quality keeps the original artwork for a message, which can exceed the saved signature limit. If the files already fit, the switch stays hidden.'],
+  ['Video','Fit to app or Full quality','Fit to app keeps editable text and links, then fits your artwork into the remaining space. Large GIFs can lose detail, colors and frames. For sharper lettering, use a text layer over the GIF. Full quality keeps the original. When that is too long for the app, save the GIF, upload it to your website and paste its address in Preview. The signature then loads the original and stays short. If the files already fit, the switch stays hidden.'],
   ['Check','Check what arrived','Open Preview → Options & setup → Check what arrived. Select the signature in a received message and paste it in the check box. HueDrop checks the text, links and image references locally. Verify fonts, movement and spacing in the actual message.'],
   ['Mail','Company webmail and SmarterMail','Choose Company webmail for your personal work signature. In SmarterMail, use Settings → Signatures → New Signature. Paste into the formatted editor, save and choose your signature under Mapped Field. A locked field is controlled by the mail administrator.'],
   ['Mail','Company-wide footers','Admin footers are separate from your personal signature. Workspace omits personal placeholders. Microsoft 365 uses sender fields. Review details typed directly on the card before applying a shared footer.'],
@@ -9952,7 +10079,7 @@ const guideSections=[
  ]],
  ['limits','Mail','Mail apps & limits','A published limit comes from the provider. A HueDrop target is an estimate for fitting images and keeping the copy small. The card width is a design recommendation.',[
   ['Image','Gmail image dimensions','Google recommends 300–400 × 70–100 px and lists a maximum of 1,000 × 100 px per signature image. The dimensions describe the image file. A complete editable card can include several rows.',null,'https://support.google.com/mail/answer/11468381?hl=en'],
-  ['Video','Why a GIF can change','Embedding picture data takes about a third more space than the file itself. Fit to app leaves room for editable text and links, then reduces the picture resolution, colors and frames if needed. A mail app can hide motion or change the layout.'],
+  ['Video','Why a GIF can change','Embedding picture data takes about a third more space than the file itself. Fit to app leaves room for editable text and links, then reduces the picture resolution, colors and frames if needed. A web address avoids this reduction. A mail app can hide motion or change the layout.'],
   ['Type','Why a font can change','Gmail removes external font imports and embedded data in CSS backgrounds. Choose a familiar installed font or use Preview → Options & setup → Use standard fonts. Local GIFs are separate image elements below the text.',null,'https://developers.google.com/workspace/gmail/design/css'],
   ...mailDelivery.guideRows()
  ]],
