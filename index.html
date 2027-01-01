@@ -1211,6 +1211,41 @@ body.reference #frame{visibility:hidden}
 #setupHint{margin:15px 0 6px;font-size:13px;line-height:1.55;padding:11px 14px;border-radius:10px;color:#3d4d6b;background:#f4f6fb}
 #appHelp{font-size:12px}
 @media(min-width:881px){main:has(#inspector [data-key=background]) #cardBtn,main:has(#inspector .shapeSection) #frameBtn{display:none}}
+
+/* A shared crop and display width make the two copies comparable. */
+#dialog #motionQuality{display:inline-flex;gap:2px;border:1px solid #dfe6f3;padding:3px;background:#f1f4fa;border-radius:10px;align-items:center}
+#dialog #motionQuality[hidden]{display:none}
+#dialog #motionQuality button{padding:6px 11px;font:inherit;font-size:12px;font-weight:580;border:0;line-height:1.35;min-height:28px;height:auto;color:#53617e;white-space:nowrap;background:transparent;border-radius:7px}
+#dialog #motionQuality button:hover{color:#2540d0;background:#e6ebfa}
+#dialog #motionQuality button[aria-pressed=true]{color:#2f50d9;background:white;box-shadow:0 1px 4px #27377521}
+#dialog #motionQuality button:focus-visible{outline:2px solid #385cf6;outline-offset:1px}
+#dialog #motionQuality:not([hidden])+#inlineInfo{flex:1 1 auto}
+#dialog .deliverySummary:has(#motionQuality:not([hidden])){gap:7px 12px}
+#dialog #fitDetail{overflow-wrap:anywhere}
+@media(max-width:580px){#dialog #motionQuality{flex:1 0 auto}#dialog #motionQuality button{flex:1;padding:6px 9px}#dialog #motionQuality:not([hidden])+#inlineInfo{justify-content:end}#dialog #motionQuality:not([hidden])+#inlineInfo b{font-size:11.5px}}
+
+#dialog #mailMeter.messageSize strong{color:#53627c;font-weight:550}
+#dialog #arrival{margin:10px 0 12px;padding:0;border:1px solid #dfe5f1;border-radius:10px;overflow:hidden;background:#fbfcff}
+#dialog #arrival>summary{padding:11px 12px;cursor:pointer;color:#324564;font-weight:600;font-size:13px;list-style-position:inside}
+#dialog #arrival>summary:hover{color:#3459dc;background:#f4f7ff}
+#dialog #arrival>summary:focus-visible{outline:2px solid #385cf6;outline-offset:-3px}
+#dialog #arrival p,#dialog #arrival li{font-size:12px;color:#53617c;line-height:1.5;overflow-wrap:anywhere;margin:0}
+#dialog #arrival>p{margin:0 13px 9px}
+#dialog #arrivalPaste{display:block;margin:0 12px 12px;width:calc(100% - 24px);box-sizing:border-box;min-height:56px;resize:vertical;font-size:13px;background:white}
+#dialog #arrivalResults{margin:0 12px 12px;padding:10px 13px;background:#e6f6ee;color:#087859;border-radius:8px;font-size:13px}
+#dialog #arrivalResults.review{color:#8c510b;background:#fff4dc}
+#dialog #arrivalResults p{margin-top:4px;color:inherit}
+#dialog #arrivalResults ul{padding:0 0 0 16px;margin:5px 0}
+#dialog #arrivalResults li{color:inherit}
+
+.templateTitle{flex-wrap:wrap;gap:6px}
+.templateTitle .scratch{font-size:11.5px;gap:3px;padding-inline:5px}
+.templateReuse{display:flex;align-items:center;gap:7px;color:#465571;font-size:12px;font-weight:480;margin:0 0 12px;cursor:pointer;line-height:1.4}
+.templateReuse input{width:15px;height:15px;margin:0;accent-color:#355df5;cursor:pointer}
+
+#dialog #restoreFit{display:inline-flex;align-items:center;color:#2849d8;font:inherit;line-height:1.35;font-weight:650;padding:3px 6px;border:0;background:#edf1ff;white-space:nowrap;border-radius:5px;min-height:24px;height:auto}
+#dialog #restoreFit:hover{background:#dce5ff;color:#1536bc}
+#dialog #restoreFit:focus-visible{outline:2px solid #385cf6;outline-offset:2px}
 </style></head>
 <body>
 <header><div class="brand"><svg width="38" height="36" viewBox="0 0 42 38" fill="none" stroke="#365CF6" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 27C9 26 33 6 25 3C17 0 5 34 11 34C16 34 28 12 27 18L24 26Q23 29 30 23T39 23"/></svg>HueDrop</div>
@@ -1869,8 +1904,10 @@ function tools(){
 }
 function templates(){
  const header=myTemplates.picker();if(myTemplates.mine)return header;
- return header+names.map((n,i)=>{
- let d=model(i),p={...D.p,photo:/^sample[0-4]$/.test(D.p.photo)?'sample'+i%5:D.p.photo};
+ const changed=Object.keys(profile).some(k=>k!=='photo'&&D.p[k]!==profile[k])||!/^sample[0-4]$/.test(D.p.photo);
+ const keep=changed?'<label class="templateReuse"><input type="checkbox" id="templateDetails">Keep current details</label>':'';
+ return header+keep+names.map((n,i)=>{
+ const p={...profile,photo:'sample'+i%5},d=model(i,p);
  return '<button class="template '+(D.t==i?'chosen':'')+'" data-action="template'+i+'"><div class="thumb" style="background:'+d.bg+';aspect-ratio:'+500/Math.max(d.h,210)+'"><div class="mini" style="width:500px;height:'+d.h+'px">'+d.a.map((o,j)=>markup(o,j,p)).join('')+'</div></div><div class="between">'+n+(D.t==i?'<span class="checkmark">'+icon('Check',13)+'</span>':'')+'</div></button>'
  }).join('');
 }
@@ -2057,7 +2094,14 @@ function act(a){
   tab=kinds[n]; mobileLayers=tab==='Layers'&&innerWidth<=880;
   if(tab==='Design'||innerWidth<=880&&!mobileLayers)clearSelection();
   render();$('#library').scrollTop=0;return}
- if(a.startsWith('template')||a=='blank'){let p=clone(D.p);if(/^sample[0-4]$/.test(p.photo))p.photo='sample'+(n%5||0);D={...model(a=='blank'?-1:n,p),title:D.title,tight:true};if(a==='blank')Object.assign(D,mailDelivery.newCard());fitDetails();clearSelection();resetFit();if(a=='blank')tab='Elements'}
+ if(a.startsWith('template')||a=='blank'){
+  const keep=!!$('#templateDetails')?.checked;
+  const p=clone(keep?D.p:profile);
+  if(/^sample[0-4]$/.test(p.photo))p.photo='sample'+(n%5||0);
+  D={...model(a=='blank'?-1:n,p),title:keep?D.title:a==='blank'?'My signature':names[n]||'My signature',tight:true};
+  if(a==='blank')Object.assign(D,mailDelivery.newCard());
+  fitDetails();clearSelection();resetFit();if(a=='blank')tab='Elements'
+ }
  else if(a=='undo'||a=='redo'){let from=a=='undo'?undo:redo;if(!from.length)return;(a=='undo'?redo:undo).push(last);last=from.pop();D=JSON.parse(last);batch='';clearSelection();resetFit();persist()}
  else if(a=='hand'||a=='pointer'){hand=a==='hand';multiPick=false}
  else if(['in','out','actual','fit'].includes(a)){if(a=='fit')resetFit();else{auto=false;zoom=a=='actual'?1:Math.max(.15,Math.min(4,zoom+(a=='in'?.1:-.1)))}return fit()}
@@ -5933,10 +5977,10 @@ const myTemplates=(()=>{
   const tabs='<div class="templateTabs" role="group" aria-label="Template library">'+
    '<button data-action="presetAll" aria-pressed="'+(mode==='all')+'">Built-in</button>'+
    '<button data-action="presetMine" aria-pressed="'+(mode==='mine')+'">My templates'+(entries.length?' <span>'+entries.length+'</span>':'')+'</button></div>';
-  const header='<div class="between templateTitle"><h2>Templates</h2>'+btn('blank','FilePlus2','New','New blank signature','scratch')+'</div>'+
-   '<div class="templateActions">'+btn('presetNew','Plus','Save template','Save this design as a template','border block')+'</div>'+tabs;
+  const header='<div class="between templateTitle"><h2>Templates</h2>'+btn('blank','FilePlus2','Start from scratch','Start from scratch','scratch')+'</div>'+
+   '<div class="templateActions">'+btn('presetNew','Plus','Save as template','Save as template','border block')+'</div>'+tabs;
   if(mode!=='mine')return header;
-  if(!entries.length)return header+'<div class="presetEmpty">'+icon('LayoutTemplate',26)+'<h3>Save a design to reuse it</h3><p>Choose Save template above. Your saved designs appear here in this browser.</p></div>';
+  if(!entries.length)return header+'<div class="presetEmpty">'+icon('LayoutTemplate',26)+'<h3>Save a design to reuse it</h3><p>Choose Save as template above. Your saved designs appear here in this browser.</p></div>';
   return header+'<p class="presetInfo">Choose a saved design to edit a copy. Originals stay in this browser.</p>'+
    entries.map(m=>{
     const chosen=m.id===D.templateKey;
@@ -5950,7 +5994,7 @@ const myTemplates=(()=>{
   if(!db)return dialog('Save a template','<p>Local storage is unavailable. Save a design file and use Open design to bring it back.</p>'+btn('save','Download','Save design','Save design','primary block'));
   const name=item?.name||nameFor(D.title);
   const remove=kind==='delete',update=kind==='update',rename=kind==='rename';
-  const title=remove?'Delete template?':update?'Update template?':rename?'Rename template':'Save template';
+  const title=remove?'Delete template?':update?'Update template?':rename?'Rename template':'Save as template';
   const submit=remove?'Delete template':update?'Update template':rename?'Rename':'Save template';
   const note=remove?'Remove “'+esc(name)+'” from My templates? This leaves the open card untouched.':
    update?'Replace “'+esc(name)+'” with your current card, including the text, links and images?':
@@ -5980,7 +6024,7 @@ const myTemplates=(()=>{
    let meta={...item,name,id},design;
    if(kind==='save'||kind==='update'){
     const front=D.a.map((o,i)=>visible(o)?i:-1).filter(i=>i>=0);
-    design=clone(D);design.templateKey=id;
+    design=clone(D);design.title=name;design.templateKey=id;
     const {bg,w,h}=design,motion=front.some(i=>isMotion(design.a[i]));
     const preview=await Promise.race([thumbnail(design,front),new Promise(ok=>setTimeout(()=>ok(''),4000))]);
     if(!state.el.isConnected||!$('#dialog').open)return;
@@ -6010,10 +6054,10 @@ const myTemplates=(()=>{
   try{
    const saved=await read(prefix+item.id);
    if(!saved||!Array.isArray(saved.a))throw Error('This template could not be opened. Check My templates again.');
-   if(action==='Download')return download(new Blob([JSON.stringify(saved)],{type:'application/json'}),'json',item.name);
+   if(action==='Download')return download(new Blob([JSON.stringify({...saved,title:item.name})],{type:'application/json'}),'json',item.name);
    if(before!==last)return toast('Your card changed while opening. Choose the template again.');
    if($('#dialog').open)$('#dialog').close();
-   const details=D.p;D=saved;
+   const details=D.p;D=saved;D.title=item.name;
    if(action==='Details'){
     D.p={...saved.p,...details};fitDetails()
    }
@@ -6760,7 +6804,7 @@ const mailInline=(()=>{
      let o={...item};
      if(need(o)){
       let src=resolve(o.src);
-      if(/^data:image\//i.test(src)&&src.length>3200000){
+      if(/^data:image\//i.test(src)&&src.length>3200000&&(!isMotionUrl(src)||src.length>14000000)){
        const art={...o,src};
        const f=await mailMedia.prepare({art,local:src,o:item,label:'inline-image',id:0,cap:{w:o.w,h:o.h},gif:isMotionUrl(src),bytes:Math.ceil(src.length*.75),slot:'inline'}, {name:'Inline'});
        src=await readFile(f.blob);o={...art,src,round:0,frame:undefined,fit:'fill',matte:false}
@@ -6778,10 +6822,22 @@ const mailInline=(()=>{
   const w=j.design.w;
   const set=[];
   const add=(name,n)=>{if(n<w&&!set.some(s=>s.w===n))set.push({name,w:n})};
-  const fit=Math.min(800,p.width||600);
-  add('Fit',fit);
-  add('Compact',Math.min(600,fit));
-  if(w>=540)add('Narrow',440);
+  let fit=Math.min(800,p.width||600);
+  if(p.normal){
+   // Google gives dimensions for an individual picture, not the whole
+   // editable signature. Keep the intrinsic ratio of the motion layer.
+   const bg=j.design.a?.find(o=>!o.hidden&&o.type==='image'&&o.cardBackground);
+   if(p.gmail&&bg&&bg.w>0&&bg.h>0&&bg.w/bg.h>=2.2)fit=Math.min(fit,Math.max(240,Math.round(100*bg.w/bg.h)));
+   add('Normal',fit);
+   if(fit>365)add('Small',340);
+   if(w>fit+125)add('Medium',Math.min(500,Math.round((w+fit)/2)));
+   if(w>600)add('Large',600);
+   if(w>p.wide&&p.wide>600)add('Wide',p.wide)
+  }else{
+   add('Fit',fit);
+   add('Compact',Math.min(600,fit));
+   if(w>=540)add('Narrow',440)
+  }
   if(w<=fit)set.unshift({name:'Original',w});else set.push({name:'Original',w});
   return set
  }
@@ -6846,8 +6902,10 @@ const savedMotion=(()=>{
   if(ids.length===1)ids.push(frames.length-1);
   return ids
  }
- async function capture(movie,alive,high){
-  const [w,h]=cropSize(movie.w,movie.h,high?600:400,high?220:144);
+ async function capture(movie,alive,high,gmail){
+  // Sample at the mail app's image bounds first. Resizing a soft
+  // intermediate thumbnail a second time removes fine lettering.
+  const [w,h]=cropSize(movie.w,movie.h,gmail?1000:high?860:595,gmail?100:high?275:205);
   const feed=composeAnimatedGIF.codec.player(movie);
   const small=canvas(w,h),ctx=small.getContext('2d',{willReadFrequently:true});
   ctx.imageSmoothingQuality='high';
@@ -6865,7 +6923,7 @@ const savedMotion=(()=>{
     shots.at(-1).delay+=timing[i].delay;
     if(performance.now()-start>=18){await wait();start=performance.now()}
    }
-   return {shots,w,h,loop:movie.loop}
+   return {shots,w,h,gmail,loop:movie.loop}
   }finally{feed.surface.width=0;small.width=0}
  }
  const bucket=(r,g,b)=>(r>>3)*1024+(g>>3)*32+(b>>3);
@@ -6915,37 +6973,106 @@ const savedMotion=(()=>{
   };
   return {rgb,closest}
  }
+ function motionPalette(sample,count){
+  const raw=palette(sample.shots,count);
+  if(!raw||count>32||sample.shots.length<2)return raw;
+  const rgb=raw.rgb.slice(),n=rgb.length,table=new Uint8Array(32768);
+  const near=(r,g,b)=>{
+   const key=bucket(r,g,b);
+   if(table[key])return table[key];
+   let c=1,min=Infinity;
+   for(let p=3;p<n;p+=3){
+    const d=distance(r-rgb[p],g-rgb[p+1],b-rgb[p+2]);
+    if(d<min){min=d;c=p/3}
+   }
+   return table[key]=c
+  };
+  for(let pass=0;pass<2;pass++){
+   const vals=new Float64Array(n),refs=new Uint32Array(n/3);
+   for(const a of sample.shots){
+    const data=a.image.data,step=4*Math.max(1,Math.floor(data.length/4/3000));
+    for(let i=0;i<data.length;i+=step)if(data[i+3]>=128){
+     const q=near(data[i],data[i+1],data[i+2]);refs[q]++;
+     for(let p=0;p<3;p++)vals[3*q+p]+=data[i+p]
+    }
+   }
+   for(let q=1;q<refs.length;q++)if(refs[q])for(let p=0;p<3;p++)rgb[3*q+p]=Math.round(vals[3*q+p]/refs[q]);
+   table.fill(0)
+  }
+  return {rgb,closest:near}
+ }
+ // Start with an edge-preserving thumbnail, not a softened copy of a
+ // thumbnail. Use the same palette and local contrast in every frame.
+ function pixelsForFrame(a,w,h,table,gmail){
+  const {closest,rgb}=table,px=new Uint8Array(w*h),stride=w*4;
+  for(let k=0,i=0;k<px.length;k++,i+=4){
+   if(a[i+3]<128)continue;
+   let r=a[i],g=a[i+1],b=a[i+2];
+   if(i>stride&&i<a.length-stride-4&&k%w>0&&k%w!==w-1&&a[i-1]===255&&a[i+7]===255&&a[i-stride+3]===255&&a[i+stride+3]===255){
+    const dr=r-(a[i-4]+a[i+4]+a[i-stride]+a[i+stride])*.25,
+     dg=g-(a[i-3]+a[i+5]+a[i-stride+1]+a[i+stride+1])*.25,
+     db=b-(a[i-2]+a[i+6]+a[i-stride+2]+a[i+stride+2])*.25;
+    const energy=distance(dr,dg,db),gain=energy>1250?(gmail ? .52 : .37):energy<400? -.6:0;
+    r=Math.min(255,Math.max(0,r+gain*dr));
+    g=Math.min(255,Math.max(0,g+gain*dg));
+    b=Math.min(255,Math.max(0,b+gain*db))
+   }
+   let c=closest(r,g,b);
+   const left=k%w?px[k-1]:0;
+   if(left&&left!==c){
+    const x=left*3,y=c*3;
+    if(distance(r-rgb[x],g-rgb[x+1],b-rgb[x+2])<distance(r-rgb[y],g-rgb[y+1],b-rgb[y+2])+108)c=left
+   }
+   px[k]=c
+  }
+  // Reduce isolated specks in flat or textured fills. Keep edges and
+  // distinct colored marks, including dots and small counters in letters.
+  if(gmail&&w>48&&h>18&&rgb.length<=48){
+   const filtered=px.slice();
+   for(let k=w+1;k<px.length-w-1;k++){
+    if(k%w===0||k%w===w-1)continue;
+    const v=px[k],left=px[k-1],right=px[k+1],above=px[k-w],below=px[k+w];
+    if(!v||!left||!right||!above||!below||left===v&&right===v||above===v&&below===v)continue;
+    const choice=left===right||left===above||left===below?left:right===above||right===below?right:above===below?above:0;
+    if(!choice||choice===v)continue;
+    const n=(left===choice)+(above===choice)+(right===choice)+(below===choice);
+    const c=choice*3,q=3*v,x=k*4;
+    const old=distance(a[x]-rgb[q],a[x+1]-rgb[q+1],a[x+2]-rgb[q+2]);
+    const next=distance(a[x]-rgb[c],a[x+1]-rgb[c+1],a[x+2]-rgb[c+2]);
+    if(next<old+(n===4?7360:n===3?2560:704))filtered[k]=choice
+   }
+   return filtered
+  }
+  return px
+ }
  function indexedFrames(sample,table,w,h,source,target,amount,tolerance){
-  const {shots}=sample;
-  const out=[],ids=sampleIds(shots,amount);
-  const {rgb,closest}=table;
-  let transparent=false,previous=null;
+  const {shots}=sample,ids=sampleIds(shots,amount),out=[];
+  let transparent=false,first=null,ref=null,prev=null;
   const noise=tolerance*tolerance*6;
   for(let p=0;p<ids.length;p++){
-   const index=ids[p],shot=shots[index];
+   const index=ids[p];
    let delay=0;
    for(let i=index;i<(ids[p+1]??shots.length);i++)delay+=shots[i].delay;
-   source.putImageData(shot.image,0,0);
+   source.putImageData(shots[index].image,0,0);
    target.clearRect(0,0,w,h);target.drawImage(source.canvas,0,0,w,h);
-   const a=target.getImageData(0,0,w,h).data,px=new Uint8Array(w*h);
-   let changed=0;
-   for(let k=0,i=0;k<px.length;k++,i+=4){
-    let c=0;
-    if(a[i+3]<128)transparent=true;
-    else{
-     const r=a[i],g=a[i+1],b=a[i+2];
-     c=closest(r,g,b);
-     if(previous&&previous[k]&&previous[k]!==c&&noise){
-      const j=previous[k]*3,t=c*3;
-      const d=distance(r-rgb[j],g-rgb[j+1],b-rgb[j+2]);
-      if(d-distance(r-rgb[t],g-rgb[t+1],b-rgb[t+2])<noise)c=previous[k]
-     }
+   const a=target.getImageData(0,0,w,h).data,px=pixelsForFrame(a,w,h,table,sample.gmail);
+   if(px.includes(0))transparent=true;
+   if(first&&noise&&!transparent){
+    // Compare to a stable frame for the whole loop. Group neighbouring
+    // changes before removing shimmer so a moving edge can clear itself.
+    const weight=new Uint8Array(px.length);
+    for(let k=0,i=0;k<px.length;k++,i+=4)if(px[k]!==first[k]){
+     const d=distance(a[i]-ref[i],a[i+1]-ref[i+1],a[i+2]-ref[i+2]);
+     weight[k]=d>=noise?2:d>=noise*.20?1:0
     }
-    if(!previous||previous[k]!==c)changed++;
-    px[k]=c
+    for(let k=0;k<px.length;k++){
+     if(px[k]===first[k]||weight[k]===2)continue;
+     if(weight[k]!==1||!((k%w&&weight[k-1]===2)||(k%w<w-1&&weight[k+1]===2)||weight[k-w]===2||weight[k+w]===2))px[k]=first[k]
+    }
    }
-   if(previous&&!changed){out.at(-1).delay+=delay;continue}
-   out.push({px,delay});previous=px
+   if(!first){first=px;ref=a}
+   if(prev&&!px.some((c,k)=>c!==prev[k])){out.at(-1).delay+=delay;continue}
+   out.push({px,delay});prev=px
   }
   return {frames:out,transparent}
  }
@@ -6957,8 +7084,16 @@ const savedMotion=(()=>{
   for(const {px,delay} of frames){
    let x=0,y=0,right=w,bot=h,output=px;
    // Erasing an opaque pixel requires a disposal operation. For a transparent
-   // logo redraw the whole small tile, so it never leaves a trail.
-   if(last&&!transparent){
+   // logo redraw the occupied tile and clear it on disposal.
+   if(transparent){
+    x=w;y=h;right=bot=0;
+    for(let row=0,i=0;row<h;row++)for(let col=0;col<w;col++,i++)if(px[i]){
+     x=Math.min(x,col);y=Math.min(y,row);right=Math.max(right,col+1);bot=Math.max(bot,row+1)
+    }
+    if(!right||!bot){x=y=0;right=bot=1}
+    output=new Uint8Array((right-x)*(bot-y));
+    for(let row=y;row<bot;row++)output.set(px.subarray(row*w+x,row*w+right),(row-y)*(right-x))
+   }else if(last){
     x=w;y=h;right=bot=0;
     for(let row=0,i=0;row<h;row++)for(let col=0;col<w;col++,i++){
      if(px[i]===last[i])continue;
@@ -6974,7 +7109,7 @@ const savedMotion=(()=>{
   }
   return writer.bytes()
  }
- async function shrink(src,allow,alive=()=>true,cache=new Map()){
+ async function shrink(src,allow,alive=()=>true,cache=new Map(),gmail=true){
   if(!isData(src)||allow<prefix.length+112)throw Error('There is too little space for a moving picture.');
   const limit=Math.floor((allow-prefix.length)/4)*3;
   const codec=composeAnimatedGIF.codec;
@@ -6982,53 +7117,66 @@ const savedMotion=(()=>{
   if(!memo){
    const {movie}=await codec.source(src);
    if(!movie||movie.frames.length<2)throw Error('This GIF contains a single frame.');
-   memo={movie,versions:new Map()};cache.set(src,memo)
+   memo={movie,versions:new Map(),palettes:new Map()};cache.set(src,memo)
   }
-  const {movie,versions}=memo;
-  if(src.length<=allow&&movie.w<=1000&&movie.h<=100)return {src,w:movie.w,h:movie.h,n:movie.frames.length,bytes:movie.bytes.length,original:true};
-  const high=limit>7600;
-  const sampleKey=high?'large':'regular';
-  if(!memo[sampleKey])memo[sampleKey]=await capture(movie,alive,high);
+  const {movie,versions,palettes}=memo;
+  const before={sourceW:movie.w,sourceH:movie.h,sourceFrames:movie.frames.length};
+  if(src.length<=allow&&(!gmail||movie.w<=1000&&movie.h<=100))return {...before,src,w:movie.w,h:movie.h,n:movie.frames.length,bytes:movie.bytes.length,original:true};
+  const high=limit>7600,maxHeight=gmail?100:high?260:165;
+  const sampleKey=gmail?'gmail':high?'large':'regular';
+  if(!memo[sampleKey])memo[sampleKey]=await capture(movie,alive,high,gmail);
   const sample=memo[sampleKey];
   const original=canvas(sample.w,sample.h),tmp=canvas(1,1);
   const source=original.getContext('2d'),target=tmp.getContext('2d',{willReadFrequently:true});
-  const quality=[...(high?[[64,24,40],[32,18,55],[32,16,70]]:[]),[16,12,98],[8,12,101],[16,9,76],[8,8,67],[16,10,38],[8,6,42],[4,3,25],[4,2,0]];
+  const quality=high?[[64,24,34],[32,18,48],[24,14,55],[16,12,62],[16,8,46]]:[[16,12,76],[12,9,89],[8,12,92],[12,6,91],[8,7,102],[8,5,94],[8,4,82],[4,4,58],[4,2,0]];
+  if(gmail&&!high)quality.splice(3,0,[12,8,106],[8,9,108]);
   const minSide=Math.min(sample.w,sample.h);
+  const maxSide=Math.max(sample.w,sample.h);
+  const bound=Math.min(maxSide,Math.round(maxHeight*maxSide/sample.h));
   let best=null,start=performance.now();
+  const step=async()=>{if(performance.now()-start>18){await wait();start=performance.now()}if(!alive())throw Error('Preview changed')};
   try{
    for(const [colors,frames,noise] of quality){
-    if(!alive())throw Error('Preview changed');
-    const table=palette(sample.shots,colors);
+    await step();
+    const paletteKey=sampleKey+'-'+colors;
+    if(!palettes.has(paletteKey))palettes.set(paletteKey,motionPalette(sample,colors));
+    const table=palettes.get(paletteKey);
     if(!table)break;
-    const candidates=new Set();
-    let maximum=Math.max(sample.w,sample.h);
+    let maximum=bound,lo=0,hi=bound+1;
     for(let attempt=0;attempt<6;attempt++){
-     const [w,h]=cropSize(sample.w,sample.h,maximum,high?200:100),key=[sampleKey,w,h,colors,frames,noise].join('-');
-     if(candidates.has(key))break;
-     candidates.add(key);
+     const [w,h]=cropSize(sample.w,sample.h,maximum,maxHeight),key=[sampleKey,w,h,colors,frames,noise].join('-');
      if(!versions.has(key)){
       tmp.width=w;tmp.height=h;target.imageSmoothingQuality='high';
       const set=indexedFrames(sample,table,w,h,source,target,frames,noise);
       const raw=encode(set,table,w,h,sample.loop);
       versions.set(key,{w,h,n:set.frames.length,bytes:raw?.length||0,raw});
-      if(performance.now()-start>18){await wait();start=performance.now();if(!alive())throw Error('Preview changed')}
+      await step()
      }
      const test=versions.get(key);
      if(!test.bytes)break;
+     const side=Math.max(w,h);
      if(test.bytes<=limit){
-      const score=Math.log(w*h)+.78*Math.log(Math.min(12,test.n))+.53*Math.log(colors)-noise/800;
+      // Reward soft gradients and fine lettering as well as motion. A large
+      // loop must not win just because most frames are nearly identical.
+      const nativeBonus=gmail&&side===bound ? .36 : 0;
+      const score=Math.log(w*h)+nativeBonus+.39*Math.log(Math.min(14,test.n))+.33*Math.log(colors)-noise/700-(test.n<Math.min(movie.frames.length,5)?.6:0);
       if(!best||score>best.score)best={...test,score};
-      break
+      lo=side;
+      if(side>=bound||test.bytes>limit*.961||hi-lo<5)break;
+      maximum=Math.max(lo+1,Math.min(hi-1,Math.round(side*Math.pow(limit/test.bytes,.54))));
+     }else{
+      hi=side;
+      if(hi-lo<4||Math.min(w,h)<=Math.min(2,minSide))break;
+      maximum=Math.min(hi-1,Math.max(lo?lo+1:4,Math.round(side*Math.pow(limit/test.bytes,.62)*.995)));
+      if(lo&&maximum===lo+1)maximum=Math.floor((lo+hi)/2)
      }
-     const ratio=Math.max(.20,Math.min(.91,Math.pow(limit/test.bytes,.62)*.957));
-     maximum=Math.max(4,Math.floor(Math.max(w,h)*ratio));
-     if(Math.min(w,h)<=Math.min(3,minSide))break
     }
-    if(best&&((colors<=8&&best.n>=Math.min(9,movie.frames.length))||(high&&colors<=32&&best.n>=15)))break
+    if(best&&best.n>=Math.min(sample.shots.length,high?16:9)&&Math.max(best.w,best.h)>=bound*(gmail?1:.97))break;
+    if(best&&((high&&colors<=24)||(!high&&colors<=8&&frames<=5))&&best.n>=Math.min(5,movie.frames.length))break
    }
    if(!best)throw Error('The animation and links do not fit in this signature.');
    const {raw,score,...details}=best;
-   return {...details,src:uri(raw)}
+   return {...details,...before,src:uri(raw)}
   }finally{tmp.width=original.width=0}
  }
 
@@ -7182,7 +7330,8 @@ const savedMotion=(()=>{
    }
    return {...box,code}
   };
-  const body=flow?simpleCard(layers,paper,render,content,item,hex,standard,info):mailLayout(layers,{paper,inline:true,stripe,line});
+  const normal=flow?normalCard(layers,paper,render,content,item,hex,font,info):null;
+  const body=normal||(flow?simpleCard(layers,paper,render,content,item,hex,standard,info):mailLayout(layers,{paper,inline:true,stripe,line}));
   const t=document.createElement('template');
   t.innerHTML=body.html;
   const top=t.content.firstElementChild;
@@ -7201,7 +7350,7 @@ const savedMotion=(()=>{
      ||key==='border-radius'&&/^0(?:px|%)?$/.test(v))continue;
     css.push(key+':'+(key==='padding'?v.replace(/\b0px\b/g,'0'):v))
    }
-   if(node===top)css.push('font:'+sz+'px/1.2 '+standard,'overflow-wrap:anywhere');
+   if(node===top&&!normal)css.push('font:'+sz+'px/1.2 '+standard,'overflow-wrap:anywhere');
    if(css.length)node.setAttribute('style',css.join(';'));else node.removeAttribute('style')
   }
   // A full-card backdrop can itself be the outside table. Eliminate
@@ -7218,6 +7367,28 @@ const savedMotion=(()=>{
     parent.replaceWith(cell.firstElementChild)
    }
   }
+  // Turn plain one-column wrappers into natural rows. Never collapse
+  // a measured cell, a colour, or a column that creates the side-by-side layout.
+  for(const table of Array.from(t.content.querySelectorAll('div[style*="opacity:0.999"] table')).reverse()){
+   if(!table.rows.length||table.hasAttribute('style')||table.hasAttribute('bgcolor')||table.hasAttribute('height')||table.parentElement?.closest('a'))continue;
+   const rows=Array.from(table.rows);
+   if(rows.some(row=>row.cells.length!==1||row.attributes.length))continue;
+   if(rows.some(({cells:[td]})=>Array.from(td.attributes).some(a=>!['style','valign'].includes(a.name))||td.vAlign&&td.vAlign!=='top'||td.style.cssText&&!/^padding(-top)?: [\d.]+px(?: 0px){0,3};$/.test(td.style.cssText)))continue;
+   const p=table.parentElement;
+   if(p.localName==='td'&&p.width!==table.width||!['td','div'].includes(p.localName))continue;
+   if(p.localName==='div'&&(!p.style.opacity||!Array.from(table.querySelectorAll('table')).some(x=>x.width===table.width)))continue;
+   const frag=document.createDocumentFragment();
+   for(const {cells:[cell]} of rows){
+    const pad=parseFloat(cell.style.paddingTop);
+    const row=document.createElement('div');
+    if(pad)row.setAttribute('style','padding-top:'+pad+'px');
+    row.append(...cell.childNodes);
+    const node=row.firstElementChild;
+    if(!pad&&node&&(node.localName==='table'||node.localName==='div'||node.style.display==='block'))frag.append(...row.childNodes);
+    else frag.append(row)
+   }
+   table.replaceWith(frag)
+  }
   const html=t.innerHTML;
   if(!mailInline.sameLinks(j,html))throw Error('Some links need a simpler layout.');
   return {html,tokens,pictures,glyphs,order:body.order,adjusted:body.adjusted,anchors:t.content.querySelectorAll('a').length,width,...info}
@@ -7225,6 +7396,71 @@ const savedMotion=(()=>{
 
  // Give the text room to wrap instead of forcing a wide footer into a
  // small target. Every original destination still gets a separate anchor.
+ // A compact personal signature retains a full-width moving layer *behind*
+ // the heading, at the GIF's aspect ratio. Longer details grow underneath it.
+ // Never squeeze addresses, business links and controls into a 100px strip.
+ function normalCard(layers,paper,render,content,item,hex,font,info){
+  const all=flatMailLayers(layers),width=paper.w,order=[];
+  const bg=all.find(t=>t.type==='image'&&(t[mailBackdrop]||t.cardBackground));
+  if(!bg||bg.w<width*.9||bg.h<=0||width<240||bg.w/bg.h<2.2)return null;
+  const words=all.filter(o=>o.type==='text'||o.type==='button').sort((a,b)=>a.y-b.y||a.x-b.x);
+  if(!words.some(t=>t.type==='text')||words.some(t=>t.type==='text'&&isParagraph(t)&&!t.kind))return null;
+  const picHeight=Math.max(1,Math.round(width*bg.h/bg.w));
+  const margin=width<365?12:15;
+  const footer=t=>!t.kind&&t.y>=paper.h*.7&&words.filter(v=>v.type==='text'&&!v.kind&&Math.abs(v.y-t.y)<4).length>=3;
+  const headings=[],details=[],actions=[],foot=[],symbols=[],logos=[];
+  const origin=words.find(o=>o.type==='text'&&!o.kind&&!footer(o))||words.find(o=>o.type==='text');
+  const main=hex(origin.color),surface=hex(mailSurface(words,paper.bg));
+  const style=(o,css='')=>'color:'+hex(o.color)+(href(o)&&!o.underline?';text-decoration:none':'')+(o.bold?';font-weight:bold':'')+(o.italic?';font-style:italic':'')+css;
+  const inHead=o=>headings.length<3&&o.type==='text'&&o.x<=width*.4&&o.y<bg.h*.7&&!o.kind&&resolve(o.text).length<85;
+  for(const o of words){
+   if(o.type==='button')actions.push(o);
+   else if(footer(o))foot.push(o);
+   else if(inHead(o)||o===origin&&!headings.length)headings.push(o);
+   else details.push(o)
+  }
+  if(!headings.length)return null;
+  const contentSize=width>=380?13:12;
+  const maxHead=Math.max(111,Math.min(width-2*margin,Math.round(width*.46)));
+  const nameSize=width>=380?21:18;
+  for(const o of all.filter(o=>o!==bg&&o.type==='image')){
+   if(o.savedIcon){symbols.push(item({...o,w:24,h:24}).replace('style="','style="vertical-align:middle;'));continue}
+   const maxW=Math.min(width-2*margin,Math.max(86,o.w)),scale=Math.min(maxW/o.w,(o.w>o.h*2.3?48:68)/o.h);
+   const w=Math.max(1,Math.round(o.w*scale)),h=Math.max(1,Math.round(o.h*scale));
+   const body=render(o,'<img width="'+w+'" height="'+h+'" alt="'+esc(o.alt||'')+'" src="'+esc(o.src)+'" style="vertical-align:middle">');
+   if(o.w<=26&&o.h<=26)symbols.push(body);else logos.push(body)
+  }
+  const heading=headings.map((o,i)=>{
+   order.push(o);
+   const css=i?'':';font-size:'+nameSize+'px;font-family:'+font(o);
+   return render(o,content(o),style(o,css))
+  }).join('<br>');
+  const accent=render(bg,'<img src="'+esc(bg.src)+'" width="'+width+'" height="'+picHeight+'" alt="'+esc(bg.alt||'')+'" style="display:block">');
+  const inset=Math.max(7,Math.round((picHeight-(headings.length-1)*17-Math.ceil(nameSize*1.35))*.42));
+  const title='<div style="max-height:0;line-height:0">'+accent+'</div><div style="opacity:0.999;padding:'+inset+'px 0 6px '+margin+'px;max-width:'+maxHead+'px;line-height:1.35">'+heading+'</div>';
+  const base='font:'+contentSize+'px/1.45 '+font(details[0]||origin)+';color:'+main+';overflow-wrap:anywhere';
+  const rows=[];
+  if(logos.length)rows.push('<div style="padding-bottom:5px">'+logos.join(' ')+'</div>');
+  const lines=details.map(o=>{order.push(o);return render(o,content(o),style(o))});
+  if(lines.length)rows.push(lines.join('<br>'));
+  const links=actions.map(o=>{
+   order.push(o);
+   return render(o,content(o),style(o,';display:inline-block;font-size:11px;line-height:27px;padding:0 10px;background:'+hex(o.bg)+';border-radius:'+Math.min(13,+o.round||0)+'px;vertical-align:middle'))
+  });
+  if(links.length||symbols.length)rows.push('<div style="padding-top:9px;line-height:30px">'+[links.join(' '),symbols.join(' ')].filter(Boolean).join('&nbsp; ')+'</div>');
+  if(foot.length){
+   const labels=foot.map(o=>{order.push(o);return render(o,content(o),style(o).replace(';font-weight:bold',''))});
+   const long=foot.map(o=>resolve(o.text).length+3),total=long.reduce((n,v)=>n+v,0);
+   const perRow=total*5.9>width-margin*2&&labels.length>=4?Math.ceil(labels.length/2):labels.length;
+   const groups=[];
+   for(let i=0;i<labels.length;i+=perRow)groups.push(labels.slice(i,i+perRow).join(' · '));
+   rows.push('<div style="padding-top:8px;font-size:11px;line-height:1.5">'+groups.join('<br>')+'</div>')
+  }
+  const lower=rows.length?'<tr><td style="padding:10px '+margin+'px 12px">'+rows.join('')+'</td></tr>':'';
+  const code='<table cellpadding="0" cellspacing="0" width="'+width+'" bgcolor="'+surface+'" style="'+esc(base)+'"><tr><td height="'+picHeight+'" valign="top">'+title+'</td></tr>'+lower+'</table>';
+  info.normal=true;info.wrapped=foot.length>0;
+  return {html:code,order,adjusted:false}
+ }
  function simpleCard(layers,paper,render,content,item,hex,font,info){
   const all=flatMailLayers(layers),order=[],width=paper.w;
   const pictures=all.filter(o=>o.type==='image');
@@ -7369,12 +7605,14 @@ const savedMotion=(()=>{
   const tryLayout=(small,flow)=>{
    try{return skeleton(j,width,fallback,small,flow)}catch{return null}
   };
-  if(!types.length||width>=500||j.design.w<=width*1.42)base=tryLayout(false,false);
-  if(!base||space(base)<(gifCount?3630:1950)){
+  const useNormal=width<=465&&j.design.w>width*1.42&&types.length>0&&flatMailLayers(j.inlineLayers).some(o=>o.type==='image'&&(o.cardBackground||o[mailBackdrop])&&o.w/o.h>=2.2);
+  if(useNormal)base=tryLayout(false,true);
+  if(!base)base=tryLayout(false,false);
+  if(!base||!base.normal&&space(base)<(gifCount?4450:1950)){
    const slim=tryLayout(true,false);
    if(slim&&(!base||space(slim)>space(base)))base=slim
   }
-  if(!base||space(base)<Math.max(gifCount?1860:890,(base?.pictures.length||1)*540)||width<500&&j.design.w>width*1.5){
+  if(!base||space(base)<Math.max(gifCount?1860:890,(base?.pictures.length||1)*540)||!base.normal&&width<500&&j.design.w>width*1.5&&base.adjusted){
    const simpler=tryLayout(true,true);
    if(simpler&&(!base||space(simpler)>space(base)||width<500&&space(simpler)>=1400))base=simpler
   }
@@ -7384,7 +7622,7 @@ const savedMotion=(()=>{
   if(avail<300*pictures.length)throw Error('The text and links leave too little room for pictures.');
   const jobs=pictures.map((o,i)=>({i,...o,weight:Math.max(90,Math.sqrt(o.w*o.h))*(o.back?1.4:1)})).sort((a,b)=>Number(b.still)-Number(a.still)||a.weight-b.weight);
   let total=jobs.reduce((a,b)=>a+b.weight,0),html=shell,localBytes=0;
-  const gifs=[],stills=[];
+  const gifs=[],stills=[],originals=[];
   for(const [index,pic] of jobs.entries()){
    const budget=Math.min(avail-(jobs.length-index-1)*300,Math.max(pic.still?880:460,Math.floor(avail*pic.weight/total)));
    if(pic.still){
@@ -7393,21 +7631,35 @@ const savedMotion=(()=>{
      if(!alive())throw Error('Preview changed');
     if(!src)throw Error('These pictures need more space.');
     html=html.replace('src="'+tokens[pic.i]+'"',()=> 'src="'+src+'"');
-    stills.push(src);localBytes+=Math.floor((src.length-src.indexOf(',')-1)*.75);
+    originals.push({token:tokens[pic.i],source:pic.src,emitted:src});stills.push(src);localBytes+=Math.floor((src.length-src.indexOf(',')-1)*.75);
     total-=pic.weight;avail-=src.length;continue
    }
-   const result=await shrink(pic.src,budget,alive,j.motionCache||=new Map());
+   const result=await shrink(pic.src,budget,alive,j.motionCache||=new Map(),!!profile.gmail);
    if(!alive())throw Error('Preview changed');
    gifCheck(result.src);
-   gifs.push(result);
+   originals.push({token:tokens[pic.i],source:pic.src,emitted:result.src});gifs.push(result);
    total-=pic.weight;avail-=result.src.length;
    html=html.replace('src="'+tokens[pic.i]+'"',()=> 'src="'+result.src+'"');
    localBytes+=result.bytes
   }
   if(html.length>limit||gifs.length!==gifCount)throw Error('The pictures need more room.');
-  const r={...meta,html,count:html.length,mode:'motion',motion:true,gifs,stills,assets:[],localBytes,localCount:gifs.length+stills.length,txt:mailDelivery.text(j.all)};
+  const r={...meta,html,count:html.length,mode:'motion',motion:true,gifs,stills,originals,shell,assets:[],localBytes,localCount:gifs.length+stills.length,txt:mailDelivery.text(j.all)};
   verify(r,j,cap);
   return r
+ }
+ // Retain the exact incoming bytes alongside a size-constrained export.
+ // Both views share the same HTML geometry. Only the src of a local picture
+ // changes. Never swap the preview alone or silently exceed a saved field.
+ function original(r,j){
+  if(!r?.motion||!r.originals?.length)return null;
+  const size=r.originals.reduce((n,a)=>n+a.source.length-a.token.length,r.shell.length);
+  if(size>18000000)throw Error('The full artwork exceeds the browser copy budget. Try a shorter GIF.');
+  let html=r.shell;
+  if(!r.originals.some(a=>a.source!==a.emitted))return null;
+  for(const a of r.originals)html=html.replace('src="'+a.token+'"',()=> 'src="'+a.source+'"');
+  const check=inspectInlineHTML(html);
+  if(!mailInline.sameLinks(j,html)||check.images!==r.localCount)throw Error('Check your links and reopen Preview.');
+  return {...r,html,full:true,inline:true,motion:false,mode:'inline',count:html.length,localBytes:check.bytes,adjusted:false,assets:[],fitted:r}
  }
  function gifCheck(src){
   if(!isData(src)||!/^data:image\/gif;base64,R0lGOD[dl]h[a-z0-9+/]*={0,2}$/i.test(src))throw Error('This picture was not a GIF.')
@@ -7419,7 +7671,133 @@ const savedMotion=(()=>{
   if(r.gifs.length+r.stills.length!==check.images||r.gifs.some(o=>o.n<2||!code.includes('src="'+o.src+'"'))||r.stills.some(src=>!code.includes('src="'+src+'"')))throw Error('The pictures could not be included.');
   r.gifs.forEach(o=>gifCheck(o.src))
  }
- return {shrink,wants,build,verify,skeleton}
+ return {shrink,wants,build,verify,skeleton,original}
+})();
+
+// An offline check of what can actually be observed in the clipboard.
+// The input is never displayed as live HTML and never fetched. A matching
+// picture reference cannot tell us whether the recipient can see it move.
+const mailArrival=(()=>{
+ 'use strict';
+ const squash=x=>String(x||'').normalize('NFC').replace(/[\u200b\u200e\u200f\ufeff]/g,'').replace(/\s+/g,' ').trim();
+ const cleanText=s=>squash(s).toLowerCase().replace(/\s/g,'');
+ const clip=x=>x.length<65?x:x.slice(0,60)+'…';
+ function destination(h){
+  let v=String(h||'').trim();
+  for(let count=0;count<4;count++){
+   try{
+    const u=new URL(v);
+    if(!/^(https?:|tel:|mailto:)$/.test(u.protocol))return '';
+    const google=/(^|\.)google\.com$/i.test(u.hostname)&&u.pathname==='/url';
+    const safe=/(^|\.)safelinks\.protection\.outlook\.com$/i.test(u.hostname);
+    if(safe||google){
+     const nested=u.searchParams.get('url')||u.searchParams.get('q')||'';
+     if(/^(https?:\/\/|mailto:|tel:)/i.test(nested)){v=nested;continue}
+    }
+    if(u.protocol==='tel:')return 'tel:'+u.pathname.replace(/[\s.()-]/g,'')+u.search;
+    if(u.protocol==='mailto:')return 'mailto:'+u.pathname.toLowerCase()+u.search;
+    return u.href
+   }catch{return ''}
+  }
+  return ''
+ }
+ function inspect(html,plain=''){
+  const temp=document.createElement('template');
+  temp.innerHTML=html;
+  const root=temp.content;
+  for(const node of root.querySelectorAll('script,style,link,title,noscript,svg,iframe,object,embed,template,[hidden]'))node.remove();
+  const pictures=[...root.querySelectorAll('img[src]')].map(img=>{
+   const src=(img.getAttribute('src')||'').trim();
+   const type=/^data:image\/gif;base64,/i.test(src)?'gif':/^data:image\/(?:png|jpeg|webp|avif);base64,/i.test(src)?'still':'ref';
+   return {src,type,label:squash(img.getAttribute('alt'))}
+  }).filter(o=>/^(?:https?:\/\/|blob:|cid:)/i.test(o.src)||o.type!=='ref'&&o.src.length>32);
+  const anchors=[...root.querySelectorAll('a[href]')].map(node=>({to:destination(node.getAttribute('href')),label:squash(node.textContent||node.querySelector('img')?.getAttribute('alt'))})).filter(x=>x.to);
+  const content=squash(root.textContent)||squash(plain);
+  const pieces=[];
+  const tree=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(tree.nextNode()){
+   const s=squash(tree.currentNode.nodeValue);
+   if(s&&/[\p{L}\p{N}]/u.test(s))pieces.push(s)
+  }
+  return {anchors,pictures,content,pieces}
+ }
+ function compare(expected,html,plain){
+  if(!expected.html||!html&&!plain)throw Error('Select the signature in the email and paste it here.');
+  if(html.length+plain.length>22000000)throw Error('Copy just the signature. This selection is too large.');
+  const before=inspect(expected.html);
+  const after=inspect(html,plain);
+  const links=[...after.anchors],images=[...after.pictures],missing=[],uncertain=[];
+  let words=cleanText(after.content);
+  function remove(item,match){
+   const index=item.findIndex(match);
+   return index===-1?null:item.splice(index,1)[0]
+  }
+  let count=0;
+  for(const text of [...before.pieces].sort((a,b)=>b.length-a.length)){
+   const find=cleanText(text);
+   if(!find)continue;
+   count++;
+   if(!words.includes(find))missing.push('Text changed or missing — '+clip(text));
+   else words=words.replace(find,'\u0000')
+  }
+  for(const link of before.anchors){
+   const label=link.label||link.to;
+   count++;
+   if(!remove(links,v=>v.to===link.to))missing.push('Link changed or missing — '+clip(label))
+  }
+  // Reserve exact matches first, including repeated logos. An unrelated
+  // social icon should never satisfy the check for the background GIF.
+  const unresolved=before.pictures.filter(pic=>!remove(images,v=>v.src===pic.src));
+  count+=before.pictures.length;
+  for(const picture of unresolved){
+   const label=clip(picture.label||'Picture '+(before.pictures.indexOf(picture)+1));
+   const gif=picture.type==='gif';
+   const similar=remove(images,v=>picture.label&&v.label===picture.label)
+     ||remove(images,v=>v.type===picture.type&&!v.label)
+     ||remove(images,v=>v.type==='ref'&&!v.label);
+   if(!similar)missing.push((gif?'GIF':'Picture')+' missing — '+label);
+   else if(gif&&similar.type==='still')missing.push('GIF became a still picture — '+label);
+   else uncertain.push('Picture reference changed — '+label)
+  }
+  return {count,missing,uncertain,exact:count-missing.length-uncertain.length,links:before.anchors.length,pictures:before.pictures.length}
+ }
+ function ui(){
+  return '<details id="arrival"><summary>Check what arrived</summary>'+
+   '<p>Copy just the signature from a received email and paste it below. The comparison runs in this browser. It leaves your design alone.</p>'+
+   '<textarea id="arrivalPaste" rows="2" aria-label="Paste a received signature" placeholder="Paste here with Ctrl+V or ⌘V" spellcheck="false" autocomplete="off"></textarea>'+
+   '<div id="arrivalResults" role="status" aria-live="polite" hidden></div></details>'
+ }
+ function bind(current){
+  const paste=$('#arrivalPaste'),out=$('#arrivalResults');
+  const reset=()=>{out.hidden=true;out.replaceChildren();paste.value=''};
+  const show=(str,kind='p')=>{const el=document.createElement(kind);el.textContent=str;out.append(el);return el};
+  paste.addEventListener('paste',e=>{
+   e.preventDefault();e.stopPropagation();
+   reset();
+   const data=e.clipboardData,r=current();
+   out.hidden=false;
+   try{
+    if(!r||r.blocked||r.pending||r.picture||r.plain)throw Error('Choose a formatted signature first.');
+    const {count,missing,uncertain,exact,links,pictures}=compare(r,data?.getData('text/html')||'',data?.getData('text/plain')||'');
+    if(!count)throw Error('Add text, a link or a picture to the design first.');
+    const bad=missing.length+uncertain.length;
+    out.className=bad?'review':'matched';
+    show(exact+' of '+count+' checks matched','strong');
+    if(bad){
+     const list=show('','ul');
+     for(const s of [...missing,...uncertain].slice(0,12)){
+      const li=document.createElement('li');li.textContent=s;list.append(li)
+     }
+     if(bad>12)show('And '+(bad-12)+' more changes.');
+    }else show('The text'+(links?', '+links+' link'+(links===1?'':'s'):'')+(pictures?' and '+pictures+' picture reference'+(pictures===1?'':'s'):'')+' matched the preview.');
+    show('Check animation, fonts and spacing in the received email. Pasting here cannot verify them.');
+   }catch(err){out.className='review';show(err.message||'Try pasting the formatted signature again.')}
+  });
+  paste.oninput=()=>{paste.value=''};
+  $('#arrival').ontoggle=()=>{if(!$('#arrival')?.open)reset()};
+  return reset
+ }
+ return {ui,bind,compare}
 })();
 
 // Export profiles are output policies only. The editable canvas remains intact.
@@ -7442,14 +7820,14 @@ const mailDelivery=(()=>{
  // An editorial target is a conservative HueDrop budget, never a claim
  // about the service's own maximum. No byte limit is inferred from characters.
  const profiles={
-  gmail:{width:720,name:'Gmail · Signature settings',short:'Gmail',cap:10000,official:true,gmail:true,guide:'Settings → See all settings → General → Signature. Replace the old signature, paste normally and save changes.',ref:'https://support.google.com/mail/answer/8395?hl=en'},
+  gmail:{width:400,normal:true,wide:720,name:'Gmail · Signature settings',short:'Gmail',cap:10000,official:true,gmail:true,guide:'Settings → See all settings → General → Signature. Replace the old signature, paste normally and save changes.',ref:'https://support.google.com/mail/answer/8395?hl=en'},
   gmailapp:{name:'Gmail · Mobile',short:'Gmail mobile',plain:true,guide:'Use the plain text in Mobile signature, or set up the image in Gmail on a computer and leave Mobile signature empty.'},
   message:{width:900,sizeName:'Message',name:'Gmail · New message',short:'Gmail message',cap:10000,guide:'Use Ctrl+V or ⌘V in the message body. Wait for Draft saved. The automatic signature field has its own limit.'},
   outlookmac:{name:'Outlook · Mac',short:'Outlook Mac',width:720,cap:8000,guide:'Outlook → Settings → Signatures. Edit your signature, paste with formatting and save.'},
   outlookmobile:{name:'Outlook · Mobile',short:'Outlook mobile',plain:true,guide:'Open Settings → Signature. Paste the text into the field for your sending account.'},
-  outlook:{width:660,name:'Outlook · New & web',short:'Outlook',cap:8000,guide:'Settings → Accounts → Signatures. Paste the formatted signature, save and open a new message to check the GIF.'},
+  outlook:{width:420,normal:true,wide:660,name:'Outlook · New & web',short:'Outlook',cap:8000,guide:'Settings → Accounts → Signatures. Paste the formatted signature, save and open a new message to check the GIF.'},
   classic:{width:600,name:'Outlook · Classic Windows',short:'Classic Outlook',cap:5000,classic:true,guide:'New email → Signature → Signatures. Use Keep Source Formatting. The first GIF frame should work as a still picture. Backgrounds and curves are simplified.'},
-  zoho:{width:800,sizeName:'Zoho fit',name:'Zoho Mail',short:'Zoho Mail',cap:50000,official:true,guide:'Open Settings → Signatures and paste into the rich text editor. Use HTML code only with Insert HTML. Zoho allows up to 3 MB per inserted image.',ref:'https://www.zoho.com/mail/help/signatures.html'},
+  zoho:{width:440,normal:true,wide:800,sizeName:'Zoho fit',name:'Zoho Mail',short:'Zoho Mail',cap:50000,official:true,guide:'Open Settings → Signatures and paste into the rich text editor. Use HTML code only with Insert HTML. Zoho allows up to 3 MB per inserted image.',ref:'https://www.zoho.com/mail/help/signatures.html'},
   icloud:{name:'iCloud Mail · Web',short:'iCloud Mail',plain:true,guide:'In Mail at iCloud.com go to Settings → Signature. Enter the plain text and save.'},
   apple:{width:800,name:'Apple Mail · Mac',short:'Apple Mail',cap:8000,guide:'Mail → Settings → Signatures. Select the account and paste. Turn off matching the default message font to preserve formatting.'},
   iphone:{name:'iPhone Mail · Plain text',short:'iPhone Mail',plain:true,guide:'Settings → Apps → Mail → Signature. Paste the plain text. Web and email addresses stay readable without pictures.'},
@@ -7461,16 +7839,28 @@ const mailDelivery=(()=>{
   thunderbird:{width:800,name:'Thunderbird',short:'Thunderbird',cap:8000,source:true,guide:'Account Settings → Signature text. Enable Use HTML, then paste the code into that field. You can also attach a saved HTML file.'},
   workspace:{width:560,admin:true,name:'Google Workspace · Admin footer',short:'Workspace footer',cap:10000,official:true,guide:'Use the Append footer editor. It accepts plain or formatted text and requires a public URL for any picture.',ref:'https://knowledge.workspace.google.com/admin/gmail/advanced/add-a-standard-footer-to-outgoing-emails'},
   exchange:{width:560,admin:true,name:'Microsoft 365 · Company footer',short:'Company footer',cap:5000,official:true,classic:true,source:true,guide:'Use the HTML in an Exchange mail flow rule. The 5,000-character limit includes all tags. Pictures require a web address.',ref:'https://learn.microsoft.com/en-us/exchange/security-and-compliance/mail-flow-rules/mail-flow-rule-actions'},
-  other:{width:600,name:'Company webmail',short:'Company webmail',cap:8000,guide:'Open the signature editor for your email address. Enable rich text or HTML, paste in the visual editor, then save. For Roundcube, go to Settings → Identities. Limits depend on your host.'},
+  other:{width:400,normal:true,wide:600,name:'Company webmail',short:'Company webmail',cap:8000,guide:'Open the signature editor for your email address. Enable rich text or HTML, paste in the visual editor, then save. In SmarterMail, use Settings → Signatures → New Signature. Save it, then select it for your address under Mapped Field. Limits depend on your host.'},
   plain:{name:'Any app · Plain text',short:'Plain text',plain:true,guide:'Paste directly into a plain-text signature field. Links are written out.'}
  };
  const pref='huedrop.destination.v3';
  let destination='gmail';
  const widthPrefs=Object.create(null),fontPrefs=Object.create(null);
  try{const saved=localStorage.getItem(pref);if(Object.hasOwn(profiles,saved))destination=saved}catch{}
- const fittedWidth=(p,design=D)=>Math.min(design.w,Math.min(800,p.width||600));
+ const fittedWidth=(p,design=D)=>mailInline.sizes({design},p)[0].w;
  const newCard=()=>{const p=profiles[destination];return {w:p.plain?500:Math.min(800,p.width||600),h:p.plain?190:228}};
- let intentDesign;
+ let intentDesign,reviewed=null;
+ function selectionFor(key){
+  if(reviewed&&(reviewed.design!==D||reviewed.rev!==last||reviewed.key!==key))reviewed=null;
+  return reviewed
+ }
+ function copyTitle(r){
+  if(r?.full)return 'Copy for message';
+  if(r?.picture)return 'Download artwork';
+  if(r?.plain)return 'Copy text';
+  if(r?.omit)return 'Copy text & links';
+  if(r?.linked)return 'Copy text + icons';
+  return 'Copy signature'
+ }
  function syncDestination(){
   if(intentDesign!==D){
    intentDesign=D;
@@ -7486,9 +7876,11 @@ const mailDelivery=(()=>{
   if(select.value!==destination)select.value=destination;
   if(label.textContent!==p.short)label.textContent=p.short;
   if(meter.textContent!==note)meter.textContent=note;
-  const hint=p.name+' · '+(p.plain?'Text only':'Copy width up to '+w+' px');
+  const hint=p.name+' · '+(p.plain?'Text only':p.normal?'Copy fits the layout, GIFs and images to '+w+' px':'Copy width up to '+w+' px');
   if(select.title!==hint)select.title=hint;
-  $('#copy').title='Copy for '+p.short;
+  const chosen=selectionFor(destination),button=$('#copy'),name=copyTitle(chosen?.r);
+  if(button.textContent!==name)button.innerHTML=icon(chosen?.r?.picture?'Download':'Copy',17)+name;
+  button.title=chosen?name:p.normal?'Fit and copy for '+p.short+' at '+w+' px':'Copy for '+p.short;
  }
  function useDestination(key){
   if(!Object.hasOwn(profiles,key))return;
@@ -7509,7 +7901,7 @@ const mailDelivery=(()=>{
    if(p.plain)toast(p.short+' uses a text copy. Your artwork stays on the card.');
    else if(p.admin||p.webOnly)toast('Local pictures are unavailable in this editor. Text and links will copy.');
    else if(destination==='message')toast('Full quality for a new message.');
-   else toast('Copy will fit '+p.short+' and keep your design unchanged.')
+   else toast('Copy will fit '+p.short+' at '+$('#appSize').textContent+'. Your design stays unchanged.')
   };
   syncDestination()
  }
@@ -7673,7 +8065,7 @@ const mailDelivery=(()=>{
    if(!isPic(o))return o;
    const entry=job.assets.find(a=>a.o===o);
    const banner=asBanner===entry,slot=banner?'banner':'image';
-   const cap=banner?sizeFor(o.w,o.h,Math.min(D.w,600),100):safe&&(!entry.background||profile.gmail)?sizeFor(o.w,o.h,1000,100):{w:o.w,h:o.h};
+   const cap=banner?sizeFor(o.w,o.h,Math.min(D.w,600),profile.gmail?100:180):safe&&(!entry.background||profile.gmail)?sizeFor(o.w,o.h,1000,100):{w:o.w,h:o.h};
    const reduced=cap.w!==o.w||cap.h!==o.h;
    const raw=entry.values[slot]||'';
    let src=address(raw);
@@ -7691,8 +8083,28 @@ const mailDelivery=(()=>{
   const layers=job.plan.layers.map(convert);
   return {layers,assets}
  }
+ // Only company-wide admin footers get sender substitution. The ordinary
+ // Company webmail profile is still a personal signature.
+ const perSender=/\{\{(?:name|role|email|phone|book|photo)\}\}/i;
+ const exchangeFields={name:'%%DisplayName%%',role:'%%Title%%',phone:'%%Phone%%',email:'%%WindowsEmailAddress%%'};
+ function companyParts(items,p){
+  if(!p.admin)return items;
+  return items.flatMap(o=>{
+   const photo=o[assetKey]?.o?.src||o.src||'';
+   const line=o.text||'',link=o.link||'';
+   if(!perSender.test(line)&&!perSender.test(link)&&!perSender.test(photo))return [o];
+   if(o.type!=='text'||perSender.test(photo))return [];
+   if(p===profiles.exchange&&perSender.test(line)&&!/\{\{(?:book|photo)\}\}/i.test(line)){
+    const edited=line.replace(/\{\{(\w+)\}\}/g,(m,k)=>exchangeFields[k.toLowerCase()]||m);
+    return [{...o,text:edited,link:''}]
+   }
+   if(/\{\{company\}\}/i.test(line))return [{...o,text:'{{company}}',link:'',kind:''}];
+   if(perSender.test(link)&&!perSender.test(line)&&line.trim()&&!o.kind)return [{...o,link:''}];
+   return []
+  })
+ }
  function compactLayout(job,profile,mode,normalized,safeFonts,level=0){
-  const flat=flatMailLayers(normalized.layers);
+  const flat=companyParts(flatMailLayers(normalized.layers),profile);
   const rich=mode!=='text',simple=level>=1,tiny=level>=2;
   const width=Math.max(1,Math.min(600,profile.width||600,D.w)),bg=mailSurface(flat,D.bg);
   const rows=flat.filter(isLayer).sort((a,b)=>a.y-b.y||a.x-b.x);
@@ -7742,7 +8154,7 @@ const mailDelivery=(()=>{
    const outer=href(o)?(role==='line'?'':' style="display:inline-block"'):' style="'+esc(style)+'"';
    return '<div'+outer+'>'+inside+'</div>'
   };
-  const visual=rich&&hero?'<tr><td align="center"'+(hero.matte?' bgcolor="'+hero.bg+'"':'')+' style="line-height:0">'+pic(hero,width,100)+'</td></tr>':'';
+  const visual=rich&&hero?'<tr><td align="center"'+(hero.matte?' bgcolor="'+hero.bg+'"':'')+' style="line-height:0">'+pic(hero,width,profile.gmail?100:180)+'</td></tr>':'';
   const head=headers.map(o=>placeLine(o)).join('');
   const ctas=buttons.length?'<div style="padding-top:10px;line-height:26px">'+buttons.map(o=>placeLine(o,'cta')).join('&nbsp; ')+'</div>':'';
   const contact=contacts.map(o=>placeLine(o)).join('');
@@ -7883,11 +8295,11 @@ const mailDelivery=(()=>{
   return {html:'',mode:'motion',motion:true,width,pending:key,blocked:true,txt:'',assets:[],order:[],count:0}
  }
  function build(job,profile,request='auto',fallback=false){
-  const txt=text(job.all);
+  const txt=text(companyParts(job.all,profile));
   if(profile.plain)return {plain:true,mode:'plain',html:'',txt,assets:[],order:[],width:485,count:txt.length};
   const top=job.hero,backdrop=job.plan.background;
   const local=job.localOnly||!!(profile.classic&&backdrop);
-  if(profile.admin&&(request==='picture'||local))request='text';
+  if(profile.admin)request=local||request==='text'?'text':'compact';
   if(request==='auto'&&canFitPictures(job,profile))return animatedSettings(job,profile,fallback);
   if(request==='auto'&&job.inlineError&&!profile.admin&&!profile.webOnly)throw Error(job.inlineError);
   if(job.localOnly&&!profile.admin&&!['text','picture'].includes(request)){
@@ -7931,6 +8343,7 @@ const mailDelivery=(()=>{
   const t=document.createElement('template');t.innerHTML=body.html;
   body.html=t.innerHTML;
   const count=body.html.length;
+  if(profile.admin)source.assets=source.assets.filter(a=>companyParts([a.o],profile).length);
   const missing=source.assets.filter(a=>a.missing);
   const over=count>profile.cap;
   const omit=mode==='text';
@@ -8017,14 +8430,17 @@ const mailDelivery=(()=>{
   const notices=[];
   if(r.pending)return [];
   if(r.issue&&!r.motionFailed)return [r.issue];
+  if(p.admin)notices.push((p===profiles.exchange?'Microsoft 365 fills in the sender fields.':'Personal placeholders are removed from this shared footer.')+' Review any names or contact details typed directly on the card.');
   if(r.motionFailed)return [r.motionFailed+' Try Text & links or shorten your text.'];
   if(r.motion){
+   if(p.source)notices.push('For Thunderbird’s signature field, enable Use HTML and choose Copy HTML under Options & setup.');
    if(p.classic&&r.gifs.length)notices.push('Classic Outlook may show only the first frame or move the background.');
-   if(r.reflow)notices.push('The layout was simplified so the text, pictures and links fit.');
+   if(r.reflow&&!r.normal)notices.push('The layout was simplified so the text, pictures and links fit.');
    if(r.omitted)notices.push('Some additional local pictures were left out to keep the animation and links.');
    if(r.adjusted)notices.push('Some overlapping layers were separated for editing.');
    return notices
   }
+  if(r.full)return [];
   if(r.inline){
    if(r.issue)return [r.issue+' Choose Text + icons or save a picture.'];
    if(r.adjusted)notices.push('Overlapping text was adjusted for editing. Check the spacing.');
@@ -8080,6 +8496,37 @@ const mailDelivery=(()=>{
   $('#dialog').style.setProperty('--preview-size',widthUI(r.width));
   fitMailPreview()
  }
+ // Inspect the actual exported pixels. A manual width changes the layout,
+ // not the amount of picture data a saved signature can hold.
+ function showPictureScale(j,p,r){
+  if(!r.motion||r.pending||r.blocked||!p.normal)return;
+  const hint=$('#mailBodyOptions'),fit=fittedWidth(p,j.design);
+  const pics=$$('#emailPreview img').filter(im=>/^data:image\//i.test(im.getAttribute('src')||''));
+  const update=()=>{
+   if(!isOpen(j)||j.current!==r||!pics.length)return;
+   let worst=null;
+   for(const image of pics){
+    const w=Number(image.getAttribute('width'))||image.width,n=image.naturalWidth;
+    if(!n||w<100||w/n<1.35||worst&&w/n<=worst.w/worst.n)continue;
+    worst={w,n,gif:/^data:image\/gif/i.test(image.getAttribute('src'))}
+   }
+   if(!worst)return;
+   hint.textContent='This '+(worst.gif?'GIF':'image')+' is '+num(worst.n)+' px wide and displays at '+num(worst.w)+' px. ';
+   if(r.width>fit&&widthPrefs[j.key]){
+    const reset=document.createElement('button');
+    reset.type='button';reset.id='restoreFit';reset.textContent='Use '+num(fit)+' px';
+    reset.title='Restore the recommended width for '+p.short;
+    reset.onclick=()=>{
+     if(!isOpen(j)||j.current!==r)return;
+     delete widthPrefs[j.key];j.full=false;syncDestination();refresh(j);$('#mailTarget').focus({preventScroll:true})
+    };
+    hint.append(reset)
+   }else if(!$('#motionQuality').hidden)hint.append('Full quality keeps the original for a message.');
+   else hint.append('Use a larger source image for more detail.')
+  };
+  for(const im of pics)if(!im.complete)im.addEventListener('load',update,{once:true});
+  update()
+ }
  function sizeIssue(p,c){
   if(!c||c.status!=='ok')return false;
   const rules=mailMedia.policy(p);
@@ -8134,7 +8581,12 @@ const mailDelivery=(()=>{
 
   const meter=$('#mailMeter');
   if(r.pending||r.issue){meter.hidden=true;meter.replaceChildren();return}
-  if(r.inline||r.picture){meter.hidden=true;meter.replaceChildren();return}
+  if(r.picture){meter.hidden=true;meter.replaceChildren();return}
+  if(r.inline){
+   meter.className='messageSize';
+   meter.innerHTML='<div><strong>'+num(r.html.length)+' characters</strong></div>';
+   meter.hidden=false;return
+  }
   const label=r.plain?num(r.count)+' text characters':num(r.count)+' / '+num(p.cap)+' characters';
   meter.innerHTML='<div><strong>'+label+'</strong>'+(p.official||r.plain?'':'<span>'+targetInfo(p,r)+'</span>')+'</div>'+
    (p.cap?'<div class="budgetTrack"><i style="width:'+Math.min(100,100*r.count/p.cap)+'%"></i></div>':'');
@@ -8151,8 +8603,26 @@ const mailDelivery=(()=>{
   j.fallback=!!$('#useMailFallback')?.checked;
   let result;
   try{result=build(j,p,mode,j.fallback)}catch(e){result={mode:'text',blocked:true,issue:e.message||'Check the pictures on your card.',html:'',txt:'',width:440,count:0,assets:[],order:[]}}
+  const hasChoice=!!(result.motion&&!result.pending&&result.originals?.some(a=>a.emitted!==a.source));
+  if(!result.pending&&!hasChoice)j.full=false;
+  if(j.full&&hasChoice){
+   try{
+    if(j.qualityView?.fitted!==result)j.qualityView=savedMotion.original(result,j);
+    if(j.qualityView)result=j.qualityView;else j.full=false
+   }catch(e){j.full=false;toast(e.message||'Try a shorter animation.')}
+  }
   j.current=result;
   const r=result;
+  const switcher=$('#motionQuality');
+  switcher.hidden=!hasChoice;
+  $('#qualityFit').setAttribute('aria-pressed',String(!r.full));
+  $('#qualityFull').setAttribute('aria-pressed',String(!!r.full));
+  const auto=$('#mailLayout option[value=auto]');
+  if(auto)auto.textContent=hasChoice||result.normal||result.motion&&!result.pending
+    ?(j.plan.background?(j.plan.animated?'Text over GIF':'Text over image'):'Editable')
+    :'Fit to app';
+  reviewed=!r.pending&&!r.blocked&&(mode!=='auto'||r.full)?{r,mode,key,rev:last,design:D}:null;
+  syncDestination();
   const offline=$('#offlineRoute');
   offline.hidden=!(j.assets.length&&(p.plain||p.admin));
   if(!offline.hidden){
@@ -8171,12 +8641,12 @@ const mailDelivery=(()=>{
   hide('#composeRoute',!(p.gmail&&j.localOnly&&(r.linked||r.shortSettings)));
   if(inCopy){
    const select=$('#inlineWidth');
-   select.replaceChildren(...mailInline.sizes(j,p).map((s,i)=>new Option(s.w+' px'+(i&&s.name==='Original'?' · Original':''),s.w)));
+   select.replaceChildren(...mailInline.sizes(j,p).map((s,i)=>new Option(s.w+' px'+(s.name==='Normal'?' · Normal':i&&s.name==='Original'?' · Card width':''),s.w)));
    if(r.linked&&r.chosenWidth!==r.width)for(const s of select.options)if(s.value==r.chosenWidth)s.text=r.width+' px';
    select.value=String(r.chosenWidth||r.width);select.disabled=!!r.pending||select.options.length<2;
    select.onchange=()=>{widthPrefs[j.key]=+select.value;syncDestination();refresh(j,true)};
    $('#inlineInfo b').textContent=r.issue?'':[(r.anchors||0)+' link'+(r.anchors===1?'':'s'),r.inline&&r.localCount?mailMedia.sizeLabel(r.localBytes)+' in pictures':''].filter(Boolean).join(' · ');
-   if(r.motion)$('#inlineInfo b').textContent=r.pending?'':[(r.gifs.length?r.gifs.length===1?'Animated GIF':r.gifs.length+' GIFs':r.stills.length?r.stills.length+' image'+(r.stills.length===1?'':'s'):'Icons'),r.anchors+' link'+(r.anchors===1?'':'s')].join(' · ');
+   if(r.motion||r.full)$('#inlineInfo b').textContent=r.pending?'':[(r.gifs.length?r.gifs.length===1?'Animated GIF':r.gifs.length+' GIFs':r.stills.length?r.stills.length+' image'+(r.stills.length===1?'':'s'):'Icons'),r.anchors+' link'+(r.anchors===1?'':'s')].join(' · ');
   }else $('#inlineInfo b').textContent='';
   hide('#mailLayoutLabel',p.plain);
   hide('.previewFonts',r.plain||r.picture||r.level===4);
@@ -8191,26 +8661,39 @@ const mailDelivery=(()=>{
   hide('[data-action=mailFileSave]',!r.picture);
   const fmt={motion:r.pending?'Preparing':j.plan.background?(r.gifs?.length?'Text over GIF':'Text over image'):r.gifs?.length?'Animated GIF':'Pictures',inline:j.plan.background?(j.plan.animated?'Text over GIF':'Text over image'):'Pictures',linked:'Standard icons',plain:'Plain text',picture:'Single image',text:'Text & links',compact:'Compact',banner:'Banner on top',design:'Original'};
   $('#mailVersion').textContent=r.picture?(j.plan.animated?'Single GIF':'Single PNG'):r.plain?fmt.plain:'Editable · '+(r.mode==='design'&&j.plan.background?'Text over '+(j.plan.animated?'GIF':'image'):fmt[r.mode]);
-  $('#mailIntro').textContent=p.guide;
+  $('#mailIntro').textContent=r.full?'Paste into the message body and wait for the pictures to load.':p.guide;
   const guide=$('#mailLink'),link=p.ref||refs[key];guide.hidden=!link;guide.href=link||'#';
 
   const main=$('#dialog [data-action=confirmcopy]');
   const codeAction=!r.plain&&!r.picture&&!r.inline&&!r.motion&&p.source;
-  const name=r.pending?'Preparing…':r.plain?'Copy text':r.picture?'Download '+(j.plan.animated?'GIF':'PNG'):codeAction?'Copy HTML':'Copy signature';
+  const name=r.pending?'Preparing…':r.picture?'Download '+(j.plan.animated?'GIF':'PNG'):codeAction?'Copy HTML':copyTitle(r);
   main.innerHTML=icon(r.picture?'Download':codeAction?'Code2':'Copy',17)+esc(name);
   main.title=name;main.setAttribute('aria-label',name);
   hide('[data-action=mailRich]',!codeAction);
   const detail=notes(j,p,r);
   $('#mailNotices').innerHTML=detail.length?'<div class="'+(r.blocked?'mailNote':'formatHint')+'">'+detail.map(esc).join(' ')+'</div>':'';
   $('#mailBodyOptions').textContent=r.pending?'':r.plain?'Paste in the text field. Links are written out.':codeAction?'Paste in the HTML source editor.':p===profiles.message?'Paste in a new message and wait for the images to load.':p.admin?'Paste into your organization’s footer editor.':'Paste in signature settings, save, then check a new message.';
+  if(r.full)$('#mailBodyOptions').textContent='Original pictures for a message. Choose Fit to app for '+p.short+' signature settings.';
+  else if(hasChoice&&r.gifs.length){
+   const gif=r.gifs[0];
+   $('#mailBodyOptions').textContent=gif&&!gif.original&&r.gifs.length===1?
+    p.short+' copy · '+gif.w+' × '+gif.h+' px · '+gif.n+' of '+gif.sourceFrames+' frames. Full quality is for messages.':
+    'Pictures fitted for '+p.short+'. Full quality keeps the originals for a message.'
+  }
+  const totalPics=r.html?.includes('data:image/')?Array.from(r.html.matchAll(/<img\b[^>]*?\bsrc="(data:image\/[^"]+)"/gi)).reduce((n,m)=>n+m[1].length,0):0;
+  const breakdown=totalPics?num(r.html.length-totalPics)+' characters for layout and links + '+num(totalPics)+' for pictures.':'';
   const extra=r.motion&&!r.pending?[...r.gifs.map(g=>g.w+' × '+g.h+' px · '+g.n+' frames'),r.localBytes?(r.localBytes/1024).toFixed(1)+' KB of pictures':'',r.substituted?'Standard social icons keep their original links.':'',r.wrapped?'The footer can wrap to fit.':''].filter(Boolean):[];
+  if(r.full&&r.gifs.length)extra.push(...r.gifs.map(g=>g.sourceW+' × '+g.sourceH+' px · '+g.sourceFrames+' frames'));
+  if(breakdown)extra.push(breakdown);
   $('#fitDetail').textContent=extra.join(' · ');
+  j.resetCheck?.();
+  hide('#arrival',r.picture||r.blocked||r.plain||r.pending);
   hide('#mailSettings',r.picture);
   hide('#widthField',!inCopy||p.plain);
   hide('#mailAdvanced [data-action=source]',codeAction);
   hide('.mailRules',r.plain||r.inline);
   hide('#mailAdvanced',r.plain||r.picture);
-  validate(j,r);showReview(j,r);updateStatus(j);
+  validate(j,r);showReview(j,r);showPictureScale(j,p,r);updateStatus(j);
   privateExport.show(j,r,()=>refresh(j,true),()=>isOpen(j)&&j.current===r)
  }
  function openReview(j,choiceKey){
@@ -8218,10 +8701,10 @@ const mailDelivery=(()=>{
   dialog('Preview',
    '<div class="deliveryFields"><label>Email app<select id="mailTarget">'+options(j,choiceKey)+'</select></label>'+
    '<label id="mailLayoutLabel">Format<select id="mailLayout">'+modes+'</select></label>'+
-   '<label id="widthField" for="inlineWidth">Width<select id="inlineWidth"></select></label></div>'+
+   '<label id="widthField" for="inlineWidth">Width<select id="inlineWidth" title="Display width in email. A wider copy can stretch compressed images."></select></label></div>'+
    '<div class="mailHead"><strong id="mailVersion" class="srOnly">Editable signature</strong><div class="row" role="group" aria-label="Preview size">'+btn('desktop','Monitor','Desktop','Desktop','selected')+btn('mobile','Smartphone','Mobile','Mobile')+'</div></div>'+
    '<div class="mail" style="width:100%"><div id="emailPreview"></div></div>'+
-   '<div class="deliverySummary"><div id="inlineInfo" hidden><b role="status"></b></div><div id="mailMeter" role="status" aria-live="polite"></div></div>'+
+   '<div class="deliverySummary"><div id="motionQuality" role="group" aria-label="Picture quality" hidden><button type="button" id="qualityFit" title="Fit images and animation within the signature budget" aria-pressed="true">Fit to app</button><button type="button" id="qualityFull" title="Keep the original picture quality for a message body" aria-pressed="false">Full quality</button></div><div id="inlineInfo" hidden><b role="status"></b></div><div id="mailMeter" role="status" aria-live="polite"></div></div>'+
    privateExport.setup()+'<div id="mailNotices"></div><p id="mailChecks" role="status" hidden></p>'+
    '<div class="mailActions">'+button('confirmcopy','Copy','Copy signature','primary block')+button('mailFileSave','Copy','Copy image')+'</div>'+
    '<p id="mailBodyOptions" class="pasteHint"></p>'+
@@ -8230,23 +8713,28 @@ const mailDelivery=(()=>{
    '<details><summary>Editable draft</summary><p>Open the .eml file in a desktop mail app. It keeps pictures with the message. Some apps hide backgrounds.</p>'+button('mailPrivateDraft','Mail','Download draft')+'</details></div>'+
    '<details class="extraExports" id="mailSettings"><summary>Options &amp; setup</summary>'+
    fontHint(j)+'<div id="mailHow"><p><span id="mailIntro"></span> <a id="mailLink" target="_blank" rel="noopener noreferrer">Help</a></p></div>'+
-   '<div id="fitDetail"></div><div id="offlineRoute" hidden></div>'+
+   '<div id="fitDetail"></div>'+mailArrival.ui()+'<div id="offlineRoute" hidden></div>'+
    '<div id="composeRoute" hidden>'+button('mailCompose','Mail','Use full quality for a message')+'</div>'+
    '<div class="mailLearn">'+button('mailGuide','HelpCircle','GIF guide','')+'</div>'+
    '<div id="inlineOptions" hidden>'+button('mailPrivateGuide','HelpCircle','Paste guide','')+'</div>'+
    '<div id="mailAdvanced" class="row">'+button('source','Code2','Copy HTML','border')+button('html','FileCode2','Save HTML','border')+button('mailRich','Copy','Copy formatted','border')+'</div>'+
    '<div class="mailRules"><p>Counts include formatting, images and links. An app can change the count when you paste. A HueDrop target is an estimate.</p></div></details>');
+  j.resetCheck=mailArrival.bind(()=>isOpen(j)?j.current:null);
   const row=$('#dialog .mailHead'),title=$('#dialog .dialogTitle');
   title.insertBefore(row,title.lastElementChild);
   for(const b of row.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.classList.contains('selected')));
   $('#dialog').scrollTop=0;
+  const changeQuality=choice=>{if(!isOpen(j)||j.current?.pending||!!j.full===choice)return;j.full=choice;refresh(j)};
+  $('#qualityFull').onclick=()=>changeQuality(true);
+  $('#qualityFit').onclick=()=>changeQuality(false);
   $('#mailTarget').onchange=()=>{
+   j.full=false;
    const key=$('#mailTarget').value;useDestination(key);
    if($('#useMailFallback'))$('#useMailFallback').checked=!!fontPrefs[key];
    $('#mailLayout').value='auto';
    refresh(j)
   };
-  $('#mailLayout').onchange=()=>{refresh(j)};
+  $('#mailLayout').onchange=()=>{j.full=false;refresh(j)};
   if($('#useMailFallback')){
    $('#useMailFallback').checked=!!j.fallback;
    $('#useMailFallback').onchange=()=>{fontPrefs[j.key]=$('#useMailFallback').checked;refresh(j,true)}
@@ -8318,7 +8806,8 @@ const mailDelivery=(()=>{
   if(r.blocked||r.pending||r.picture||(!r.plain&&!r.html))throw Error(r.issue||'Check Preview to see what needs to change.');
   if(!r.inline&&!r.plain&&r.html.length>p.cap)throw Error('This copy is too long. Open Preview to adjust it.');
   if(r.motion||r.inline)inspectInlineHTML(r.html);
-  if(!r.plain&&!mailInline.sameLinks(j,r.html))throw Error('Some links need more space. Check Preview.');
+  const expected=p.admin?{all:companyParts(j.all,p)}:j;
+  if(!r.plain&&!mailInline.sameLinks(expected,r.html))throw Error('Some links need more space. Check Preview.');
   return r
  }
  async function direct(action){
@@ -8330,13 +8819,17 @@ const mailDelivery=(()=>{
   control.disabled=true;control.setAttribute('aria-busy','true');
   try{
    if(action==='copy'){
-    const plain=text(active());
+    const plain=text(companyParts(active(),p));
     if(p.plain){
      if(!plain)return toast('Add text or a link for '+p.short+'.');
      return await clipboard(plain,null,0,'Text copied for '+p.short+'.')
     }
     const ready=makeCopy(key,start,rev);
     // Very short reported limits sometimes only leave room for plain text.
+    if(p.source){
+     const r=await ready;
+     if(!r.motion&&!r.inline)return await clipboard(r.html,null,0,p.admin?'HTML copied for the company footer.':'HTML copied for the source editor.')
+    }
     if(p.cap<=1000){
      const r=await ready;
      if(r.plain)return await clipboard(r.txt,null,0,'Text and links copied for '+p.short+'.');
@@ -8377,6 +8870,19 @@ const mailDelivery=(()=>{
    try{await perform(j,intent)}finally{if(isOpen(j))updateStatus(j)}
    return
   }
+  if(a==='copy'){
+   const chosen=selectionFor(destination);
+   if(chosen){
+    const r=chosen.r,profile=profiles[destination];
+    if(r.picture)return run('preview');
+    if(r.blocked||r.pending||r.assets?.some(x=>x.missing||x.index<0))return run('preview');
+    if(r.plain)return clipboard(r.txt,null,0,'Text copied for '+profile.short+'.');
+    if(r.full){inspectInlineHTML(r.html);return clipboard(r.txt||D.title,r.html,r.localCount,'Full quality copied for a message.',true)}
+    if(!r.html||r.html.length>profile.cap)return run('preview');
+    if(profile.source&&!r.motion&&!r.inline)return clipboard(r.html,null,0,'HTML copied for your source editor.');
+    return clipboard(r.txt||D.title,r.html,0,copyTitle(r).replace('Copy ','')+' copied.')
+   }
+  }
   if(['copy','fullCopy','source','html'].includes(a))return direct(a);
   if(a==='confirmcopy')return;
   const ticket=++next;
@@ -8387,7 +8893,8 @@ const mailDelivery=(()=>{
   if(ticket!==next||D!==start||!$('#dialog').open||!$('.mailWorking'))return;
   const target=destination;
   job.widthPrefs=widthPrefs;job.fallback=!!fontPrefs[target];
-  view=Object.assign(job,{intent:a,checks:new Map(),key:target});
+  const chosen=selectionFor(target);
+  view=Object.assign(job,{intent:a,checks:new Map(),key:target,full:!!chosen?.r.full,resumeMode:chosen?.mode});
   openReview(view,view.key)
  }
  async function handleAction(a){
@@ -8457,6 +8964,7 @@ const mailDelivery=(()=>{
   aol:'https://help.aol.com/articles/customize-your-siganture-in-aol-mail',
   thunderbird:'https://support.mozilla.org/en-US/kb/signatures',
   fastmail:'https://www.fastmail.com/help/articles/360058753754/',
+  other:'https://help.smartertools.com/SmarterMail/Current/Topics/User/Settings/MySettings/Signatures',
   roundcube:'https://docs.roundcube.net/doc/help/1.1/en_US/settings/identities.html',
   proton:'https://proton.me/support/display-name-email-signature',
   zoho:'https://www.zoho.com/mail/help/adminconsole/rates-and-limits.html'
@@ -9383,9 +9891,10 @@ const guideSections=[
  ]],
  ['build','LayoutTemplate','Templates & elements','Choose a starting layout, then add your own details and artwork.',[
   ['LayoutTemplate','Templates','Click one of the 12 layouts to replace the arrangement and reuse your profile details. The sample portrait may change. Save your design first if you want to keep both versions.'],
-  ['Save','Save template','Choose Save template in Templates. Give the design a name. The template includes text, pictures, links and animation. Select it in My templates to start a new copy in this browser.'],
+  ['LayoutTemplate','Built-in designs','The gallery always shows sample names and contact details. Turn on Keep current details before choosing a layout to reuse the details on the current card. My templates keeps your saved copies.'],
+  ['Save','Save as template','Choose Save as template in Templates. Give the design a name. The template includes text, pictures, links and animation. Select it in My templates to start a new copy in this browser.'],
   ['Ellipsis','Manage saved templates','Use the three dots to rename, download or delete a saved template. Use with current details applies its layout to your current profile fields. Replace with current design deliberately updates the saved original. Download a design before changing computers or clearing site data.'],
-  ['FilePlus2','New signature','Choose your email app in the top bar, then Templates → New. The starting card uses that app’s suggested width. Your profile fields stay available.'],
+  ['FilePlus2','New signature','Choose your email app in the top bar, then Templates → Start from scratch. The starting card uses that app’s suggested width. Select Keep current details first to bring your profile along.'],
   ['Shapes','Elements','Click a tile to add it, or drag it to a position on the card. Choose Text, Image, Button, Rectangle, Circle or Divider. The top toolbar also has shortcuts for text, images, rectangles and dividers.'],
   ['Type','Paragraph','Choose Paragraph in Elements or drag it to a position on your card. Paste or type text. It wraps as you change the width. For a short line, choose Text or press T.'],
   ['RectangleHorizontal','Buttons','Double-click a button to edit its label. Use its settings for the font, background and destination link.'],
@@ -9433,9 +9942,12 @@ const guideSections=[
   ['Type','Edit after pasting','Select a few words and type to replace them. Replacing an entire link can remove it. Use Change to edit a linked number or address. For bigger layout changes, edit the original in HueDrop and copy again.'],
   ['Video','Keep the GIF behind the text','Choose Design → Add GIF background, or select a GIF on the card and choose Use as card background. Add text, icons and a button on top. Check that motion continues after reopening the draft. Set a card color that keeps the words legible if images are blocked.'],
   ['Mail','Paste in a new Gmail message','Use Gmail · New message to copy into the body of a message. For a saved signature choose Gmail · Signature settings. These fields treat pictures differently. Wait for the images to finish loading and check a new message after saving.'],
-  ['Image','Choose a width','Fit to app sets the copy width, keeps the original on your canvas and lets a wide footer wrap. Open Preview and choose Width to override this for the selected app. Switch between Desktop and Mobile to check long lines.'],
+  ['Image','Choose a width','Choose an email app and click Copy signature. HueDrop fits a copy and leaves your canvas unchanged. In Preview, Normal is the suggested width. Card width can stretch a compressed GIF. Click the suggested size under Copy signature to undo the stretch. Switch between Desktop and Mobile to check long lines.'],
   ['Download','When to use one picture','Single GIF and Single PNG turn the design into a file. Only the entire image can have a link. Choose Fit to app to keep text and links separate. A desktop email draft is also available in the download menu.'],
-  ['Video','Full quality','For a message body, use the arrow beside Copy signature and choose Full quality. This version may be too large for saved signature settings.'],
+  ['Video','Fit to app or Full quality','Fit to app keeps editable text and links, then fits your artwork into the remaining space. Large GIFs can lose detail, colors and frames. For sharper lettering, use a text layer over the GIF. Full quality keeps the original artwork for a message, which can exceed the saved signature limit. If the files already fit, the switch stays hidden.'],
+  ['Check','Check what arrived','Open Preview → Options & setup → Check what arrived. Select the signature in a received message and paste it in the check box. HueDrop checks the text, links and image references locally. Verify fonts, movement and spacing in the actual message.'],
+  ['Mail','Company webmail and SmarterMail','Choose Company webmail for your personal work signature. In SmarterMail, use Settings → Signatures → New Signature. Paste into the formatted editor, save and choose your signature under Mapped Field. A locked field is controlled by the mail administrator.'],
+  ['Mail','Company-wide footers','Admin footers are separate from your personal signature. Workspace omits personal placeholders. Microsoft 365 uses sender fields. Review details typed directly on the card before applying a shared footer.'],
   ['Info','When a copy is too large','Shorten long descriptions or remove decorative pictures. Try Text & links for a version without local artwork. HueDrop keeps your original file for future edits.']
  ]],
  ['limits','Mail','Mail apps & limits','A published limit comes from the provider. A HueDrop target is an estimate for fitting images and keeping the copy small. The card width is a design recommendation.',[
