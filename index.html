@@ -285,7 +285,9 @@ body.reference #frame{visibility:hidden}
 #board .guide:after{right:0;bottom:0;transform:translate(50%,50%)}
 .selectionSize{font-size:12px;font-weight:500;display:flex;align-items:center;gap:7px;color:#58627b;font-variant-numeric:tabular-nums;margin-top:4px}
 .selectionSize svg{color:var(--blue)}
-.socialSizeSection .between>span{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.selectionType .between{margin-bottom:11px}
+.selectionType .hdFontPicker label{display:block}
+.selectionType .between>span,.socialSizeSection .between>span{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 .socialSizeRow{display:flex;gap:8px;align-items:center;margin-top:11px}
 .socialSizeRow label{margin:0;cursor:text}
 .socialSizeRow .field{padding:7px 9px;gap:4px;font-size:12px}
@@ -431,6 +433,17 @@ body.reference #frame{visibility:hidden}
 @media(max-width:720px){.guideTopInner{height:auto;display:grid;grid-template-columns:1fr auto;gap:10px 8px;padding:11px 20px 13px}.guideTopInner .brand{font-size:22px;gap:4px}.guideTopInner .brand svg{width:33px;height:32px}.guideTopInner .border{font-size:13px;height:35px;padding:0 11px;grid-column:2;grid-row:1}.guideSearch{grid-column:1/-1;grid-row:2;max-width:none}.guideLayout{padding:26px 20px 42px}.guideContent h1{font-size:30px;letter-spacing:-1px}.guideContent .guideIntro{font-size:15px}.guideChapter h2{font-size:21px}.exampleBlock{grid-template-columns:1fr;padding:17px;gap:15px}.examplePicture{width:100%;max-width:286px;justify-self:center}.exampleInfo{min-height:0}.exampleInfo h3{font-size:15px}.exampleInfo p{font-size:13px}.exampleTools{margin-bottom:13px;max-width:none}.helpEntry{gap:11px;padding:15px 0}.helpEntry p{font-size:13.5px}.helpGlyph{width:32px;height:32px;border-radius:7px}.helpLabel{flex-wrap:wrap;gap:5px}.keyEntry{font-size:13px}.chapterIntro{font-size:13px}.guideChapter+.guideChapter{margin-top:33px}.guideSearch #controlSearch{font-size:16px}.jumpLabel{justify-content:space-between}.jumpLabel select{min-width:0;width:60%}}
 @media(max-width:400px){.guideLayout{padding:20px 14px 40px}.exampleBlock{padding:13px}.exampleTools{padding:3px}.exampleTools button svg{width:17px;height:17px}.exampleTools i{margin:0 2px}.guideTopInner{padding-inline:14px}.guideTopInner .brand{font-size:20px;letter-spacing:-1px}.guideTopInner .border{font-size:12px;gap:4px;padding:0 8px}.guideSearch #controlSearch{font-size:14px}.jumpLabel{gap:6px;font-size:12px}.keyEntry kbd{white-space:normal!important;text-align:right}.examplePicture{max-width:225px}}
 
+
+#controlsPage .gifHelp{background:#f5f7ff;border:1px solid #dde4fb;border-radius:14px;padding:17px;margin:14px 0 22px;max-width:100%}
+.gifHelp .urlExamples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:12px}
+.gifHelp .urlExamples>div{min-width:0;padding:12px;background:white;border:1px solid var(--line);border-radius:9px}
+.gifHelp code{display:block;overflow-wrap:anywhere;margin-top:7px;font-size:12px;line-height:1.6;color:#2648bb}
+.gifHelp b,.gifHelp label{font-weight:590;font-size:13px;color:#203252}
+#gifUrlForm>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0}
+#gifUrlForm input{flex:1 1 170px;min-width:0}
+#gifUrlForm button{height:40px}
+#gifUrlForm p{margin:7px 0 0;font-size:12px;color:#4e5970;line-height:1.5}
+#guideGifResult img{max-width:100%;max-height:150px;object-fit:contain;margin-top:7px;border-radius:6px}
 
 .socialPanel .between{gap:3px;flex-wrap:wrap}
 #library .socialPanel h3{font-size:14px;letter-spacing:-.3px}
@@ -954,6 +967,85 @@ body.reference #frame{visibility:hidden}
 .motionUrl p{font-size:12px;margin:8px 0 0}
 .motionUrl button[disabled]{opacity:.65;cursor:progress}
 @media(max-width:660px){body>#toast{bottom:13px;padding:9px 12px;font-size:12px;max-width:92%;width:auto;min-width:155px}.motionDownload>.row{flex-wrap:wrap}.motionDownload>.row button{min-width:135px}}
+
+/* Preview uses the original editor's colors and keyboard focus treatment. */
+#dialog:has(.deliveryFields){padding:22px 24px;max-height:94dvh;scrollbar-gutter:stable}
+#dialog:has(.deliveryFields) .dialogTitle{margin-bottom:12px}
+.deliveryFields{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:14px}
+.deliveryFields label{margin:0;min-width:0;font-weight:550;color:#465169}
+.deliveryFields select{font-size:14px;min-width:0;max-width:100%;width:100%;text-overflow:ellipsis}
+#dialog:has(.deliveryFields) .mail{margin:7px auto 12px}
+#mailVersion{font-size:13px;font-weight:580}
+#mailMeter{margin:10px 0 13px;color:#147654;font-size:13px}
+#mailMeter>div:first-child{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center;justify-content:space-between}
+#mailMeter strong{font-variant-numeric:tabular-nums;font-weight:620}
+#mailMeter span{color:#606b82;font-size:12px}
+#mailMeter .budgetTrack{margin-top:8px;background:#edf0f6;border-radius:6px;height:5px;overflow:hidden}
+.budgetTrack i{display:block;height:100%;border-radius:6px;background:currentColor}
+#mailMeter.near{color:#a46400}#mailMeter.over{color:#c0283f}
+#mailMeter.over .budgetTrack{background:#ffedee}
+#mailNotices>div,#mailHow p,#dialog .formatHint,#dialog .mailMedia p,#dialog .mailRules p,#dialog #mailAdvanced p,#dialog #mailChecks{font-size:13px;line-height:1.55;margin:9px 0}
+#mailNotices .formatHint,#dialog #mailExact{padding:10px 12px;color:#414f69;background:#f5f7fb;border-radius:9px}
+#dialog #mailHow p,#dialog #mailBodyOptions{color:#606b82;font-size:13px;margin:6px 0;line-height:1.55}
+#mailLink{color:#2c4ad3;text-underline-offset:2px}
+.mailWorking{padding:50px 10px;text-align:center;color:#475777}
+#emailPreview{margin-inline:auto;width:fit-content;max-width:none;line-height:normal;text-align:left}
+#emailPreview .visualOnly{pointer-events:none;user-select:none}
+#emailPreview .visualOnly .item{cursor:default}
+.plainReview,.emptyReview{max-width:485px;width:485px;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;background:white;font:14px/1.55 Arial,sans-serif;color:#172036;margin:0}
+#mailAssets .mailMedia{margin:11px 0;border:1px solid var(--line);border-radius:11px;padding:13px}
+#mailAssets summary{font-weight:600;font-size:14px;cursor:pointer}
+#mediaCount{float:right;font-size:12px;font-weight:520;color:#46587e}
+.mediaItem{display:grid;align-items:center;grid-template-columns:44px 1fr auto;gap:6px 10px;padding:11px 0;border-top:1px solid var(--line)}
+.mediaItem .mediaThumb{height:42px;width:44px;display:flex;align-items:center;justify-content:center;border:1px solid #e1e6ef;background:#f1f4f9;border-radius:7px;color:#495570;overflow:hidden}
+.mediaThumb img{width:100%;height:100%;object-fit:contain}
+#dialog .mediaItem label{margin:0;min-width:0;font-size:13px;line-height:1.45}
+.mediaItem b,.mediaItem small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.mediaItem b{font-weight:580;color:#1d2a45}.mediaItem small,.mailSave span{font-size:12px;color:#61708b}
+#dialog .mediaItem input{grid-column:1/-1;width:100%;min-width:0;height:36px;font-size:13px}
+#dialog .mediaItem input[aria-invalid=true]{border-color:#c72a42}
+.urlStatus{grid-column:1/-1;font-size:12px}
+.urlStatus.caution,#dialog #mailChecks{color:#955207}.urlStatus.valid{color:#147654}
+#dialog .mediaItem button,#dialog .mailSave button,#dialog #mailQuickText button{height:32px;font-size:12px;min-width:0;padding:0 9px;gap:5px}
+.mediaItem svg,.mailSave svg{width:15px;height:15px}
+#dialog .mailSave{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding-top:9px;border-top:1px solid var(--line)}
+#dialog .mailActions{margin:13px 0 9px;display:flex;flex-wrap:wrap;gap:7px}
+#dialog .mailActions button{flex:1 1 210px;white-space:normal;min-height:42px;margin:0;font-size:14px}
+#dialog .mailActions button:disabled,#dialog #mailAdvanced button:disabled,.mailSave button:disabled,.mediaItem button:disabled{opacity:.52;cursor:not-allowed}
+#dialog #mailQuickText button{color:#2146d0;background:var(--tint)}
+#dialog #mailMotion button{font-size:13px;height:34px;margin-top:8px}
+#dialog #mailAdvanced .row{flex-wrap:wrap;gap:5px}
+#dialog:has(.deliveryFields) .extraExports{margin-top:12px}
+@media(max-width:660px){
+ #dialog:has(.deliveryFields){padding:16px;scrollbar-gutter:auto}
+ .deliveryFields{gap:8px;grid-template-columns:minmax(0,1fr)}
+ #dialog .mediaItem button{font-size:11px;padding:0 7px}
+ .mediaItem{gap:6px;grid-template-columns:36px minmax(0,1fr) auto}
+ .mediaItem .mediaThumb{width:36px;height:36px}
+ #dialog .mailHead button{min-width:32px;padding:0 5px}
+ #dialog #mailAssets details{padding:10px}
+ #mailVersion{line-height:1.25}
+}
+
+#dialog .mailLearn,.mailBatch{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+#dialog .mailLearn>button{height:32px;color:#284ad6;font-size:13px;padding-inline:3px}
+#dialog .mailLearn>button svg{width:16px}
+#dialog .mailLearn{margin:7px 0 4px}
+#dialog .mailLearn #mailMotion button{margin-top:0}
+#mailAssets .mediaBatch,#mailAssets .mailBatch{margin:9px 0;color:#526482;font-size:12px}
+#mailAssets .mailBatch button{height:32px;padding-inline:10px;font-size:12px}
+#mailAssets .mediaItem small{white-space:normal;overflow-wrap:anywhere}
+#mailAssets .mediaLarge{color:#9b5600}
+#mailAssets .mediaItem .urlStatus{line-height:1.45}
+#mailAssets .mediaItem input:focus{outline:2px solid #6d83dd;outline-offset:1px}
+#dialog:has(.deliveryFields) .mailMedia summary{overflow-wrap:anywhere}
+@media(max-width:430px){.mediaItem label{grid-column:2/-1}.mediaItem button,.mediaItem>span[id^=getRemote]{grid-column:2/-1;justify-self:start}.mediaItem .mediaThumb{width:38px;height:38px}}
+
+#mailAssets .folderLinks{margin-bottom:12px}
+#mailAssets .folderLinks summary{color:#2546bc;font-size:13px;font-weight:500}
+#mailAssets .folderLinks input{min-width:0;flex:1}
+#mailAssets .folderLinks button{flex:none}
+#mailQuickText{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 </style></head>
 <body>
 <header><div class="brand"><svg width="38" height="36" viewBox="0 0 42 38" fill="none" stroke="#365CF6" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 27C9 26 33 6 25 3C17 0 5 34 11 34C16 34 28 12 27 18L24 26Q23 29 30 23T39 23"/></svg>HueDrop</div>
@@ -1695,6 +1787,7 @@ function add(key,x,y,src,imageOptions={}){
 const overlap=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
 function change(e){
  let el=e.target,k=el.dataset.key,v=el.value,o=selected();if(!k||k=='remote')return;if(gridDraft)cancelGrid();
+ if(k==='selectionFont')return setSelectionFont(v);
  if(k.startsWith('p.'))D.p[k.slice(2)]=v;
  else if(['brand','background','color','bg','accent'].includes(k)){if(!/^#[0-9a-f]{6}$/i.test(v))return;
  if(k=='brand')brand(v);else if(k=='background')D.bg=v;else o[k]=v;
@@ -1730,14 +1823,14 @@ $('#title').oninput=e=>{D.title=e.target.value;commit('title')};
 $('#title').onchange=()=>{D.title=D.title.trim()||'My signature';commit();status(!!db)};
 $('#rename').innerHTML=icon('Pencil',15);$('#rename').onclick=()=>$('#title').select();
 $('#detailBtn').innerHTML=icon('Pencil',14)+'Edit details';$('#setup').innerHTML=icon('HelpCircle',17)+'Email setup';$('#copy').innerHTML=icon('Copy',17)+'Copy signature';$('#more').innerHTML=icon('ChevronDown',17);$('#preview').innerHTML=icon('Eye',18)+'Preview';$('#shortcuts').innerHTML=icon('Keyboard',20);
-$('#pasteMail').innerHTML=icon('FileText',16)+'Paste from email';$('#menu').innerHTML=btn('pasteMail','FileText','Paste from email')+btn('setup','Mail','Email setup')+btn('preview','Eye','Email preview')+btn('copyimage','Image','Copy as image')+btn('html','FileCode2','Download HTML')+btn('motionCopy','Video','Copy animated GIF')+btn('motionExport','Download','Download animated GIF')+btn('png','Image','Download PNG')+btn('source','Code2','Copy HTML code')+btn('plain','FileText','Copy plain text')+'<hr style="border:0;border-top:1px solid #edf0f4">'+btn('presetNew','LayoutTemplate','Save as template')+btn('save','Save','Save design')+btn('open','FolderOpen','Open design');
+$('#pasteMail').innerHTML=icon('FileText',16)+'Paste from email';$('#menu').innerHTML=btn('pasteMail','FileText','Paste from email')+btn('setup','Mail','Email setup')+btn('preview','Eye','Email preview')+btn('copyimage','Image','Copy as image')+btn('html','FileCode2','Download HTML')+btn('draft','Mail','Download email draft')+btn('motionCopy','Video','GIF for email…')+btn('motionExport','Download','Download animated GIF')+btn('png','Image','Download PNG')+btn('source','Code2','Copy HTML code')+btn('plain','FileText','Copy plain text')+'<hr style="border:0;border-top:1px solid #edf0f4">'+btn('presetNew','LayoutTemplate','Save as template')+btn('save','Save','Save design')+btn('open','FolderOpen','Open design');
 function dialog(title,html){
  let d=$('#dialog');document.body.append($('#toast'));$('#toast').hidden=true;d.innerHTML='<div class="dialogTitle"><h2>'+esc(title)+'</h2>'+btn('dismiss','X','','Close')+'</div>'+html;if(!d.open)d.showModal()
 }
 function act(a){
  if(!a)return;
  let o=selected(),n=parseInt(a.match(/\d+$/)?.[0]);
- if(myTemplates.handle(a)||handleMotion(a))return;
+ if(mailDelivery.handle(a)||myTemplates.handle(a)||handleMotion(a))return;
  if(a==='editOnCard')return beginInlineEdit(sel);
  if(a.startsWith('piece')||a.startsWith('asset'))return piece(previewFiles[n],a.startsWith('asset')).catch(()=>toast('Image could not be copied.'));
  if(a.startsWith('logo'))return logoAction(a,n);if(a=='dismiss')return $('#dialog').close();
@@ -1970,7 +2063,7 @@ function instructions(){
  return '<p class="pasteHint">Paste with <b>Ctrl+V</b> or <b>⌘V</b> in rich text. Select text and type to edit it. In Gmail, click a linked address or number and choose <b>Change</b> to update both the text and destination. Replacing the whole line can remove the link.</p>'
 }
 function setup(){
- dialog('Set up your signature',installTips()+instructions()+btn('copy','Copy','Copy signature','Copy signature','primary block')+'<div class="helpActions">'+btn('source','Code2','Copy HTML code')+btn('plain','Type','Copy text only')+'</div><p>Uploaded pictures are included. If your mail app removes one, use Insert image in your mail app or give it a public HTTPS image URL in HueDrop.</p>')
+ dialog('Set up your signature',installTips()+instructions()+btn('copy','Copy','Copy signature','Copy signature','primary block')+'<div class="helpActions">'+btn('source','Code2','Copy HTML code')+btn('plain','Type','Copy text only')+'</div><p>Choose your mail app before copying. For saved signatures, use a public HTTPS image URL or insert local pictures with the mail app’s image tool.</p>')
 }
 
 async function paintSignatureLayer(ctx,o,sampling=null,p=D.p){
@@ -2002,6 +2095,13 @@ async function raster(sampling=null){
  return canvas
 }
 async function clipboard(s,html,localCount=0,message=''){
+ if(html){
+  const checked=value=>{
+   if(/(?:data:image\/|blob:|cid:slot-|huedrop\.invalid\/asset-)/i.test(value))throw Error('Use a public HTTPS image link for an email copy.');
+   return value
+  };
+  html=typeof html==='string'?checked(html):html.then(checked)
+ }
  try{
   if(html){
    const asBlob=value=>new Blob([value],{type:'text/html'});
@@ -2030,14 +2130,14 @@ function lineHTML(o,space,indent){
  const raw=esc(resolve(o.text)).replaceAll('\n','<br>');
  const wrap='word-wrap:break-word;overflow-wrap:anywhere;white-space:normal;'+(o.kind==='Mail'?'word-break:break-all;':'');
  const link=h; let text=link?'<a href="'+esc(h)+'" style="'+style+format+wrap+'">'+raw+'</a>':raw;
- const markup='<font face="'+f+'" color="'+o.color+'" style="font-size:'+size+'px">'+text+'</font>';
+ const markup='<font face="'+f+'" color="'+o.color+'" style="font-family:'+f+';font-size:'+size+'px">'+text+'</font>';
  const line=style+format+wrap+'line-height:'+lh+'px;text-align:'+o.align+';';
  if(o.kind)return mailContactRow(o,'<div style="'+line+'">'+markup+'</div>',space,indent);
  return '<div style="'+line+'padding:'+space+'px 0 0 '+indent+'px">'+markup+'</div>'
 }
-function mailLayout(objects){
+function mailLayout(objects,delivery={}){
  let adjusted=false,order=[];
- const recorded=(o,...args)=>{order.push(o);return lineHTML(o,...args)};
+ const recorded=(o,...args)=>{order.push(o);return (delivery.line||lineHTML)(o,...args)};
  const bounds=a=>{
   const x=Math.min(...a.map(o=>o.x)),y=Math.min(...a.map(o=>o.y));
   return {x,y,w:Math.max(...a.map(o=>o.x+o.w))-x,h:Math.max(...a.map(o=>o.y+o.h))-y}
@@ -2078,6 +2178,8 @@ function mailLayout(objects){
  }
  function paint(items,available){
   let box=bounds(items),w=Math.max(box.w,available||0);
+  const stripe=delivery.stripe?.(items,box,w,order);
+  if(stripe)return stripe;
   let rows=split(items,'y','h'),cols=split(items,'x','w');
   if(items.every(o=>o.type==='text')&&(rows.length===items.length||cols.length===1)){
    let y=box.y,code='';
@@ -2109,10 +2211,18 @@ function mailLayout(objects){
      const inside=pack(trimShapes(o[mailBackdrop])),contentBox=bounds(inside);
      const left=contentBox.x-o.x,top=contentBox.y-o.y;
      const content=paint(inside,o.w-left-(o.cardBackground?Math.min(left,16):0));
-     // Gmail uses CSS on paste. Keep the HTML attribute as a fallback for
-     // other clients and exchange both references for one CID in email drafts.
+     // A draft gets a CID reference and a separate MIME part. Clipboard
+     // markup never contains local bytes in CSS or in a background attribute.
+     let address=delivery.noBackground?'':mailBackdropAddress(s),style=mailBackdropStyle(address);
+     if(!address&&delivery.parts&&/^data:image\/(gif|jpeg|png|webp);base64,/i.test(s)){
+      address='cid:slot-'+delivery.parts.push(s)+'@huedrop.local';
+      style='background-image:url('+address+');'
+     }
      const size=o.fit==='fill'?o.w+'px '+o.h+'px':o.fit==='contain'?'contain':'cover';
-     const inner='<tr><td background="'+esc(safeSrc(s))+'" valign="top" height="'+(o.h-top)+'" style="box-sizing:content-box;vertical-align:top;height:'+(o.h-top)+'px;padding:'+top+'px 0 0 '+left+'px;'+mailBackdropStyle(s)+'background-repeat:no-repeat;background-position:center;background-size:'+size+';border-radius:'+cssRadius(o)+';'+(o.matte?'background-color:'+o.bg:'')+'">'+content.code+'</td></tr>';
+     const color=mailSurface(o[mailBackdrop],o.matte?o.bg:D.bg);
+     const bg=address&&delivery.parts?' background="'+esc(address)+'"':'';
+     if(address)style+='background-repeat:no-repeat;background-position:center;background-size:'+size+';';
+     const inner='<tr><td'+bg+' bgcolor="'+color+'" valign="top" height="'+(o.h-top)+'" style="box-sizing:content-box;vertical-align:top;height:'+(o.h-top)+'px;padding:'+top+'px 0 0 '+left+'px;'+style+'border-radius:'+cssRadius(o)+';background-color:'+color+'">'+content.code+'</td></tr>';
      return {...box,code:table(o.w,inner)}
     }
     // Gmail inserts a zero-width caret on each side of an uploaded picture.
@@ -2140,7 +2250,9 @@ function mailLayout(objects){
     if(part.length===1&&part[0].type==='text'&&joined.at(-1)?.every(o=>o.type==='text')&&part[0].y>=bounds(joined.at(-1)).y+bounds(joined.at(-1)).h)joined.at(-1).push(part[0]);
     else joined.push(part)
    }
-   parts=joined
+   // Never recurse into the same group after coalescing rows. For example,
+   // two columns above one spanning text line used to re-create their parent.
+   if(joined.length>1)parts=joined
   }
   // A vertical separator belongs to the row. A cell border grows and shrinks
   // with the text even after the user pastes and edits it in a mail composer.
@@ -2159,6 +2271,7 @@ function mailLayout(objects){
    const part=parts[i],p=bounds(part),left=Math.max(0,p.x-x),top=p.y>=y?p.y-y:5;
    const end=rules[i+1]?rules[i+1].x:horizontal&&i<parts.length-1?bounds(parts[i+1]).x-Math.min(8,Math.max(0,bounds(parts[i+1]).x-p.x-p.w)):box.x+w;
    const allocated=Math.max(p.w,end-p.x);
+   if(part.length>=items.length)throw Error('This arrangement needs Compact layout to keep all the text editable.');
    const b=paint(part,allocated);
    const rule=rules[i-1];
    const border=rule?'border-left:'+rule.w+'px solid '+rule.bg+';':'';
@@ -2210,16 +2323,18 @@ function imageSteps(files){
  return '<details class="extraExports"><summary>Image missing after pasting?</summary><p>If your mail app removes an embedded picture, insert it using the controls below. For a hosted logo, select it on the canvas and enter a public HTTPS link in Image URL. Desktop mail apps that support .eml drafts can open a copy with inline pictures.</p><div class="imageSteps">'+files.map((o,i)=>'<div class="stepImage"><img src="'+esc(safeSrc(resolve(o.src)))+'" alt=""><strong>'+esc(o.alt||'Picture')+'</strong>'+btn('piece'+i,'Copy','Copy image','Copy this image','border')+btn('asset'+i,'Download','','Download this image','border')+'</div>').join('')+'</div>'+btn('draft','Mail','Download email draft (.eml)','Download with inline images','border block')+'</details>'
 }
 // Only image bytes are encoded. The email body remains editable HTML.
-function inlineDraft(html){
+function inlineDraft(html,backgrounds=[]){
  const parts=[],template=document.createElement('template');
  template.innerHTML=html;
  for(const img of template.content.querySelectorAll('img,td[background]')){
   const attr=img.tagName==='IMG'?'src':'background';
-  const match=/^data:image\/(png|jpeg|gif|webp);base64,([a-z0-9+/=]+)$/i.exec(img.getAttribute(attr));
+  const ref=img.getAttribute(attr),slot=/^cid:slot-(\d+)@huedrop\.local$/.exec(ref);
+  const value=slot&&attr==='background'?backgrounds[+slot[1]-1]:ref;
+  const match=/^data:image\/(png|jpeg|gif|webp);base64,([a-z0-9+/=]+)$/i.exec(value);
   if(!match)continue;
   const id='picture-'+(parts.length+1)+'@huedrop.local';
   img.setAttribute(attr,'cid:'+id);
-  if(attr==='background')img.style.backgroundImage='url("cid:'+id+'")';
+  if(attr==='background')img.setAttribute('style',img.getAttribute('style').replaceAll(ref,'cid:'+id));
   parts.push({id,type:match[1],content:match[2]})
  }
  const boundary='huedrop-'+Date.now(),lines=s=>s.match(/.{1,76}/g).join('\r\n');
@@ -2250,66 +2365,29 @@ function fitMailPreview(){
  if(!root||!dialog.open)return;
  const area=root.parentElement,padding=parseFloat(getComputedStyle(area).paddingLeft);
  const width=area.clientWidth-padding*2;
- const zoom=dialog.querySelector('[data-action=mobile].selected')?1:Math.min(1,(width-1)/Math.max(1,D.w));
+ const zoom=dialog.querySelector('[data-action=mobile].selected')?1:Math.min(1,(width-1)/Math.max(1,+root.dataset.width||D.w));
  root.style.zoom=String(Math.max(.05,zoom));
 }
 window.addEventListener('resize',fitMailPreview);
 async function output(a){
  try{
- if(a=='desktop'||a=='mobile'){$('.mail').style.width=a=='desktop'?'100%':'360px';for(let b of ['desktop','mobile'])$('[data-action='+b+']').classList.toggle('selected',a==b);fitMailPreview();return}
- let all=active();if(!all.length)return toast('Add an element before exporting.');
-  if(a==='preview'&&hasDesignFont(all)){await hdFonts.ready();fontLayoutReady()}
- if(a=='plain'){if(!plain())return toast('Add text or a link first.');return clipboard(plain())}
- if(a=='copyimage')return await copyImage();
- if(a=='png'){let canvas=await raster();return canvas.toBlob(blob=>download(blob,'png'))}
- if(all.some(o=>o.type=='image'&&!safeSrc(resolve(o.src))))return toast('Replace or remove empty image placeholders first.');
- // Embed local artwork while keeping all the text as editable HTML.
- const plan=motionPlan(all);
- const localCount=flatMailLayers(plan.layers).filter(o=>o[mailRegion]||needsImage(o)).length;
- if(localCount&&(a==='confirmcopy'||a==='copy'&&!mailLayout(plan.layers).adjusted)){
-  // Start writing within the click event, even when an image still needs decoding.
-  const pending=renderMailLayers(plan.layers).then(layers=>mailLayout(layers).html);
-  return await clipboard(plain(),pending,localCount,hasLocalBackdrop(plan.layers)?'Copied editable text. For backgrounds that survive reopening Gmail, use Design → Background URL.':'')
- }
- const layers=localCount?await renderMailLayers(plan.layers):plan.layers;
- const {html,adjusted,files,order}=editableMail(layers);
- if(a==='draft')return inlineDraft(html);
- if(a=='source')return clipboard(html);
- if(a=='html'){
- download(new Blob(['<!doctype html><meta charset="utf-8"><title>Email signature</title>'+downloadFontLinks(all)+html],{type:'text/html'}),'html');
- if(files.length)toast('Saved HTML with your uploaded images.');return
- }
- if(a==='confirmcopy'||(a!=='preview'&&!adjusted&&html.length<=9500)){
-  return clipboard(plain(),html,files.length)
- }
- await hdFonts.ready();
- let preview=html;
- for(const o of all.filter(o=>o.kind&&!bitmapBadge(o))){
- const kind=o.kind,col=o.type==='social'?o.color:o.accent||ink,tone=iconTone(kind,col);
- const vec=icon(kind,96).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replaceAll('currentColor','#'+tone);
- preview=preview.replaceAll('https://komquestt.github.io/huedrop/'+iconPath(kind,tone),'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(vec))
- }
- for(let i=0;i<photoUrls.length;i++)preview=preview.replaceAll(esc(photoUrls[i]),photos[i]);
- let tips='';
-  if(textWarnings())tips+='<p class="mailNote">Some text exceeds its box. Widen the box, turn on Auto wrap or reduce the font size.</p>';
- if(hasDesignFont(all))tips+='<div class="previewFonts"><label class="toggle">Preview fallback fonts<input id="useMailFallback" type="checkbox" aria-describedby="fallbackInfo"></label><p id="fallbackInfo">See how text may look if a mail app can’t use your font. Your copy keeps the chosen font first.</p></div>';
- if(plan.combined)tips+='<p class="embeddedNote">'+icon('Check',16)+'<span>Overlapping artwork stays together in email. You can still move each layer in HueDrop.</span></p>';
- if(plan.background)tips+=backgroundNotice(layers,plan.animated);
- if(all.some(o=>o.kind&&!bitmapBadge(o)&&'#'+iconTone(o.kind,o.type==='social'?o.color:o.accent||ink)!==(o.type==='social'?o.color:o.accent||ink).toLowerCase()))tips+='<p>Custom icon colors use the nearest available email icon color. The button background keeps your exact color.</p>';
- if(adjusted)tips+='<p class="mailNote">We separated overlapping items and omitted any shapes behind them so the text stays editable. Check the layout below.</p>';
- if(!files.length&&html.length>9500)tips+='<p class="mailNote">This design may exceed Gmail’s signature limit. Remove a few elements if Gmail reports that it is too long.</p>';
- previewFiles=files;
- if(files.length&&!plan.combined&&!plan.background)tips+='<p class="embeddedNote">'+icon('Check',16)+'<span>Pictures included. Your text stays editable.</span></p>';if(!plan.background&&!files.length&&all.some(o=>o.type=='image'))tips+='<p>Keep linked images public so recipients can see them.</p>';
- dialog('Email preview','<div class="mailHead"><strong>Editable signature</strong><div class="row">'+btn('desktop','Monitor','Desktop','Desktop','selected')+btn('mobile','Smartphone','Narrow','Narrow')+'</div></div><div class="mail" style="width:100%"><div id="emailPreview">'+preview+'</div></div>'+tips+btn('confirmcopy','Copy','Copy signature','Copy signature','primary block')+motionPreviewOptions(plan)+instructions()+imageSteps(files)+'<details class="extraExports"><summary>Set up in your email app</summary>'+installTips()+'</details><details class="extraExports"><summary>Other formats</summary><div class="row">'+btn('source','Code2','HTML code')+btn('html','FileCode2','HTML file')+btn('png','Download','PNG')+btn('plain','Type','Text only')+'</div></details>');
- $('#emailPreview').onclick=e=>e.preventDefault();
- const previewRoot=$('#emailPreview');
-  $('#dialog').style.setProperty('--preview-size',Math.max(680,D.w+82)+'px');
-  fitMailPreview();
- hdFonts.paintPreview(previewRoot);
- previewTypography(previewRoot,order);
- const broken=()=>{if(previewRoot.isConnected&&!$('#imageError'))$('#emailPreview').parentElement.insertAdjacentHTML('afterend','<p class="mailNote" id="imageError">An image could not load. Check its URL or upload the original file.</p>')};
-  for(const cell of $$('#emailPreview td[background]'))loadImg(cell.getAttribute('background')).catch(broken);
- for(const image of $$('#emailPreview img')){image.onerror=broken;if(image.complete&&!image.naturalWidth)broken()}
+  if(a==='desktop'||a==='mobile'){
+   if(!$('.mail'))return;
+   $('.mail').style.width=a==='desktop'?'100%':'360px';
+   for(const b of ['desktop','mobile'])$('[data-action='+b+']').classList.toggle('selected',a===b);
+   fitMailPreview();return
+  }
+  const all=active();if(!all.length)return toast('Add an element before exporting.');
+  if(a==='plain'){const value=mailDelivery.text(all);if(!value)return toast('Add text or a link first.');return await clipboard(value)}
+  if(a==='copyimage')return await copyImage();
+  if(a==='png'){const canvas=await raster();return canvas.toBlob(blob=>download(blob,'png'))}
+  if(all.some(o=>o.type==='image'&&!safeSrc(resolve(o.src))))return toast('Replace or remove empty image placeholders first.');
+  if(a==='draft'){
+   await hdFonts.ready();
+   const layers=await renderMailLayers(motionPlan(all).layers),parts=[];
+   return inlineDraft(mailLayout(layers,{parts}).html,parts)
+  }
+  return await mailDelivery.run(a)
  }catch(err){toast(err.message||'Could not export. Check the image URLs.')}
 }
 
@@ -2604,7 +2682,7 @@ function setupPicker(){
 let logos=[];
 function logoPanel(){
  return '<p>Add a company logo, then drag it onto the signature or click to insert it.</p><button id="logoUpload" class="upload">'+icon('ImageUp',24)+'Add logos<small>PNG, SVG, JPG, WebP, GIF, AVIF, BMP</small></button><details><summary>Use an image URL</summary>'+input('Public HTTPS URL','remote','','url')+btn('logoURL','Plus','Add from URL','Add logo from URL','border block')+'</details>'+
- '<section><h3>Saved logos ('+logos.length+')</h3>'+logos.map((l,i)=>'<div class="logoCard"><button class="tile logoItem" title="Add '+esc(l.name)+'" data-add="logo:'+i+'"><img draggable="false" src="'+esc(l.src)+'" alt="'+esc(l.name)+'"></button><div class="logoTools"><span title="'+esc(l.name)+'">'+esc(l.name)+'</span>'+btn('logoPick'+i,'Pipette','','Pick brand color from logo')+btn('logoName'+i,'Pencil','','Rename logo')+btn('logoRemove'+i,'Trash2','','Remove from library')+'</div></div>').join('')+'<p>Saved in this browser. Use a public image URL for email clients that block embedded files.</p></section>'
+ '<section><h3>Saved logos ('+logos.length+')</h3>'+logos.map((l,i)=>'<div class="logoCard"><button class="tile logoItem" title="Add '+esc(l.name)+'" data-add="logo:'+i+'"><img draggable="false" src="'+esc(l.src)+'" alt="'+esc(l.name)+'"></button><div class="logoTools"><span title="'+esc(l.name)+'">'+esc(l.name)+'</span>'+btn('logoPick'+i,'Pipette','','Pick brand color from logo')+btn('logoName'+i,'Pencil','','Rename logo')+btn('logoRemove'+i,'Trash2','','Remove from library')+'</div></div>').join('')+'<p>Saved in this browser. Add a public HTTPS link in Preview to include the logo in the email copy.</p></section>'
 }
 function insertLogo(index,x,y){
  let l=logos[index];if(!l)return;
@@ -2805,6 +2883,9 @@ const hdFonts=(()=>{
   if(family==='serif')return native.Georgia;
   if(family==='monospace')return native['Courier New'];
   if(family==='handwriting')return 'Segoe Print, Trebuchet MS, Arial, cursive';
+  if(/^(?:Roboto|Open Sans|Lato|Source Sans 3|Inter|Manrope|DM Sans|Figtree|Work Sans|Noto Sans)$/i.test(label(k)))return 'Segoe UI, Helvetica, Arial, sans-serif';
+  if(/^(?:Poppins|Montserrat|Outfit|Sora|Raleway|Nunito(?: Sans)?|Plus Jakarta Sans|Urbanist|Space Grotesk|Rubik|Quicksand)$/i.test(label(k)))return 'Century Gothic, Trebuchet MS, Arial, sans-serif';
+  if(/^(?:Oswald|Bebas Neue|Barlow Condensed|Roboto Condensed|Anton)$/i.test(label(k)))return 'Arial Narrow, Arial, sans-serif';
   return native.Arial
  }
  const alias=k=>'HueDropLocal '+label(k);
@@ -3219,7 +3300,7 @@ const hdFonts=(()=>{
   const intent=button.dataset.openFonts;
   const current=owner.value;
   const next=intent==='local'?'local':'all';
-  byId('hdFontScope').textContent=owner.dataset.key==='font'?'Selected text':'Signature font';
+  byId('hdFontScope').textContent=owner.dataset.key==='selectionFont'?'Selection · '+selectedTypeIds().length+' text layers':owner.dataset.key==='font'?'Selected text':'Signature font';
   byId('hdFontSampleName').value=(D.p.name||'Alex Morgan').slice(0,70);
   byId('hdFontSampleRole').textContent=(D.p.role||'Creative Director').slice(0,90);
   byId('hdFontImportForm').hidden=true;
@@ -3323,7 +3404,7 @@ const hdFonts=(()=>{
   window.addEventListener('hashchange',()=>{if(root.open)close()});
   window.addEventListener('online',()=>{for(const k of failed.keys())if(catalog.has(k))failed.delete(k);sync()})
  }
- return {face,mailFace,paintPreview,menu,valid,sync,ready,fallback,cssFamily,mount}
+ return {face,mailFace,paintPreview,menu,valid,sync,ready,fallback,cssFamily,mount,label,available:k=>fonts.includes(k)||loaded.has(k)}
 })();
 function setupFonts(){hdFonts.mount()}
 
@@ -5123,7 +5204,7 @@ const composeAnimatedGIF=(()=>{
   throw broken()
  }
 
- return async function composeAnimatedGIF(layers,bounds,{background=null,loadSource,opaqueBackground=false,preferredColors=[]}={}){
+ return async function composeAnimatedGIF(layers,bounds,{background=null,loadSource,opaqueBackground=false,preferredColors=[],deltaTolerance=0}={}){
   const {x,y,w,h}=bounds,area=w*h;
   if(![x,y,w,h].every(Number.isFinite)||!Number.isInteger(w)||!Number.isInteger(h)||
     w<1||h<1||w>1600||h>1600||!layers.length||layers.length>limit.images)throw big();
@@ -5199,6 +5280,17 @@ const composeAnimatedGIF=(()=>{
     }
     for(let i=1;i<steps.length;i++){
      const current=paint(steps[i],true);
+     // A small email image can inherit barely visible palette noise from
+     // a much larger GIF. Keep the last emitted color for those pixels.
+     // Comparing against that held color prevents slow fades from freezing.
+     if(deltaTolerance>0){
+      for(let k=0;k<current.length;k++){
+       if(current[k]===last[k])continue;
+       const a=current[k]-1,b=last[k]-1;
+       if(Math.abs((a>>16)-(b>>16))<=deltaTolerance&&Math.abs((a>>8&255)-(b>>8&255))<=deltaTolerance&&
+          Math.abs((a&255)-(b&255))<=deltaTolerance)current[k]=last[k]
+      }
+     }
      delta(write,current,last,null,rw,rh,steps[i].delay,left,top);
      last=current;
      if(performance.now()-stamp>30){await tick();stamp=performance.now()}
@@ -5466,7 +5558,7 @@ async function renderMailLayers(layers){
 // Whole-signature GIFs are an explicit visual export. The normal Copy action
 // continues to use renderMailLayers, which leaves the text and links live.
 // Preserve paint order even when a GIF sits between two pieces of text.
-async function renderMotionSignature(layers=active(),card=D){
+async function renderMotionSignature(layers=active(),card=D,outputSize=null){
  const {w,h}=card,profile={...card.p},background=/^#[0-9a-f]{6}$/i.test(card.bg)?card.bg:'#ffffff';
  const large=()=>new Error('This design is too large for one GIF. Reduce the card size or use fewer layers.');
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>1600||h>1600||layers.length>256)throw large();
@@ -5507,7 +5599,10 @@ async function renderMotionSignature(layers=active(),card=D){
   }
   await flush();
   const preferredColors=[background,...artworkColors(originals)];
-  return await composeAnimatedGIF(parts,{x:0,y:0,w,h},{background,opaqueBackground:true,preferredColors,loadSource:o=>o.src})
+  const out=outputSize||{w,h};
+  const scaleX=out.w/w,scaleY=out.h/h;
+  const output=out.w===w&&out.h===h?parts:parts.map(o=>({...o,x:o.x*scaleX,y:o.y*scaleY,w:o.w*scaleX,h:o.h*scaleY}));
+  return await composeAnimatedGIF(output,{x:0,y:0,w:out.w,h:out.h},{background,opaqueBackground:true,preferredColors,deltaTolerance:out.deltaTolerance||0,loadSource:o=>o.src})
  }finally{for(const c of buffers)c.width=0}
 }
 
@@ -5709,7 +5804,7 @@ function motionUrlControls(o){
  return '<details class="motionUrl"'+(remote?' open':'')+'><summary>'+icon('Link2',15)+'Background URL</summary>'+
   '<div class="row"><input id="cardImageUrl" type="url" autocomplete="off" aria-label="Public background image URL" placeholder="https://…/motion.gif" value="'+esc(remote)+'">'+
   btn('motionUseUrl','','Apply','Apply background URL','border')+'</div>'+
-  '<p>Use a direct public HTTPS image link so Gmail can reopen the background with your text. Your uploads stay on this device.</p></details>'
+  '<p>Use a short, public HTTPS image link for editable text over artwork. Some mail apps hide backgrounds. Files stay on this device.</p></details>'
 }
 async function useMotionUrl(){
  const field=$('#cardImageUrl'),btn=$('[data-action="motionUseUrl"]');
@@ -5717,7 +5812,7 @@ async function useMotionUrl(){
  let address;
  try{
   const u=new URL(field.value.trim());
-  if(u.protocol!=='https:'||u.username||u.password)throw Error();
+  if(!mailBackdropAddress(u.href))throw Error();
   address=u.href
  }catch{field.focus();return toast('Use a direct public HTTPS link to a GIF or image.')}
  const initial=field.value,design=D;
@@ -5729,28 +5824,23 @@ async function useMotionUrl(){
  }catch{toast('The image did not load. Use a direct link that anyone can open.')}
  finally{btn.disabled=false;btn.textContent='Apply'}
 }
-// Only prevalidated data images and HTTP(S) links go into CSS. Encode CSS
-// string delimiters as URL escapes before escaping the HTML attribute.
-function mailBackdropStyle(source){
- const safe=safeSrc(source);
- if(!safe)return '';
- let src;
- if(/^data:image\/(?:gif|png|webp|jpeg);base64,[a-z0-9+/=]+$/i.test(safe))src=safe;
- else{
-  try{
-   const u=new URL(safe);
-   if(!/^https?:$/.test(u.protocol)||u.username||u.password)return '';
-   src=u.href.replaceAll("'","%27").replaceAll('(','%28').replaceAll(')','%29')
-  }catch{return ''}
- }
- return "background-image:url('"+esc(src)+"');"
+// Email editors reserialize CSS URLs. A data URI here can leak the encoded
+// file into a sent message. Only short, public URLs belong in a copied cell.
+function mailBackdropAddress(value){
+ if(typeof value!=='string'||value.length>2048||!/^https:\/\//i.test(value))return '';
+ try{
+  const u=new URL(value);
+  if(u.protocol!=='https:'||u.username||u.password)return '';
+  const address=u.href.replace(/[()'"<>;\\]/g,c=>'%'+c.charCodeAt(0).toString(16));
+  return address.length<=2048?address:''
+ }catch{return ''}
+}
+function mailBackdropStyle(value){
+ const url=mailBackdropAddress(value);
+ return url?'background-image:url('+esc(url)+');':''
 }
 function hasLocalBackdrop(layers){
- return flatMailLayers(layers).some(o=>o[mailBackdrop]&&(/^data:/i.test(resolve(o.src))||o[mailRegion]))
-}
-function backgroundNotice(layers,animated){
- if(hasLocalBackdrop(layers))return '<p class="mailNote">Gmail can remove an uploaded background when a draft reopens. For editable text, use a public Background URL in Design.'+(animated?' To keep a local GIF moving, choose Copy animated GIF.':'')+'</p>';
- return '<p class="mailNote">Text stays editable. Leave the background URL public and check that the image loads in your email app.</p>'
+ return flatMailLayers(layers).some(o=>o[mailBackdrop]&&(!mailBackdropAddress(resolve(o.src))||o[mailRegion]))
 }
 function motionControls(){
  const o=cardBackdrop();
@@ -5841,13 +5931,8 @@ function motionOptions(){
   else if(el.dataset.label){el.innerHTML=el.dataset.label;delete el.dataset.label}
  }
 }
-function motionPreviewOptions(plan){
- if(!plan.animated)return '';
- return '<div class="motionDownload"><div class="row">'+btn('motionCopy','Copy','Copy animated GIF','Copy animated GIF','border')+
-  btn('motionExport','Download','Download GIF','Download animated GIF','border')+'</div>'+
-  '<p>These options preserve the animation as a single image. For editable text and separate links, use Copy signature above.</p></div>'
-}
 async function saveMotion(copy=false){
+ if(copy)return output('picture');
  if(savingAnimation)return;
  if(!active().some(isMotion))return toast('Add a GIF first.');
  savingAnimation=true;motionOptions();
@@ -5857,11 +5942,7 @@ async function saveMotion(copy=false){
    if(!/^data:image\/gif;base64,/i.test(uri))throw Error('The GIF could not be created. Choose a different source GIF and try again.');
    return uri
   });
-  if(copy){
-   const alt=plain()||snapshot.title||'Animated signature';
-   const code=visual.then(uri=>'<img width="'+snapshot.w+'" height="'+snapshot.h+'" style="display:block;border:0;width:'+snapshot.w+'px;height:'+snapshot.h+'px" alt="'+esc(alt.replace(/\s+/g,' ').slice(0,360))+'" src="'+uri+'">');
-   return await clipboard(alt,code,1,'Animated GIF copied as one image. Paste it into a rich-text email.')
-  }
+  // Copy for email goes through the same public-image checks as Preview.
   const uri=await visual;
   const bytes=atob(uri.slice(uri.indexOf(',')+1));
   const u=new Uint8Array(bytes.length);
@@ -5952,6 +6033,960 @@ function previewTypography(root,order){
  };
  input.onchange=apply;apply()
 }
+
+// Local processing only. Assets stay separate from the rich-text clipboard.
+// Each design layer retains its original source. Export versions are reusable
+// for the current image shape, destination and size.
+const mailMedia=(()=>{
+ 'use strict';
+ const memo=new WeakMap(),encoder=new TextEncoder();
+ let queue=Promise.resolve();
+ const asBlob=(canvas,type='image/png',quality)=>new Promise((ok,no)=>canvas.toBlob(blob=>blob?ok(blob):no(Error('This image could not be encoded.')),type,quality));
+ const small=(w,h,f)=>({w:Math.max(1,Math.round(w*f)),h:Math.max(1,Math.round(h*f))});
+ const sizeLabel=n=>n>=1000000?(n/1000000).toFixed(2)+' MB':Math.ceil(n/1000)+' KB';
+ function policy(p,animated){
+  if(p.name==='Zoho Mail')return {bytes:3000000,official:true};
+  return {bytes:500000,official:false}
+ }
+ function describe(p){
+  const dim=p.gmail?'Gmail · up to 1000 × 100 px. ':'';
+  return dim+(policy(p).official?'Zoho accepts GIF, JPG and PNG up to 3 MB each.':'HueDrop targets under 500 KB per file.')
+ }
+ function filename(item,result){
+  const label=(item.banner?'banner':item.label).normalize('NFKD').replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,54)||'image';
+  return (item.id+1)+'-'+label+'-'+result.w+'x'+result.h+'.'+result.ext
+ }
+ async function convertPicture(item,w,h){
+  const o={...item.art,x:0,y:0,w,h,src:item.local};
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  try{
+   const g=c.getContext('2d',{willReadFrequently:true});
+   g.imageSmoothingQuality='high';
+   if(bitmapBadge(o))g.drawImage(await loadImg(o.src),0,0,w,h);
+   else await paintSignatureLayer(g,o);
+   const sample=g.getImageData(0,0,w,h).data;
+   let opaque=true;
+   for(let i=3;i<sample.length;i+=4)if(sample[i]!==255){opaque=false;break}
+   let blob=await asBlob(c);
+   // Never replace transparent corners with a black or white rectangle.
+   if(opaque&&blob.size>Math.min(175000,item.target)){
+    for(const q of [.93,.85,.76]){
+     const jpg=await asBlob(c,'image/jpeg',q);
+     if(jpg.size<blob.size)blob=jpg;
+     if(blob.size<item.target)break
+    }
+   }
+   return blob
+  }finally{c.width=0}
+ }
+ async function convertAnimation(item,w,h,n){
+  const o={...item.art,x:0,y:0,w,h,src:item.local};
+  const header=atob(o.src.slice(o.src.indexOf(',')+1,o.src.indexOf(',')+17));
+  const word=i=>header.charCodeAt(i)+256*header.charCodeAt(i+1);
+  if(!n&&word(6)===w&&word(8)===h&&!o.round&&!o.matte&&item.bytes<item.target)return (await fetch(o.src)).blob();
+  const uri=await composeAnimatedGIF([o],{x:0,y:0,w,h},{
+   background:item.bg,opaqueBackground:!!item.banner,deltaTolerance:n===0?5:7,
+   preferredColors:[item.bg,item.brand],loadSource:v=>v.src
+  });
+  return (await fetch(uri)).blob()
+ }
+ // Never discard frames or stretch the artwork to reach a byte target.
+ async function fit(size,target,render,minimum=.35){
+  let best=null,ratio=1;
+  for(let n=0;n<5;n++){
+   const {w,h}=small(size.w,size.h,ratio);
+   let blob;
+   try{blob=await render(w,h,n)}
+   catch(err){
+    if(ratio<=minimum||!String(err.message).includes('too large')){if(best)break;throw err}
+    ratio=Math.max(minimum,ratio*.65);continue
+   }
+   if(!best||blob.size<best.blob.size)best={blob,w,h,ext:blob.type==='image/jpeg'?'jpg':blob.type==='image/gif'?'gif':'png',within:blob.size<target};
+   if(best.within||ratio<=minimum)break;
+   ratio=Math.max(minimum,ratio*Math.min(.86,.9*Math.sqrt(target/blob.size)))
+  }
+  if(!best)throw Error('Try a shorter animation or a smaller source.');
+  return best
+ }
+ function prepare(a,p){
+  const owner=a.owner||a.o;
+  const {bytes,official}=policy(p,a.gif),bg=D.bg,brand=D.c;
+  const id=[a.slot,a.cap.w,a.cap.h,bytes,a.art.round,a.art.frame,a.art.fit,a.art.matte,a.art.bg,bg,brand].join('/');
+  let entries=memo.get(owner);
+  if(!entries)memo.set(owner,entries=[]);
+  const cached=entries.find(v=>v.id===id&&v.src===a.local);
+  if(cached)return cached.task;
+  const input={...a,art:{...a.art},target:bytes,bg,brand};
+  const render=a.gif?convertAnimation:convertPicture;
+  const entry={id,src:a.local};
+  const job=async()=>{
+   const value=await fit(a.cap,bytes,(w,h,n)=>render(input,w,h,n));
+   return {...value,official,target:bytes,name:filename(a,value)}
+  };
+  const task=queue.then(job,job);
+  entry.task=task;
+  entries.unshift(entry);entries.splice(3);
+  queue=task.then(()=>{},()=>{const i=entries.indexOf(entry);if(i>=0)entries.splice(i,1)});
+  return task
+ }
+ // Store already compressed pictures in a standard ZIP without bundling
+ // network calls, accounts or a second application dependency.
+ async function archive(files){
+  const table=new Uint32Array(256);
+  for(let i=0;i<256;i++){
+   let v=i;for(let k=0;k<8;k++)v=(v>>>1)^((v&1)?0xedb88320:0);
+   table[i]=v
+  }
+  const parts=[],dir=[];let offset=0,dirSize=0;
+  const header=(size,init)=>{const h=new Uint8Array(size),v=new DataView(h.buffer);init((i,x)=>v.setUint16(i,x,true),(i,x)=>v.setUint32(i,x,true));return h};
+  for(const f of files){
+   const name=encoder.encode(f.name),raw=new Uint8Array(await f.blob.arrayBuffer()),length=raw.length;
+   if(offset+length>150000000)throw Error('Download these files individually to avoid a large archive.');
+   let crc=0xffffffff;for(const b of raw)crc=(crc>>>8)^table[(crc^b)&255];crc=(~crc)>>>0;
+   const common=(i,word,long)=>{word(i,20);word(i+2,0x800);word(i+8,33);long(i+10,crc);long(i+14,length);long(i+18,length);word(i+22,name.length)};
+   const head=header(30,(w,l)=>{l(0,0x04034b50);common(4,w,l)});
+   const index=header(46,(w,l)=>{l(0,0x02014b50);w(4,20);common(6,w,l);l(42,offset)});
+   parts.push(head,name,f.blob);dir.push(index,name);
+   offset+=30+name.length+length;dirSize+=46+name.length
+  }
+  const end=header(22,(w,l)=>{l(0,0x06054b50);w(8,files.length);w(10,files.length);l(12,dirSize);l(16,offset)});
+  return new Blob([...parts,...dir,end],{type:'application/zip'})
+ }
+ return {prepare,policy,fit,describe,archive,sizeLabel}
+})();
+
+// Export profiles are output policies only. The editable canvas remains intact.
+// Use opaque fallbacks whenever a recipient hides background artwork.
+function mailSurface(layers,color){
+ const luminance=value=>{
+  const channels=[1,3,5].map(i=>parseInt(value.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+  return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722
+ };
+ const foreground=flatMailLayers(layers).filter(o=>o.type==='text'&&!o.textFill).map(o=>luminance(o.color));
+ if(!foreground.length)return color;
+ const score=bg=>foreground.reduce((sum,l)=>sum+Math.min(4.5,(Math.max(l,bg)+.05)/(Math.min(l,bg)+.05)),0);
+ const dark='#11233d',light='#ffffff';
+ const best=score(luminance(dark))>score(1)?dark:light;
+ return score(luminance(color))>=score(luminance(best))*.85?color:best
+}
+
+const mailDelivery=(()=>{
+ 'use strict';
+ // An editorial target is a conservative HueDrop budget, never a claim
+ // about the service's own maximum. No byte limit is inferred from characters.
+ const profiles={
+  gmail:{name:'Gmail · Signature settings',short:'Gmail',cap:10000,official:true,gmail:true,guide:'Settings → See all settings → General → Signature. Replace the old signature, paste normally and save changes.',ref:'https://support.google.com/mail/answer/8395?hl=en'},
+  message:{name:'Gmail · New message',short:'Gmail message',cap:10000,guide:'Paste into a rich-text message. This size target keeps the signature small and leaves room for your email.'},
+  outlook:{name:'Outlook · New & web',short:'Outlook',cap:8000,reported:true,guide:'Settings → Accounts → Signatures. Paste with source formatting and save. Aim for GIFs under 500 KB.'},
+  classic:{name:'Outlook · Classic Windows',short:'Classic Outlook',cap:5000,classic:true,guide:'New email → Signature → Signatures. Use Keep Source Formatting. The first GIF frame should work as a still picture. Backgrounds and curves are simplified.'},
+  zoho:{name:'Zoho Mail',short:'Zoho Mail',cap:8000,source:true,guide:'Settings → Signatures → Insert HTML. Paste the code into the HTML source box, insert and save. For the visual editor, use Copy formatted signature.',ref:'https://www.zoho.com/mail/help/signatures.html'},
+  apple:{name:'Apple Mail · Mac',short:'Apple Mail',cap:8000,guide:'Mail → Settings → Signatures. Select the account and paste. Turn off matching the default message font to preserve formatting.'},
+  iphone:{name:'iPhone Mail · Plain text',short:'iPhone Mail',plain:true,guide:'Settings → Apps → Mail → Signature. Paste the plain text. Web and email addresses stay readable without pictures.'},
+  yahoo:{name:'Yahoo Mail',short:'Yahoo Mail',cap:1000,reported:true,guide:'Open signature settings for the sending account. Paste in rich text. Reported limits vary, so HueDrop uses a conservative target.'},
+  aol:{name:'AOL Mail',short:'AOL Mail',cap:1000,reported:true,guide:'Open your writing or signature settings and paste. Use a short text layout for this conservative target.'},
+  proton:{name:'Proton Mail',short:'Proton Mail',cap:5000,guide:'Choose the sending address in your identity and signature settings. Readers may need to load remote images.'},
+  thunderbird:{name:'Thunderbird',short:'Thunderbird',cap:8000,source:true,guide:'Account Settings → Signature text. Enable Use HTML, then paste the code into that field. You can also attach a saved HTML file.'},
+  workspace:{name:'Google Workspace · Admin footer',short:'Workspace footer',cap:10000,official:true,guide:'Use the formatted copy in the administrator’s Append footer editor. Test the footer on a limited group before applying it broadly.',ref:'https://support.google.com/a/answer/2364576'},
+  exchange:{name:'Microsoft 365 · Company footer',short:'Company footer',cap:5000,classic:true,source:true,guide:'Use the HTML in a mail flow rule. The 5,000-character target follows the Exchange 2013 disclaimer limit. Check the policy for your tenant.'},
+  other:{name:'Other mail · Compatible HTML',short:'Other mail',cap:5000,classic:true,guide:'Open the signature editor, select rich text and paste. If it only accepts source, choose HTML code under Other formats.'},
+  plain:{name:'Any app · Plain text',short:'Plain text',plain:true,guide:'Paste directly into a plain-text signature field. Links are written out.'}
+ };
+ const pref='huedrop.mailDestination.v2',origin='https://komquestt.github.io/huedrop/';
+ const family=(o,safe=false)=>(safe?hdFonts.fallback(o.font):hdFonts.mailFace(o.font)).replace(/,\s+/g,',');
+ const mediaLabel=o=>o.type==='social'?socialTitle(o):o.alt||'Picture';
+ const positive=(v,n=1)=>Math.max(n,Math.round(v));
+ const sizeFor=(w,h,maxW,maxH)=>{
+  const scale=Math.min(1,maxW/Math.max(1,w),maxH/Math.max(1,h));
+  return {w:positive(w*scale),h:positive(h*scale)}
+ };
+ const asText=o=>resolve(o.text).trim();
+ const text=all=>[...all].sort((a,b)=>a.y-b.y||a.x-b.x).map(o=>{
+  const h=href(o),t=asText(o)||(h?mediaLabel(o):'');
+  if(!h)return t;
+  const simple=s=>s.replace(/^(?:mailto:|tel:|https?:\/\/)/i,'').replace(/^www\./i,'').replace(/[\s\-()\/]/g,'').toLowerCase();
+  return simple(t)===simple(h)?t:(t?t+'  ':'')+h
+ }).filter(Boolean).join('\n');
+ const num=n=>n.toLocaleString('en-US');
+ const kb=bytes=>num(Math.ceil(bytes/1000))+' KB';
+ const address=v=>{
+  const url=mailBackdropAddress(String(v||'').trim());
+  if(!url)return '';
+  const h=new URL(url).hostname.toLowerCase();
+  if(!h.includes('.')||/(?:^|\.)(?:localhost|local|invalid|internal)$/.test(h)||/^(?:0|10|127|169\.254|172\.(?:1[6-9]|2\d|3[01])|192\.168)\./.test(h))return '';
+  return url
+ };
+ const rawImg=o=>resolve(o.src||'');
+ const sampleIndex=s=>/^sample[0-4]$/.test(s)?+s.slice(-1):-1;
+ const isPic=o=>o.type==='image'||bitmapBadge(o);
+ const isLayer=o=>o.type==='button'||o.type==='text';
+ const asLink=(h,inside,styles='text-decoration:none')=>!h?inside:'<a href="'+esc(h)+'" style="'+esc(styles)+'">'+inside+'</a>';
+ const plainText=(o)=>esc(resolve(o.text)).replace(/\r?\n/g,'<br>');
+ const pickTitle=(k)=>hdFonts.label(k).replace(/\s+/g,' ');
+ const sourceStamp=o=>{
+  const s=String(bitmapBadge(o)?o.mask||o.kind:rawImg(o));
+  // Invalidate a saved link after replacing or restyling the artwork.
+  return [s.length,s.slice(0,33),s.slice(-30),s.slice(s.length>>1,(s.length>>1)+28),o.kind,o.w,o.h,o.fit,o.round,o.matte,o.bg,o.color,o.transparentBg,o.frame,o.maskMode].join('|')
+ };
+ const pendingLinks=new WeakMap();
+ const storedLink=(owner,slot)=>{
+  if(!owner)return '';
+  const key=sourceStamp(owner),saved=owner.emailImages,live=pendingLinks.get(owner);
+  if(live?.key===key&&Object.hasOwn(live,slot))return live[slot];
+  return saved?.key===key?address(saved[slot]):''
+ };
+ function remember(owner,slot,value){
+  if(!owner)return;
+  const key=sourceStamp(owner),links=pendingLinks.get(owner);
+  pendingLinks.set(owner,{...(links?.key===key?links:{}),key,[slot]:value})
+ }
+ // Labels and all HTML are assembled from the same order as the design
+ // exporter, including the editable phone, email, button and address rows.
+ function shortLine(o,space,indent,fallback){
+  if(isParagraph(o)&&(['justify','force'].includes(o.align)||o.tracking||o.paragraphGap||o.paragraph===false)){
+   const body=paragraphMail(o,space,indent);
+   return fallback?body.replaceAll(esc(hdFonts.mailFace(o.font)),esc(hdFonts.fallback(o.font))):body
+  }
+  const h=href(o),familyName=family(o,fallback),sz=o.size;
+  const align=o.align==='force'?'justify':o.align;
+  const box=isParagraph(o),gap=box&&o.paragraphGap||0;
+  const lineHeight=box?Math.round(sz*(o.leading||1.2)):Math.ceil(sz*1.18);
+  const style='font-family:'+familyName+';font-size:'+sz+'px;color:'+o.color+
+   (o.bold?';font-weight:bold':'')+(o.italic?';font-style:italic':'');
+  const body=gap?resolve(o.text).split('\n').map((s,i)=>'<span style="display:block'+(i?';padding-top:'+gap+'px':'')+'">'+(esc(s)||'&#8203;')+'</span>').join(''):plainText(o);
+  const decoration=o.underline?'underline':'none';
+  const inner=asLink(h,body,style+';display:block;text-decoration:'+decoration);
+  const base='line-height:'+lineHeight+'px;overflow-wrap:anywhere'+(align!=='left'?';text-align:'+align:'')+
+   (o.align==='force'?';text-align-last:justify':'')+(o.tracking?';letter-spacing:'+o.tracking+'px':'')+
+   (box?';width:'+Math.max(1,o.w-(o.kind?sz+13:0))+'px':'');
+  const padding=space||indent?';padding:'+space+'px 0 0 '+indent+'px':'';
+  // Linked text carries its own inline family. Duplicating the entire
+  // style around that link costs hundreds of characters per contact row.
+  const tag=h?inner:'<font face="'+esc(familyName.replaceAll("'",''))+'" style="display:block;'+esc(style)+(o.underline?';text-decoration:underline':'')+'">'+inner+'</font>';
+  if(!o.kind)return '<div'+(box?' data-hd-paragraph="1"':'')+' style="'+base+padding+'">'+tag+'</div>';
+  const ico=mailIcon(o),size=sz+13;
+  return '<table width="'+(box?o.w:'100%')+'" cellspacing="0" cellpadding="0" style="table-layout:fixed'+padding+'"><tr>'+
+    '<td width="'+size+'" valign="top">'+ico+'</td><td><div style="'+base+'">'+tag+'</div></td></tr></table>'
+ }
+ // A horizontal services list can be expressed as one row. Avoid building
+ // an entire table for each six-pixel dot or turning a dot into another link.
+ function shortStrip(items,box,w,order,fallback){
+  if(items.length<6||items.length%2||box.h>50)return;
+  const line=[...items].sort((a,b)=>a.x-b.x),pairs=[];
+  for(let i=0;i<line.length;i+=2){
+   const dot=line[i],o=line[i+1];
+   if(dot.type!=='shape'||dot.w!==dot.h||dot.w>12||!dot.round||o.type!=='text'||o.kind||o.textFill||
+     o.align!=='left'||o.x<=dot.x+dot.w||Math.abs(dot.y+dot.h/2-o.y-o.h/2)>3||
+     Math.abs(o.y-box.y)>3||resolve(o.text).includes('\n')||o.x+o.w>(line[i+2]?.x??box.x+w))return;
+   pairs.push({dot,o})
+  }
+  let rows='';
+  for(const [i,{dot,o}] of pairs.entries()){
+   order.push(o);
+   const width=(pairs[i+1]?.dot.x??box.x+w)-o.x;
+   const style='font-family:'+family(o,fallback)+';font-size:'+o.size+'px;color:'+o.color+
+    (o.bold?';font-weight:bold':'')+(o.italic?';font-style:italic':'')+';text-decoration:'+(o.underline?'underline':'none');
+   const h=href(o),inside=h?asLink(h,plainText(o),style):'<span style="'+esc(style)+'">'+plainText(o)+'</span>';
+   rows+='<td width="'+(o.x-dot.x)+'" style="color:'+dot.bg+';font-size:'+dot.w*2+'px">●</td>'+
+    '<td width="'+width+'">'+inside+'</td>'
+  }
+  return {...box,w,code:'<table width="'+w+'" cellpadding="0" cellspacing="0" style="table-layout:fixed"><tr height="'+box.h+'">'+rows+'</tr></table>'}
+ }
+ function cleanMarkup(input,classic){
+  // Modify generated elements only. Never run a whole-document whitespace
+  // rule over the user's words, attributes, link destinations or query strings.
+  const t=document.createElement('template');
+  t.innerHTML=input;
+  for(const node of t.content.querySelectorAll('*')){
+   const tag=node.localName;
+   const blockImage=tag==='img'&&node.style.display==='block';
+   if(tag==='table'){node.removeAttribute('role');node.removeAttribute('border')}
+   if(tag==='img')node.removeAttribute('border');
+   if(!node.hasAttribute('style'))continue;
+   const out=[];
+   for(const rule of node.getAttribute('style').split(';')){
+    const cut=rule.indexOf(':');if(cut<1)continue;
+    const k=rule.slice(0,cut),v=rule.slice(cut+1);
+    if(k==='background-image'){out.push(rule);continue}
+    if((k==='padding'&&/^(?:0(?:px)?\s*)+$/.test(v))||
+     (k==='vertical-align'&&(blockImage||node.getAttribute('valign')===v))||
+     (k==='text-decoration'&&v==='none'&&node.firstElementChild?.localName==='img')||
+     (k==='width'||k==='height')&&(v===node.getAttribute(k)+'px'||v===node.getAttribute(k))||
+     k==='background-color'&&node.getAttribute('bgcolor')===v||
+     k==='border-spacing'&&v==='0'||k==='border-collapse'&&v==='separate'||
+     k==='border'&&v==='0'||k==='object-fit'&&v==='fill'||
+     k==='border-radius'&&(classic||/^0(?:px|%)?$/.test(v))||
+     k==='word-wrap'&&v==='break-word'||k==='min-width'&&v===node.getAttribute('width')+'px')continue;
+    if(classic&&['background-position','background-repeat','background-size','object-fit'].includes(k))continue;
+    out.push(k+':'+(k==='padding'?v.replace(/\b0px\b/g,'0'):v))
+   }
+   if(out.length)node.setAttribute('style',out.join(';'));else node.removeAttribute('style')
+  }
+  return t.innerHTML
+ }
+
+ // Keep media metadata outside the outgoing HTML. A missing URL is rendered
+ // from the private source in Preview only and disables every rich export.
+ const assetKey=Symbol('mail picture');
+ async function inspect(all){
+  const plan=motionPlan(all),assets=[];
+  for(const o of flatMailLayers(plan.layers).filter(isPic)){
+   const background=!!o[mailBackdrop],composite=!!o[mailRegion];
+   const owner=all.includes(o)?o:composite?null:all.find(a=>a.src===o.src&&a.type===o.type&&a.x===o.x&&a.y===o.y);
+   let src=rawImg(o),art=o,problem='';
+   try{
+    if(composite)art=await renderArtwork(o);
+    else if(bitmapBadge(o))art=await socialForMail(o);
+    if(art!==o)src=rawImg(art)
+   }catch(e){src='';problem=e.message||'Prepare a flattened copy of this artwork.'}
+   const index=sampleIndex(src),remote=index>=0?photoUrls[index]:address(src);
+   const local=index>=0?photos[index]:/^data:image\/(?:gif|png|jpeg|webp);base64,/i.test(src)?src:'';
+   const id=assets.length;
+   const label=background?'Background':mediaLabel(o);
+   const item={id,o,owner,art,local,label,background,remote,index,problem,source:src,
+    gif:isMotionUrl(src),bytes:local?Math.floor((local.length-local.indexOf(',')-1)*.75):0,
+    values:{image:storedLink(owner,'image')||remote,banner:storedLink(owner,'banner')||remote}};
+   assets.push(item)
+  }
+  const hero=assets.find(a=>a.background)||assets.filter(a=>a.o.type==='image'&&a.o.w>=a.o.h*1.65).sort((a,b)=>b.o.w-a.o.w)[0]||assets.find(a=>a.o.type==='image');
+  return {all,plan,assets,hero}
+ }
+ function normalized(job,profile,layout){
+  const assets=[],safe=profile.gmail||profile===profiles.other;
+  const asBanner=layout==='banner'&&job.hero;
+  const convert=o=>{
+   if(!isPic(o))return o;
+   const entry=job.assets.find(a=>a.o===o);
+   const banner=asBanner===entry,slot=banner?'banner':'image';
+   const cap=banner?sizeFor(o.w,o.h,Math.min(D.w,600),100):safe&&!entry.background?sizeFor(o.w,o.h,1000,100):{w:o.w,h:o.h};
+   const reduced=cap.w!==o.w||cap.h!==o.h;
+   const raw=entry.values[slot]||'';
+   let src=address(raw);
+   if(src===entry.remote&&entry.index>=0&&safe)src=src.replace('w=400&h=400','w=100&h=100');
+   const missing=!src,alias='https://huedrop.invalid/asset-'+entry.id+'.'+(entry.gif?'gif':'png');
+   // Only a non-routable token participates in the estimate while waiting
+   // for a public link. Neither token nor a preview image may be exported.
+   const info={...entry,slot,raw,src:src||alias,missing,banner,reduced,cap};
+   if(layout!=='text')assets.push(info);
+   const clone={...o,src:info.src,[assetKey]:info};
+   if(o[mailBackdrop])clone[mailBackdrop]=o[mailBackdrop].map(convert);
+   if(reduced&&!entry.background&&!banner){
+    clone.x+=Math.round((o.w-cap.w)/2);clone.y+=Math.round((o.h-cap.h)/2);
+    Object.assign(clone,cap)
+   }
+   return clone
+  };
+  const layers=job.plan.layers.map(convert);
+  return {layers,assets}
+ }
+ function compactLayout(job,profile,mode,normalized,safeFonts,level=0){
+  const flat=flatMailLayers(normalized.layers);
+  const rich=mode!=='text',simple=level>=1,tiny=level>=2;
+  const width=Math.max(1,Math.min(600,D.w)),bg=mailSurface(flat,D.bg);
+  const rows=flat.filter(isLayer).sort((a,b)=>a.y-b.y||a.x-b.x);
+  const graphics=flat.filter(o=>isPic(o)||o.type==='social');
+  const hero=rich?graphics.find(o=>o[assetKey]?.banner):null;
+  const extra=graphics.filter(o=>o!==hero);
+  const pictures=extra.filter(o=>o.type==='image'&&!o[mailBackdrop]&&Math.max(o.w,o.h)>64);
+  const badges=extra.filter(o=>!pictures.includes(o)&&!o[mailBackdrop]);
+  const headers=[],contacts=[],foot=[],buttons=[],order=[];
+  const nameSize=Math.max(0,...rows.map(o=>o.size));
+  // A row of small links at the bottom is a footer, not six separate paragraphs.
+  for(const o of rows){
+   const bottom=o.y>=D.h*.7&&!o.kind&&rows.filter(r=>!r.kind&&r.type==='text'&&Math.abs(r.y-o.y)<6).length>=3;
+   (o.type==='button'?buttons:o.kind?contacts:bottom?foot:headers).push(o)
+  }
+  const primary=rows.find(o=>o.type==='text')||rows[0];
+  const defaultFont=primary?family(primary,safeFonts):'Arial,sans-serif';
+  const mainColor=primary?.color||(/^#(?:fff|fff[0-9a-f]{3})$/i.test(bg)?'#172036':'#ffffff');
+  const heading=o=>o.size===nameSize&&o.size>16;
+  const linked=o=>asLink(href(o),esc(mediaLabel(o)),'color:'+mainColor);
+  const pic=(o,w,h)=>{
+   const s=o[assetKey].src;
+   const box=sizeFor(o.w,o.h,w,h),radius=profile.classic?'':cssRadius(o);
+   return asLink(href(o),'<img src="'+esc(s)+'" alt="'+esc(mediaLabel(o))+'" width="'+box.w+'" height="'+box.h+'" style="vertical-align:middle'+(radius&&o.round?';border-radius:'+radius:'')+'">')
+  };
+  const placeLine=(o,role='line')=>{
+   order.push(o);
+   const f=family(o,safeFonts),sz=Math.min(heading(o)?28:17,Math.max(11,o.size));
+   let inside=plainText(o);
+   const c=o.color,bgFill=o.type==='button'||o.textFill;
+   let style='color:'+c;
+   if(!tiny||f!==defaultFont)style+=';font-family:'+f;
+   if(!tiny||heading(o))style+=';font-size:'+sz+'px';
+   if(o.bold)style+=';font-weight:bold';
+   if(o.italic)style+=';font-style:italic';
+   if(o.underline)style+=';text-decoration:underline';
+   if(bgFill)style+=';background-color:'+o.bg+';padding:4px 8px'+(profile.classic?'':';border-radius:12px');
+   if(role==='line'&&!o.kind&&o.align!=='left'&&!simple)style+=';text-align:'+(o.align==='force'?'justify':o.align);
+   if(role!=='line'||bgFill)style+=';display:inline-block';
+   if(href(o)){
+    const linkStyle=style.replace(';display:inline-block','')+(!rich||!o.kind||simple?';display:block':'');
+    inside=asLink(href(o),inside,linkStyle+(!o.underline?';text-decoration:none':''))
+   }
+   if(rich&&o.kind&&!simple)inside=mailIcon(o).replace('display:block;vertical-align:top','vertical-align:middle')+'&nbsp; '+inside;
+   if(tiny&&href(o)&&!bgFill)return '<div'+(role!=='line'?' style="display:inline-block"':'')+'>'+inside+'</div>';
+   const outer=href(o)?(role==='line'?'':' style="display:inline-block"'):' style="'+esc(style)+'"';
+   return '<div'+outer+'>'+inside+'</div>'
+  };
+  const visual=rich&&hero?'<tr><td align="center"'+(hero.matte?' bgcolor="'+hero.bg+'"':'')+' style="line-height:0">'+pic(hero,width,100)+'</td></tr>':'';
+  const head=headers.map(o=>placeLine(o)).join('');
+  const ctas=buttons.length?'<div style="padding-top:10px;line-height:26px">'+buttons.map(o=>placeLine(o,'cta')).join('&nbsp; ')+'</div>':'';
+  const contact=contacts.map(o=>placeLine(o)).join('');
+  const footer=foot.length?'<tr><td align="center" style="padding:7px 12px;border-top:1px solid '+D.c+'">'+foot.map(o=>placeLine(o,'link')).join(' &nbsp;·&nbsp; ')+'</td></tr>':'';
+  let symbols='';
+  for(const o of rich?badges:graphics){
+   if(!rich){if(href(o))symbols+=(symbols?' · ':'')+linked(o);continue}
+   if(o.type==='image'||bitmapBadge(o)){symbols+=pic(o,34,34)+' ';continue}
+   const icon=mailIcon(o).replace('display:block;vertical-align:middle;margin:auto','vertical-align:middle');
+   symbols+='<span style="display:inline-block;text-align:center;width:30px;line-height:30px;'+(o.transparentBg?'':'background-color:'+o.bg+';')+(profile.classic?'':'border-radius:50%')+'">'+asLink(href(o),icon)+'</span> '
+  }
+  if(symbols)symbols='<div style="padding-top:8px">'+symbols+'</div>';
+  let cells='';
+  const lead=rich?pictures.map(o=>pic(o,Math.min(width,130),100)).join(' '):'';
+  const two=width>=460&&!simple&&head&&contact&&!lead;
+  if(two)cells='<table width="100%" cellspacing="0" cellpadding="0" style="table-layout:fixed"><tr><td valign="top" width="47%">'+head+ctas+'</td><td valign="top" style="padding-left:14px;border-left:1px solid '+D.c+'">'+contact+symbols+'</td></tr></table>';
+  else cells=(lead?'<div style="padding-bottom:6px">'+lead+'</div>':'')+head+ctas+contact+symbols;
+  const useful=!!(cells||footer||visual);
+  const inner=cells?'<tr><td style="padding:12px 16px">'+cells+'</td></tr>':'';
+  let code='<table width="'+width+'" bgcolor="'+bg+'" cellpadding="0" cellspacing="0" style="font:14px/1.45 '+esc(defaultFont)+';color:'+mainColor+';overflow-wrap:anywhere;table-layout:fixed">'+visual+inner+footer+'</table>';
+  if(!rich&&level>=3){
+   order.length=0;
+   const small=rows.map(o=>{order.push(o);return '<div>'+asLink(href(o),plainText(o),'color:'+mainColor)+'</div>'}).join('');
+   code='<div style="font:14px/1.4 '+esc(defaultFont)+';background-color:'+bg+';color:'+mainColor+'">'+small+symbols+'</div>'
+  }
+  return {html:useful?code:'',order,width,compact:true,level}
+ }
+
+ function build(job,profile,request='auto',fallback=false){
+  const txt=text(job.all);
+  if(profile.plain)return {plain:true,mode:'plain',html:'',txt,assets:[],order:[],width:485,count:txt.length};
+  if(request==='picture')return {picture:true,mode:'picture',html:'',txt,assets:[],order:[],width:D.w,count:0};
+  const top=job.hero,backdrop=job.plan.background;
+  const needsBanner=top&&((profile.classic&&backdrop)||(profile.gmail&&top.background&&(top.o.h>100||top.o.w>1000)));
+  let mode=request;
+  if(mode==='auto')mode=needsBanner?'banner':'design';
+  if(mode==='compact'&&backdrop||mode==='design'&&backdrop&&profile.classic)mode='banner';
+  if(mode==='banner'&&!top)mode='compact';
+  let source=normalized(job,profile,mode);
+  const makeLevel=(level=0)=>compactLayout(job,profile,mode,source,fallback,level);
+  let body;
+  if(mode==='design'){
+   try{
+    const code=mailLayout(source.layers,{noBackground:profile.classic,line:(o,t,l)=>shortLine(o,t,l,fallback),stripe:(a,b,w,order)=>shortStrip(a,b,w,order,fallback)});
+    body={...code,html:cleanMarkup(code.html,profile.classic),width:D.w}
+   }catch(err){
+    if(request!=='auto')throw err
+   }
+   // Leave room for the webmail editor to rewrite style attributes. The user
+   // can still audit the original layout by explicitly selecting Match card.
+   if(!body||request==='auto'&&body.html.length>Math.floor(profile.cap*.85)){
+    mode=backdrop?'banner':'compact';
+    source=normalized(job,profile,mode);
+    body=makeLevel()
+   }
+  }else body=makeLevel();
+  if(body.compact){
+   for(let level=1;level<=(mode==='text'?3:2)&&body.html.length>profile.cap*.9;level++){
+    const simpler=makeLevel(level);
+    if(simpler.html.length<body.html.length)body=simpler
+   }
+  }
+  // Measure the actual serialized HTML that will be used for the clipboard,
+  // source editor and file. This includes attributes, image URLs and styles.
+  const t=document.createElement('template');t.innerHTML=body.html;
+  body.html=t.innerHTML;
+  const count=body.html.length;
+  const missing=source.assets.filter(a=>a.missing);
+  const over=count>profile.cap;
+  const omit=mode==='text';
+  const unsafe=!!(t.content.querySelector('script,iframe,object,embed,style,link,svg,video,audio')||
+   Array.from(t.content.querySelectorAll('img, [background]')).some(el=>{
+    const link=el.getAttribute(el.localName==='img'?'src':'background');
+    return !address(link)&&!missing.some(a=>a.src===link)
+   })||
+   Array.from(t.content.querySelectorAll('[style]')).some(el=>/(?:data|blob|file|cid)\s*:/i.test(el.getAttribute('style'))));
+  const invalid=unsafe||!missing.length&&/(?:https?:\/\/huedrop\.invalid\/asset-|data:image\/[^;,]+;base64,)/i.test(body.html);
+  const hasImages=!!t.content.querySelector('img')||/background-image:url\(/i.test(body.html);
+  const empty=!body.html||!(t.content.textContent.replace(/[\s\u200b]/g,'')||hasImages);
+  const unsupported=profile.gmail&&mode==='design'&&needsBanner;
+  const blocked=!!(over||missing.length||invalid||empty||unsupported);
+  return {...body,missing,over,invalid,blocked,empty,unsupported,mode,omit,count,txt,assets:source.assets}
+ }
+ // Independent of the consuming mail app, turn both typed and keyboard copy
+ // requests into the exact same reviewed payload.
+ function previewMarkup(job,result){
+  if(result.plain)return '<pre class="plainReview">'+esc(result.txt)+'</pre>';
+  if(result.picture)return '<div class="visualOnly" style="position:relative;overflow:hidden;width:'+D.w+'px;height:'+D.h+'px;background:'+D.bg+'">'+job.all.map((o,i)=>markup(o,i)).join('')+'</div>';
+  let markupText=result.html;
+  // Resolve small built-in pictures from the offline bundle. All public copy
+  // actions still read result.html, never the preview DOM.
+  for(const a of result.assets){
+   const show=a.missing||a.index>=0&&a.raw===a.remote;
+   if(show){
+    const marker='preview-asset-'+a.id;
+    markupText=markupText.replaceAll('src="'+esc(a.src)+'"','data-local="'+marker+'"');
+    markupText=markupText.replaceAll('background-image:url('+esc(a.src)+')','--preview-bg:'+marker)
+   }
+  }
+  for(const o of job.all.filter(o=>o.kind&&!bitmapBadge(o))){
+   const kind=o.kind,tone=iconTone(kind,o.type==='social'?o.color:o.accent||ink);
+   const vector=icon(kind,96).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replaceAll('currentColor','#'+tone);
+   markupText=markupText.replaceAll(origin+iconPath(kind,tone),'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(vector))
+  }
+  return markupText||'<div class="emptyReview">Add text or a link to use this layout.</div>'
+ }
+ const widthUI=n=>Math.min(Math.max(n+96,692),1296)+'px';
+ let view=null,next=0,returnToPreview=null;
+ function preference(){
+  try{
+   const saved=localStorage.getItem(pref);
+   if(Object.hasOwn(profiles,saved))return saved
+  }catch{}
+  return 'gmail'
+ }
+ const button=(id,symbol,name,cls='border')=>btn(id,symbol,name,name,cls);
+ const choice=(value,label,chosen,disabled=false)=>'<option value="'+value+'"'+(value===chosen?' selected':'')+(disabled?' disabled':'')+'>'+esc(label)+'</option>';
+ const options=(job,prefill)=>Object.entries(profiles).map(([key,p])=>choice(key,p.name,prefill)).join('');
+ function layouts(job,selected){
+  return [['auto','Auto · Best fit'],['design','Match card'],['banner','Banner on top',!job.hero],['compact','Compact'],['text','Text & links only'],['picture','Exact design · Image']].map(([k,label,disabled])=>choice(k,label,selected,disabled)).join('')
+ }
+ function targetInfo(profile,result){
+  if(profile.plain)return 'Plain text · No published settings limit';
+  if(profile.official)return 'Official limit';
+  if(profile.reported)return 'Reported target · No published settings limit';
+  return 'HueDrop target · No published settings limit'
+ }
+ function fontHint(job){
+  if(!hasDesignFont(job.all))return '';
+  const custom=[...new Set(job.all.filter(o=>isLayer(o)&&!fonts.includes(o.font)).map(o=>o.font))];
+  const map=custom.slice(0,3).map(k=>esc(pickTitle(k))+' → '+esc(hdFonts.fallback(k).split(',')[0])).join(' · ')+(custom.length>3?' +'+(custom.length-3):'');
+  const unavailable=custom.filter(k=>!hdFonts.available(k));
+  return '<div class="previewFonts"><label class="toggle">Use fallback fonts in email<input id="useMailFallback" type="checkbox" aria-describedby="fallbackInfo"></label><p id="fallbackInfo">'+map+'. Mail apps may substitute unavailable typefaces. Choose Exact design for fixed lettering.'+
+    (unavailable.length?' <strong>Unavailable here: '+esc(unavailable.map(pickTitle).join(', '))+'.</strong>':'')+'</p></div>'
+ }
+ function mediaRows(job,profile,r){
+  const images=r.assets.filter(a=>a.index<0);
+  if(!images.length)return '';
+  const need=images.filter(a=>a.missing).length;
+  const tip=mailMedia.describe(profile);
+  const rows=images.map(a=>{
+   const status=a.problem?'Replace the artwork or supply its URL.':a.banner?'Banner on top':a.background?'Card background':a.gif?'GIF':'Image';
+   const info=[status,a.cap.w+' × '+a.cap.h+' px',a.bytes?kb(a.bytes)+' source':''].filter(Boolean).join(' · ');
+   const label=a.banner?'Banner':a.label;
+   const thumb=a.local?'<img src="'+esc(a.local)+'" alt="">':icon(a.gif?'Video':'Image',24);
+   return '<div class="mediaItem"><span class="mediaThumb">'+thumb+'</span><label for="publicImage'+a.id+'"><b>'+esc(label)+'</b><small id="assetPrep'+a.id+'">'+esc(info)+'</small></label>'+
+    (a.local?button('mailAsset'+a.id,'Download','Save file'):'<span id="getRemote'+a.id+'"></span>')+
+    '<input id="publicImage'+a.id+'" type="url" aria-label="Public HTTPS URL for '+esc(label)+'" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="https://your-site.com/'+(a.gif?'banner.gif':'logo.png')+'" value="'+esc(a.raw)+'" data-public="'+a.id+'"><span class="urlStatus" id="publicState'+a.id+'"></span></div>'
+  }).join('');
+  return '<details class="mailMedia"'+(need?' open':'')+'><summary>Public image links <span id="mediaCount"></span></summary>'+
+    '<p>'+tip+' Save the prepared files, host them on your website and paste their direct HTTPS links. Files stay private until you share them.</p>'+
+    (images.filter(a=>!!a.local).length>1?'<div class="mailBatch">'+button('mailAll','Download','Save all · ZIP')+'<span id="mediaSummary" role="status"></span></div>'+
+     '<details class="folderLinks"><summary>Use one folder URL</summary><p>Upload the unzipped files to one public folder with their filenames unchanged. Paste the folder link to fill empty fields.</p><div class="row"><input aria-label="Public folder URL" id="mailFolder" type="url" placeholder="https://your-site.com/images/">'+button('mailFill','Link','Fill links')+'</div></details>':'')+rows+
+    '<div class="mailSave">'+button('mailKeep','Save','Keep links in design','border')+'<span>Original files stay on the card.</span></div></details>'
+ }
+ function notes(job,p,r){
+  const notices=[];
+  if(r.blocked&&r.invalid&&!r.missing?.length)notices.push('There is an unsupported image source. Use direct public HTTPS links.');
+  if(r.over)notices.push('This version exceeds the '+(p.official?'limit':'target')+' by '+num(r.count-p.cap)+' characters. Choose Compact, Text & links only or shorten the text.');
+  if(r.unsupported)notices.push('This background exceeds Gmail’s image dimensions. Choose Banner on top to keep the text editable.');
+  if(r.empty||r.plain&&!r.txt)notices.push('Add visible text or links, or choose Exact design to save a picture.');
+  if(r.missing?.length)notices.push('Preview uses local artwork. Add '+r.missing.length+' public image link'+(r.missing.length>1?'s':'')+' to copy or choose Text & links only.');
+  if(r.plain||r.picture)return notices;
+  if(!r.over&&p.official&&r.count>p.cap*.85)notices.push('Close to the limit. The mail editor can add formatting when you paste. Compact leaves more room.');
+  if(r.adjusted)notices.push('Overlapping layers have been separated to keep the text editable.');
+  if(r.level>0)notices.push('Some styling and contact icons were simplified to reduce the code. Text and link destinations are retained.');
+  if(r.mode==='banner'&&job.plan.background)notices.push('Artwork appears above the editable details. The card color remains if images are blocked.');
+  if(r.mode==='design'&&job.plan.background)notices.push('Background images can be hidden in email. The card uses a solid fallback. Try Banner on top for wider support.');
+  if(r.mode==='text')notices.push('The copy contains editable text and links. Artwork is omitted in this layout.');
+  if(r.assets.some(a=>a.reduced)&&r.mode==='design')notices.push('Pictures have been scaled proportionally for email. The original design is unchanged.');
+  if(r.missing?.length&&notices.length>1)return notices.slice(0,1);
+  if(textWarnings())notices.push('Some text exceeds its box. Widen the box, turn on Auto wrap or reduce the type size.');
+  return notices
+ }
+
+ function isOpen(j){return j&&view===j&&$('#dialog').open&&!!$('#mailTarget')}
+ function showReview(j,r){
+  const root=$('#emailPreview');
+  root.dataset.width=r.width;
+  root.innerHTML=previewMarkup(j,r);
+  for(const asset of r.assets){
+   const marker='preview-asset-'+asset.id;
+   const pic=root.querySelector('[data-local="'+marker+'"]');
+   if(pic&&asset.local)pic.src=asset.local;
+   const cell=root.querySelector('[style*="--preview-bg:'+marker+';"]')||root.querySelector('[style$="--preview-bg:'+marker+'"]');
+   if(cell&&asset.local)cell.style.backgroundImage='url("'+asset.local+'")'
+  }
+  if(!j.fallback&&!r.picture&&!r.plain){
+   // Local aliases only exist in this browser. Keep the actual family name
+   // and email-safe fallbacks in every outgoing style, including links.
+   const aliases=j.all.filter(o=>isLayer(o)&&o.font.startsWith('local:'));
+   if(aliases.length)for(const el of root.querySelectorAll('[style]')){
+    const familyUsed=el.style.fontFamily.split(',')[0].trim().replace(/^['"]|['"]$/g,'');
+    const o=aliases.find(a=>hdFonts.label(a.font)===familyUsed);
+    if(o)el.style.fontFamily=hdFonts.face(o.font)
+   }
+  }
+  root.onclick=e=>e.preventDefault();
+  root.ondragstart=e=>e.preventDefault();
+  $('#dialog').style.setProperty('--preview-size',widthUI(r.width));
+  fitMailPreview()
+ }
+ function sizeIssue(p,c){
+  if(!c||c.status!=='ok')return false;
+  const rules=mailMedia.policy(p);
+  return !!((p.gmail&&(c.w>1000||c.h>100))||(rules.official&&c.bytes>rules.bytes))
+ }
+ async function preparedImage(j,a,profile){
+  if(a.local)return mailMedia.prepare(a,profile);
+  const remote=j.checks.get(a.src);
+  if(!remote||remote.status!=='ok')throw Error('Add a valid image link or upload the original file.');
+  if(!remote.file){
+   try{
+    const res=await fetch(a.src,{credentials:'omit',mode:'cors',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+    if(!res.ok||+res.headers.get('content-length')>10000000)throw Error();
+    const input=await res.blob();
+    if(input.size>10000000||!/^image\/(?:gif|jpeg|webp|png)$/i.test(input.type))throw Error();
+    remote.file=await readFile(input);remote.bytes=input.size
+   }catch{throw Error('The host does not allow resizing here. Upload the original file on the card instead.')}
+  }
+  return mailMedia.prepare({...a,local:remote.file,bytes:remote.bytes,gif:isMotionUrl(remote.file)},profile)
+ }
+ function preparePictures(j,r,p){
+  const generation=++j.mediaGeneration;
+  const items=r.assets.filter(a=>a.index<0&&a.local);
+  let finished=0,success=0,bytes=0;
+  const summary=()=>{
+   const status=$('#mediaSummary');
+   if(status)status.textContent=finished<items.length?'Preparing '+(finished+1)+' of '+items.length+'…':success===items.length?'Ready · '+kb(bytes):success+' of '+items.length+' ready'
+  };
+  summary();
+  for(const a of items){
+   const el=$('#assetPrep'+a.id);
+   if(!el)continue;
+   const raw=mailMedia.sizeLabel(a.bytes);
+   el.textContent=raw+' · Formatting for '+p.short+'…';
+   preparedImage(j,a,p).then(res=>{
+    if(!isOpen(j)||generation!==j.mediaGeneration||!el.isConnected)return;
+    el.textContent=raw+' → '+mailMedia.sizeLabel(res.blob.size)+' · '+res.w+' × '+res.h+' px · '+res.ext.toUpperCase();
+    if(!res.within){
+     el.classList.add('mediaLarge');
+     el.textContent+=res.official?' · Over limit':' · Above target'
+    }
+    bytes+=res.blob.size;
+    if(res.within||!res.official)success++
+   }).catch(()=>{
+    if(!el.isConnected)return;
+    el.classList.add('mediaLarge');el.textContent='Try a smaller source file or paste a ready-to-use image link.'
+   }).finally(()=>{
+    if(isOpen(j)&&generation===j.mediaGeneration){finished++;summary()}
+   })
+  }
+ }
+ function blocks(j){
+  const r=j.current;
+  if(r.picture)return false;
+  if(r.plain)return !r.txt;
+  return r.blocked||r.assets.some(a=>!a.missing&&a.index<0&&(j.checks.get(a.src)?.status!=='ok'||sizeIssue(j.profile,j.checks.get(a.src))))
+ }
+ function validate(j,r){
+  for(const a of r.assets){
+   if(a.missing||a.index>=0||j.checks.has(a.src))continue;
+   const image=new Image(),entry={status:'loading'};
+   j.checks.set(a.src,entry);
+   const finish=state=>{
+    clearTimeout(timer);
+    if(entry.status!=='loading')return;
+    entry.status=state;entry.w=image.naturalWidth;entry.h=image.naturalHeight;
+    if(isOpen(j))updateStatus(j)
+   };
+   const timer=setTimeout(()=>finish('error'),12000);
+   image.referrerPolicy='no-referrer';
+   image.onload=async()=>{
+    if(!image.naturalWidth)return finish('error');
+    // A cross-origin host may expose dimensions but withhold file size.
+    // Never claim a byte count when the response headers are unavailable.
+    try{
+     const res=await fetch(a.src,{method:'HEAD',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(3200)});
+     if(res.ok)entry.bytes=Number(res.headers.get('content-length'))||0
+    }catch{}
+    finish('ok')
+   };
+   image.onerror=()=>finish('error');
+   image.src=a.src
+  }
+ }
+ function updateStatus(j){
+  const r=j.current,p=j.profile,btn=$('#dialog [data-action=confirmcopy]');
+  let checking=0,failed=0,oversized=0;
+  for(const a of r.assets){
+   const input=$('#publicImage'+a.id),status=$('#publicState'+a.id);
+   const check=j.checks.get(a.src),error=check?.status==='error';
+   if(error)failed++;
+   if(!a.missing&&a.index<0&&(!check||check.status==='loading'))checking++;
+   if(!status)continue;
+   const needsSize=sizeIssue(p,check),larger=check?.bytes>=mailMedia.policy(p,a.gif).bytes;
+   if(needsSize)oversized++;
+   const meta=check?.status==='ok'?check.w+' × '+check.h+' px'+(check.bytes?' · '+mailMedia.sizeLabel(check.bytes):' · File size unverified'):'';
+   const text=a.missing?(a.raw?'Use a direct HTTPS image address.':'Public HTTPS link required'):error?'Cannot load. Check the link and image permissions.':check?.status!=='ok'?'Checking public image…':
+    needsSize?meta+' · Replace this link with the resized version.':meta+(larger?' · Above target':'');
+   if(input)input.setAttribute('aria-invalid',String(!!(error||a.raw&&a.missing||needsSize)));
+   status.textContent=text;status.className='urlStatus '+(error||a.missing||needsSize||larger?'caution':'valid');
+   const remote=$('#getRemote'+a.id);
+   if(remote&&needsSize&&!remote.firstChild)remote.innerHTML=button('mailAsset'+a.id,'Download','Resize & save');
+   if(remote&&!needsSize&&remote.firstChild)remote.replaceChildren()
+  }
+  const count=$('#mediaCount');
+  if(count)count.textContent=r.missing?.length?r.missing.length+' needed':failed?failed+' unavailable':oversized?oversized+' too large':checking?'Checking…':'Ready';
+  const blocker=blocks(j);
+  if((failed||oversized)&&$('.mailMedia'))$('.mailMedia').open=true;
+  const error=oversized?'A linked image is too large. Host the prepared file and replace its URL.':failed?'An image could not be opened. Check the public link or choose Text & links only.':checking?'Checking public images…':'';
+  $('#mailChecks').textContent=error;$('#mailChecks').hidden=!error;
+  for(const el of $$('#dialog [data-action=source],#dialog [data-action=html],#dialog [data-action=mailRich]'))el.disabled=blocker;
+  if(btn)btn.disabled=blocker||!!(r.picture&&j.all.some(o=>isLayer(o)&&!hdFonts.available(o.font)));
+  const keep=$('#dialog [data-action=mailKeep]');if(keep)keep.disabled=!!(r.missing?.length||failed||checking||oversized||!r.assets.some(a=>a.owner&&a.index<0));
+  const meter=$('#mailMeter');
+  const label=r.plain?num(r.count)+' text characters':num(r.count)+' / '+num(p.cap)+' characters';
+  meter.innerHTML='<div><strong>'+label+'</strong><span>'+targetInfo(p,r)+(r.missing?.length?' · Estimate':'')+'</span></div>'+
+   (p.cap?'<div class="budgetTrack"><i style="width:'+Math.min(100,100*r.count/p.cap)+'%"></i></div>':'');
+  meter.className=r.over?'over':p.cap&&r.count>p.cap*.85?'near':'';
+  meter.hidden=r.picture
+ }
+ function refresh(j,keepInputs=false){
+  if(!isOpen(j))return;
+  const key=$('#mailTarget').value;
+  j.key=key;
+  const p=j.profile=profiles[key]||profiles.gmail;
+  const mode=$('#mailLayout').value;
+  j.fallback=!!$('#useMailFallback')?.checked;
+  const result=j.current=build(j,p,mode,j.fallback);
+  const r=result;
+  const hide=(sel,b)=>{const el=$('#dialog '+sel);if(el)el.hidden=!!b};
+  hide('#mailLayoutLabel',p.plain);
+  hide('.previewFonts',r.plain||r.picture);hide('#mailAdvanced',r.plain||r.picture);
+  hide('#mailHow',r.picture);hide('#mailBodyOptions',r.picture||r.plain);
+  hide('#mailQuickText',!r.missing?.length&&!r.over);
+  hide('[data-action=mailNoImages]',r.mode==='text');
+  hide('[data-action=mailPlain]',!r.over);
+  hide('#mailMotion',!j.plan.animated||r.plain||r.picture);
+  hide('#mailExact',!r.picture);
+  const fmt={plain:'Plain text',picture:'Exact design',text:'Text & links',compact:'Compact',banner:'Banner on top',design:'Match card'};
+  $('#mailVersion').textContent=(r.plain||r.picture?'':'Editable · ')+fmt[r.mode];
+  $('#mailIntro').textContent=p.guide;
+  const guide=$('#mailLink');guide.hidden=!p.ref;guide.href=p.ref||'#';
+  const mediaKey=key+'-'+r.assets.map(a=>a.slot+a.id).join('-')+'-'+r.mode;
+  if(!keepInputs||mediaKey!==j.mediaKey){
+   $('#mailAssets').innerHTML=mediaRows(j,p,r);j.mediaKey=mediaKey;preparePictures(j,r,p)
+  }
+  const main=$('#dialog [data-action=confirmcopy]');
+  const fileAction=!r.plain&&!r.picture&&j.intent==='html';
+  const codeAction=!r.plain&&!r.picture&&(j.intent==='source'||p.source);
+  const name=r.plain?'Copy plain text':r.picture?'Download '+(j.plan.animated?'GIF':'PNG'):fileAction?'Download HTML file':codeAction?'Copy HTML code':'Copy for '+p.short;
+  main.innerHTML=icon(r.picture||fileAction?'Download':codeAction?'Code2':'Copy',17)+esc(name);
+  main.title=name;main.setAttribute('aria-label',name);
+  hide('[data-action=mailRich]',!codeAction&&!fileAction);
+  const detail=notes(j,p,r);
+  $('#mailNotices').innerHTML=detail.length?'<div class="'+(r.blocked?'mailNote':'formatHint')+'">'+detail.map(esc).join(' ')+'</div>':'';
+  const desired=j.plan.animated?'GIF':'PNG';
+  $('#mailExact').textContent='Insert the downloaded '+desired+' with your mail app’s image tool. It keeps the lettering and layout as one picture. Text and individual links can only be changed in HueDrop.'+
+    (p.gmail?' The file is scaled proportionally to fit 1000 × 100 px.':'')+
+    (j.all.some(o=>isLayer(o)&&!hdFonts.available(o.font))?' Load missing fonts or switch to an available family before downloading.':'');
+  $('#mailBodyOptions').textContent=codeAction||fileAction?'Use code only in an HTML source editor. For ordinary paste, choose Copy formatted signature.':'Use Ctrl+V or ⌘V in rich text. Edit words directly in the mail app. When you change linked text, update its link too.';
+  validate(j,r);showReview(j,r);updateStatus(j)
+ }
+ function openReview(j,choiceKey){
+  const modes=layouts(j,j.resumeMode||(j.intent==='picture'?'picture':'auto'));
+  dialog('Email preview',
+   '<div class="deliveryFields"><label>Email app<select id="mailTarget">'+options(j,choiceKey)+'</select></label>'+
+   '<label id="mailLayoutLabel">Layout<select id="mailLayout">'+modes+'</select></label></div>'+
+   '<div class="mailHead"><strong id="mailVersion">Editable signature</strong><div class="row">'+btn('desktop','Monitor','Desktop','Desktop','selected')+btn('mobile','Smartphone','Narrow','Narrow')+'</div></div>'+
+   '<div class="mail" style="width:100%"><div id="emailPreview"></div></div>'+
+   '<div id="mailMeter" role="status" aria-live="polite"></div><div id="mailNotices"></div>'+
+   fontHint(j)+'<div id="mailAssets"></div><p id="mailChecks" role="status" hidden></p>'+
+   '<div id="mailQuickText">'+button('mailNoImages','Type','Use text & links only','')+button('mailPlain','FileText','Try plain text','')+'</div>'+
+   '<p id="mailExact" class="formatHint" hidden></p><div class="mailActions">'+button('confirmcopy','Copy','Copy signature','primary block')+button('mailRich','Copy','Copy formatted signature')+'</div>'+
+   '<p id="mailBodyOptions" class="pasteHint"></p><div id="mailHow"><p><span id="mailIntro"></span> <a id="mailLink" target="_blank" rel="noopener noreferrer">Help</a></p></div>'+
+   '<div class="mailLearn"><span id="mailMotion">'+button('mailPicture','Video','Save the animated design','border')+'</span>'+button('mailGuide','HelpCircle','How to use a GIF URL','')+'</div>'+
+   '<details class="extraExports" id="mailAdvanced"><summary>Other formats</summary><div class="row">'+button('source','Code2','HTML code','')+button('html','FileCode2','HTML file','')+button('plain','Type','Plain text','')+button('draft','Mail','Email draft','')+button('png','Download','PNG','')+'</div>'+
+   '<p>HTML code belongs in a source editor. The .eml draft stores images in separate MIME parts for supported desktop apps. It does not set a saved signature.</p></details>'+
+   '<details class="extraExports mailRules"><summary>How limits work</summary><p>Official limits come from the provider. Reported targets come from third-party guidance. Where a settings limit is unpublished, HueDrop uses a conservative target. The meter counts generated HTML including links, styles and picture URLs. Mail apps may rewrite it when pasting.</p><p>Test a draft before rolling out a signature. Remote images can be hidden, and older apps may show only a GIF’s first frame.</p></details>');
+  $('#dialog').scrollTop=0;
+  $('#mailTarget').onchange=()=>{
+   try{localStorage.setItem(pref,$('#mailTarget').value)}catch{}
+   if($('#mailLayout').value==='design'&&profiles[$('#mailTarget').value]?.classic)$('#mailLayout').value='auto';
+   refresh(j)
+  };
+  $('#mailLayout').onchange=()=>{refresh(j)};
+  if($('#useMailFallback')){
+   $('#useMailFallback').checked=!!j.fallback;
+   $('#useMailFallback').onchange=()=>refresh(j,true)
+  }
+  $('#mailAssets').oninput=e=>{
+   const i=e.target.dataset.public;if(i===undefined)return;
+   const item=j.current.assets.find(a=>a.id===+i);if(!item)return;
+   const value=e.target.value.trim();
+   j.assets[+i].values[item.slot]=value;
+   remember(item.owner,item.slot,value);
+   refresh(j,true)
+  };
+  refresh(j)
+ }
+
+ async function exactFile(j){
+  if(j.all.some(o=>isLayer(o)&&!hdFonts.available(o.font)))throw Error('Load your fonts before saving the exact design.');
+  const p=j.profile,animated=j.plan.animated;
+  const size=p.gmail?sizeFor(D.w,D.h,1000,100):{w:D.w,h:D.h};
+  const target=mailMedia.policy(p,animated);
+  const canvas=animated?null:await raster();
+  const result=await mailMedia.fit(size,target.bytes,async(w,h,n)=>{
+   if(animated){
+    const uri=await renderMotionSignature(j.all,D,{w,h,deltaTolerance:n?7:5});
+    return (await fetch(uri)).blob()
+   }
+   const out=document.createElement('canvas');out.width=w;out.height=h;
+   const ctx=out.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(canvas,0,0,w,h);
+   const png=await new Promise(ok=>out.toBlob(ok,'image/png'));
+   if(png.size<target.bytes)return png;
+   return new Promise(ok=>out.toBlob(ok,'image/jpeg',.91))
+  },.4);
+  const {blob,w,h,ext,within}=result;
+  if(!within&&target.official)throw Error('This file still exceeds the app’s image limit. Shorten the GIF or reduce the image dimensions.');
+  download(blob,ext,D.title+'-'+w+'x'+h);
+  toast('Saved '+w+' × '+h+' px · '+kb(blob.size)+(within?'. Insert with your mail app.':' · Above the recommended size.'))
+ }
+ async function perform(j,action){
+  if(!isOpen(j))return;
+  const r=j.current,p=j.profile;
+  if(r.picture)return exactFile(j);
+  if(blocks(j))return toast('Resolve the highlighted issue or choose Text & links only.');
+  if(r.plain)return clipboard(r.txt,null,0,'Plain text copied for '+p.short+'.');
+  // Even if a stale control was activated, reject unresolved, embedded,
+  // privately scoped or oversized markup at the last possible boundary.
+  if(!r.html||r.html.length>p.cap||/(?:data:image\/|blob:|cid:slot-|huedrop\.invalid\/asset-)/i.test(r.html)){
+   return toast('This HTML is not ready. Check its size and public image links.')
+  }
+  if(action==='html'){
+   const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Email signature</title>'+
+    (j.fallback?'':downloadFontLinks(j.all))+'</head><body>'+r.html+'</body></html>';
+   download(new Blob([doc],{type:'text/html'}),'html',D.title+'-'+j.key);return
+  }
+  if(action==='source')return clipboard(r.html,null,0,'HTML code copied for the source editor. Use Copy formatted signature for a normal paste.');
+  return clipboard(r.txt||D.title,r.html,0,'Copied for '+p.short+'. Paste with Ctrl+V or ⌘V in rich text.')
+ }
+ async function run(a){
+  if(isOpen(view)&&['source','html','confirmcopy'].includes(a)){
+   const j=view;
+   const intent=a!=='confirmcopy'?a:j.intent==='html'?'html':j.intent==='source'||j.profile.source?'source':'rich';
+   const button=$('#dialog [data-action='+a+']');
+   if(button?.disabled)return;
+   if(button)button.disabled=true;
+   try{await perform(j,intent)}finally{if(isOpen(j))updateStatus(j)}
+   return
+  }
+  if(a==='confirmcopy')return;
+  const ticket=++next;
+  const start=D;
+  dialog('Email preview','<div class="mailWorking" role="status">Preparing your signature…</div>');
+  await hdFonts.ready();fontLayoutReady();
+  const job=await inspect(active());
+  if(ticket!==next||D!==start||!$('#dialog').open||!$('.mailWorking'))return;
+  view=Object.assign(job,{intent:a,checks:new Map(),mediaGeneration:0,key:preference()});
+  openReview(view,view.key)
+ }
+ async function handleAction(a){
+  const j=view;
+  if(!isOpen(j))return;
+  if(a==='mailGuide'){
+   j.resumeMode=$('#mailLayout').value;
+   returnToPreview={j,design:D};
+   try{history.pushState({fromHueDrop:true},'','#controls/gif');showGuideRoute()}catch{location.hash='controls/gif'}
+   return
+  }
+  if(a==='mailRich')return perform(j,'rich');
+  if(a==='mailPlain'){
+   $('#mailTarget').value='plain';refresh(j);$('#dialog').scrollTop=0;return
+  }
+  if(a==='mailPicture'||a==='mailNoImages'){
+   $('#mailLayout').value=a==='mailPicture'?'picture':'text';refresh(j);$('#dialog').scrollTop=0;return
+  }
+  if(a==='mailFill'){
+   const addressField=$('#mailFolder'),base=address(addressField.value),p=j.profile;
+   if(!base||/[?#]/.test(base)){addressField.focus();return toast('Use the HTTPS folder address without a filename or query string.')}
+   const root=base.endsWith('/')?base:base+'/';
+   const items=j.current.assets.filter(x=>x.index<0&&x.local&&!x.raw);
+   if(!items.length)return toast('Clear the image links you want to fill first.');
+   const button=$('[data-action=mailFill]');button.disabled=true;button.textContent='Filling…';
+   try{
+    const files=await Promise.all(items.map(x=>preparedImage(j,x,p)));
+    if(!isOpen(j)||!button.isConnected||p!==j.profile)return;
+    for(const [i,a] of items.entries()){
+     if(j.assets[a.id].values[a.slot])continue;
+     const url=root+encodeURIComponent(files[i].name);
+     j.assets[a.id].values[a.slot]=url;remember(a.owner,a.slot,url)
+    }
+    refresh(j);
+    if($('.mailMedia'))$('.mailMedia').open=true
+   }finally{button.disabled=false;button.textContent='Fill links'}
+   return
+  }
+  if(a==='mailKeep'){
+   if(j.current.assets.some(a=>a.missing||a.index<0&&j.checks.get(a.src)?.status!=='ok'))return;
+   let count=0;
+   for(const a of j.current.assets){
+    if(!a.owner||a.index>=0)continue;
+    const key=sourceStamp(a.owner),old=a.owner.emailImages;
+    const saved={key};
+    for(const slot of ['image','banner']){
+     const v=old?.key===key&&address(old[slot]);if(v)saved[slot]=v
+    }
+    saved[a.slot]=a.src;a.owner.emailImages=saved;count++
+   }
+   if(count){commit();toast('Image links saved in this design. Save the design file to share them.')}
+   return
+  }
+  if(a.startsWith('mailAsset')||a==='mailAll'){
+   const all=a==='mailAll',b=$('#dialog [data-action='+a+']'),p=j.profile;
+   if(!b||b.disabled)return;
+   const items=all?j.current.assets.filter(x=>x.index<0&&x.local):j.current.assets.filter(x=>x.id===+a.slice(9));
+   const original=b.innerHTML;b.disabled=true;b.textContent='Preparing…';
+   try{
+    const results=await Promise.all(items.map(x=>preparedImage(j,x,p)));
+    if(results.some(f=>f.official&&!f.within))throw Error('Shorten the animation or choose a smaller image to meet the upload limit.');
+    if(all){
+     const archive=await mailMedia.archive(results);
+     download(archive,'zip',D.title+'-'+j.key+'-images');
+     toast('Saved '+results.length+' images for '+p.short+'. Unzip the files before hosting.')
+    }else{
+     const f=results[0];
+     download(f.blob,f.ext,f.name.slice(0,-(f.ext.length+1)));
+     toast('Saved '+f.w+' × '+f.h+' px · '+kb(f.blob.size)+'. Host this file and paste its public link.')
+    }
+   }finally{b.disabled=false;b.innerHTML=original}
+  }
+ }
+ function handle(a){
+  if(!/^mail(?:Guide|All|Fill|Plain|Keep|Asset\d+|Picture|Rich|NoImages)$/.test(a))return false;
+  handleAction(a).catch(e=>toast(e.message||'Could not prepare that export.'));return true
+ }
+ // A manual selection in Preview must never copy offline sample data, local
+ // object URLs or live editor controls into a message.
+ document.addEventListener('copy',e=>{
+  if(!isOpen(view)||e.target.closest?.('input,textarea,select'))return;
+  const range=getSelection(),root=$('#emailPreview');
+  if(!root||!range?.rangeCount||range.isCollapsed||!range.getRangeAt(0).intersectsNode(root))return;
+  e.preventDefault();
+  const r=view.current;
+  if(r.picture||blocks(view)){toast('Use the available export buttons below the preview.');return}
+  e.clipboardData.setData('text/plain',r.txt||D.title);
+  if(!r.plain)e.clipboardData.setData('text/html',r.html)
+ },true);
+ $('#dialog').addEventListener('close',()=>{if(!$('#dialog').open){view=null;next++}});
+ function resume(){
+  const sheet=returnToPreview;returnToPreview=null;
+  if(!sheet||sheet.design!==D)return;
+  view=sheet.j;openReview(view,view.key)
+ }
+ return {run,handle,text,address,resume}
+})();
 
 // All measurements are in whole card pixels. Plan first so an impossible
 // operation never partially edits the design or creates an undo checkpoint.
@@ -6321,6 +7356,32 @@ function applyArrangement(action){
  if(isGrid&&innerWidth<=660&&innerHeight<=510)$('main').scrollTop=0;
  $('#selectionNote').textContent=isGrid?'Grid applied':arrangeNames[action]+' applied'
 }
+// Limit typography changes to live, unlocked text in the current selection.
+function selectedTypeIds(){
+ return movableIds().filter(i=>D.a[i].type==='text'||D.a[i].type==='button')
+}
+function groupTypeControl(){
+ const ids=selectedTypeIds();
+ if(!ids.length)return '';
+ const families=new Set(ids.map(i=>D.a[i].font));
+ return '<section class="selectionType"><div class="between"><h3>Typography</h3><span>'+ids.length+(ids.length===1?' text layer':' text layers')+'</span></div>'+
+  fontMenu('selectionFont','Font family',D.a[ids[0]].font,families.size>1)+'</section>'
+}
+function setSelectionFont(k){
+ if(!multiple()||!hdFonts.valid(k))return;
+ const ids=selectedTypeIds(),changed=ids.filter(i=>D.a[i].font!==k);
+ if(!changed.length)return;
+ for(const i of changed){
+  const o=D.a[i];o.font=k;
+  if(o.type==='button')syncEditedText(o);
+  else if(o.flowText)fitParagraph(turnedIntoParagraph(o));
+  else tighten(o)
+ }
+ commit();refreshSelection(true);hdFonts.sync();
+ const field=$('#inspector [data-key="selectionFont"]');
+ if(field)field.focus({preventScroll:true});
+ $('#selectionNote').textContent='Font applied to '+ids.length+(ids.length===1?' text layer':' text layers')
+}
 function selectedSocialIds(){
  return movableIds().filter(i=>D.a[i].type==='social')
 }
@@ -6376,7 +7437,7 @@ function arrangeInspector(){
  }).join('');
  panel.innerHTML='<div class="between"><h2>'+ids.length+' selected</h2>'+btn('close','X','','Deselect all')+'</div>'+
   '<div class="selectionSize">'+icon('SquareDashed',15)+'<span id="selectionSize">'+b.w+' × '+b.h+' px</span></div>'+
-  socialSizeControl()+
+  groupTypeControl()+socialSizeControl()+
   '<section class="targetSection"><h3>Alignment</h3><button class="border block targetLink" data-arr-ui="target" aria-label="Change alignment target"><span>Align to</span><strong>'+(alignReference==='canvas'?'Canvas':'Selection')+'</strong>'+icon('ChevronDown',15)+'</button>'+
   '<p>Use the toolbar above the canvas to align edges, center elements or equalize gaps.</p></section>'+
   '<section class="selectedList"><h3>Selected layers</h3>'+list+'</section>'+
@@ -6841,10 +7902,11 @@ const guideSections=[
   ['UserRound','Details','Change the portrait, name, job title, company, phone, email, website, address, social profiles and meeting link. Clearing a field can hide an element that depends on it.'],
   ['Braces','Placeholders','Choose a field in Elements or use Insert placeholder inside a text box. Editing a field updates every instance. Customize placeholder lets you mix fields such as {{name}} with regular text.'],
   ['CirclePlus','Custom field','Name a new field with a letter first and up to 40 letters, numbers or underscores. Spaces become underscores. Add its value in Details.'],
+  ['Type','Change several fonts at once','Shift-click text, contact lines or buttons, or drag a selection around them. In Typography, choose one font family for the selection. Google Fonts and Import work here too. Color, size, links and other layers stay intact. Undo reverses the whole change.'],
   ['Type','Typography','Choose a font and a size from 6 to 120 px. Toggle bold, italic or underline, then set the text color. For a contact line, change the small icon or its color.'],
   ['Type','Google Fonts','Choose a designer font in the regular font menu, or open Google Fonts to browse the full catalog. Search by family name or paste a Google Fonts link. Filter by style or choose Agency picks. Click a family to preview it, then choose Use font.'],
   ['Upload','Import a font','Choose Import beside Google Fonts, or open the Import fonts tab in the library. Select a TTF, OTF, WOFF or WOFF2 file up to 16 MB that you have permission to use. Check its name, choose Add to library and then Use font. Local fonts remain in this browser.'],
-  ['Eye','Preview fallback fonts','After choosing a Google or imported font, open Preview. Turn on Preview fallback fonts to see a substitute for recipients who cannot display that typeface. This switch affects the preview only. Your name and contact details remain editable in rich text.'],
+  ['Eye','Preview fallback fonts','Open Preview and check the font substitutions below the signature. Use fallback fonts in email changes both the preview and your copy. Turn it off to request the chosen typeface first, with installed alternatives. Exact design saves the lettering as a picture.'],
   ['StretchHorizontal','Auto wrap','Drag a side handle to change the line length. Text wraps to the width of the box and the height adjusts as you type. The card grows if it needs more room below. Move any layers that the new text overlaps.'],
   ['AlignLeft','Text alignment','Left, Center and Right arrange words within a box. The floating toolbar moves the entire box.'],
   ['AlignLeft','Full justify','Full fills the space between the left and right edges by spreading out the words on wrapped lines. The final line of each paragraph stays at its natural width.'],
@@ -6857,8 +7919,8 @@ const guideSections=[
   ['ImageUp','Add image','Use the picture tool, Choose images in Uploads, drag files onto the canvas, or paste an image outside a text field. Supported formats are PNG, SVG, JPG, GIF, WebP, AVIF and BMP. Use files up to 10 MB and 32 megapixels.'],
   ['Video','Place an animated GIF','Upload the original GIF with Add image. Drag it onto or beside a picture. In Layers, move it in front of or behind the picture. Preview and Copy signature keep overlapping artwork together as an animation while nearby text remains editable. If a linked picture blocks processing, upload its original file.'],
   ['Video','Type over a GIF','Choose Add GIF background in Design or Uploads. To pin an image already on your card, select it and choose Use as card background. Cover crops the edges, Fit shows the whole image and Stretch fills the card. Double-click a text box or choose Add text over image.'],
-  ['Link','Keep text editable over a GIF in Gmail','Open Design → Background URL, paste a direct public HTTPS link to your GIF and choose Apply. Use Copy signature. Reopen a test draft to check the animation. Gmail may remove a locally uploaded background when it saves the draft.'],
-  ['Download','Copy or download an animated GIF','Choose Preview → Copy animated GIF to paste a complete animated picture. Download GIF saves the same result as a file. Text and links become part of that picture. For editable text and separate links, use Copy signature.'],
+  ['Link','Keep text editable over a GIF in Gmail','For new messages use Design → Background URL with a direct public HTTPS image address. Select Gmail · New message and Match card. If backgrounds are hidden or the image exceeds Gmail’s signature size guidance, choose Banner on top. Reopen a draft to check it.'],
+  ['Download','Save an animated signature','Choose Exact design in Preview, then Download GIF to keep the entire design as a single picture. Insert it with your mail app’s image tool. To keep individual words and links editable, use one of the editable layouts.'],
   ['Download','Keep the GIF moving','Copy as image and Download PNG create still images. Some email apps show only the first frame of a GIF. If the animated export reaches its size limit, use a smaller card or a shorter source GIF.'],
   ['BadgeCheck','Add logos','Choose Logos, then Add logos. You can also drop files into the Logos panel or choose Use an image URL. Click or drag a saved logo to place it on the card. PNG and SVG can keep transparent backgrounds.'],
   ['Pipette','Manage saved logos','Use the pipette on a logo to sample its brand color, the pencil to rename it or the bin to remove it from the library. Placed copies remain on the card.'],
@@ -6868,6 +7930,19 @@ const guideSections=[
   ['Maximize','Image fit','Contain keeps the entire picture visible and suits wide logos. Cover fills the frame and can crop the edges. Fill stretches the image to match the frame.'],
   ['Square','Fill behind image','Turn this on to add a frame color behind transparent areas. Leave it off to show the card underneath.']
  ]],
+ ['gif','Video','GIFs & image URLs','An image URL tells the mail app where to load the artwork. A click link is the page that opens when someone selects it. You can set both.',[
+  ['Download','1. Prepare your GIF','Add the original GIF to the card. Open Preview, choose your email app and leave Layout on Auto. Under Public image links, save the prepared file. If there are several, use Save all and unzip the folder. Keep the original design for edits.'],
+  ['Globe','2. Get a direct public link','Upload the prepared file to your website’s media library. Open the image itself in a new tab and copy its address. A website administrator can do this for you. Keep the file available for as long as your signature is in use.'],
+  ['Link','Using GitHub Pages','If you manage a public Pages site, add the image inside its published folder and wait for the site to update. Use the published site address followed by the image path. For example, https://yourname.github.io/site/images/banner.gif. A GitHub file viewer or a link to a private drive usually opens a page instead.'],
+  ['FolderOpen','Several images in one folder','Choose Save all, unzip the downloaded folder and upload the files to your website. Keep their filenames. In Public image links choose Use one folder URL, paste the folder address and select Fill links. HueDrop checks the files without replacing URLs you have already entered.'],
+  ['Eye','3. Check the URL','Paste the address into a private browser window while signed out. You should see only the image, with no download page, login, cookies or access request. The checker above tests loading on this device. Anyone with a public image URL can view the file.'],
+  ['Image','4. Put it in the right field','For uploaded artwork, paste each prepared URL under Preview → Public image links. Click Keep links in design. For a standalone image, select it and use Image URL. For text over motion, use Design → Background URL → Apply.'],
+  ['MousePointer2','5. Make the banner clickable','Select the ordinary image on the card and enter a website under Link or URL. A background cannot take a separate click link. Add a button or linked text on top instead. Enter the destination website in Link or URL and the picture address in Image URL.'],
+  ['Mail','6. Copy to Gmail or Outlook','For Gmail signature settings, choose Auto or Banner on top. Use the matching copy button in Preview, paste in rich text and save. Classic Outlook uses a separate banner above the details. Reopen a draft and check that text and links still work.'],
+  ['Code2','Zoho Mail and iPhone','In Zoho select Insert HTML and paste the copied HTML code in the source box. For iPhone Mail use the plain-text option. If the app only shows a still picture, make sure the first frame looks complete.'],
+  ['RefreshCw','If the GIF is missing or frozen','Check the public URL again. Use a permanent HTTPS link to the original GIF file. A screenshot, PNG, thumbnail or an image host that converts animation to a still cannot play the GIF. Check whether the receiving app blocks pictures or animations. Try Banner on top if it removes backgrounds.'],
+  ['FileText','Prefer to keep the artwork private?','Choose Text & links only for an editable copy without hosted artwork. Exact design saves a GIF or PNG to insert with your mail app’s image tool. This preserves the appearance as one picture, so edit the words in HueDrop first.']
+ ]],
  ['social','Share2','Social links','Go to Elements and find Social links. Click an icon to place it or drag it to a specific position.',[
   ['YouTube','All 21 networks','Start with LinkedIn, Instagram, X, Facebook, YouTube or WhatsApp. Choose All 21 networks to see TikTok, Threads, Pinterest, Telegram, Snapchat, Messenger, Bluesky, GitHub, Behance, Dribbble, Google Maps, Vimeo, Discord, Spotify and Reddit.'],
   ['Link','Add the destination','Select the icon and enter its Link URL. Use the actual page, profile, channel or map link. For WhatsApp, use a link such as https://wa.me/15551234567 with the country code. An empty URL leaves a new icon unlinked.'],
@@ -6876,7 +7951,7 @@ const guideSections=[
   ['Palette','Style a social icon','Turn on Transparent background to remove the colored shape behind the icon. The checkerboard shows see-through areas. Adjust the icon color, size, shape, fill or link and choose Apply changes. To use a different file, choose Replace.'],
   ['Ruler','Resize several social icons','Shift-click two or more social icons, or use Select multiple elements and tap them. Under Social icons, enter the size in pixels and press Apply or Enter. Mixed means the selected icons have different sizes. Only unlocked social icons change. One Undo restores their previous sizes and positions.','Enter'],
   ['Save','Reuse an imported icon','Imported icons stay in Social links in this browser. The pencil edits the saved icon for future use. Edits on the card change only that instance. Old cutouts may need their source file once to restore background editing. Removing a saved icon leaves placed copies alone.'],
-  ['Mail','Check the copied icon','Built-in icons use hosted PNGs in email. Imported icons use embedded PNGs. If a mail app removes one, open Image missing after pasting? in Preview to copy or download the icon separately. Check the destination link after reinserting it.']
+  ['Mail','Check the copied icon','Standard marks and colors use hosted PNGs. Uploads and custom colors need an HTTPS image URL. In Preview, save the icon file and supply its public URL, or use Text & links only for clickable labels.']
  ]],
  ['colors','Pipette','Colors & eyedropper','Use a color swatch, a six-digit hex value or a pixel from your artwork.',[
   ['Square','Card color','Click Card color above the canvas or use Design. Choose a preset, open the color swatch or enter a hex value.'],
@@ -6896,11 +7971,15 @@ const guideSections=[
   ['Braces','Linked destinations','Link URL edits a shared destination. Link placeholder connects it to a field. For example, the phone template uses tel:{{phone}} and the meeting button uses {{book}}.']
  ]],
  ['mail','Mail','Email & export','Preview the result before sending. Keep items separate so editable email layouts can reproduce their positions.',[
-  ['Eye','Preview','Switch between Desktop and Narrow to check the email layout. Your email app may hide a background or choose a fallback font. Custom social icons use embedded artwork. Contact icons use the nearest available hosted color.'],
-  ['Copy','Copy signature','Choose Copy signature and paste into a rich-text editor with Ctrl+V or ⌘V. If a review opens, check it and confirm the copy. You can edit the text in email. Use HueDrop to move the design elements.'],
+  ['Eye','Preview','Choose the email app and switch between Desktop and Narrow. You can compare the card layout with a compact version, a top banner or text and links only. The preview may show local artwork while a public URL is pending.'],
+  ['Copy','Copy signature','Choose your mail app and check the actual HTML count. Copy the formatted signature and paste with Ctrl+V or ⌘V. If you choose HTML code, paste it only in a source editor. Edit words in email and move design elements in HueDrop.'],
+  ['Type','Signature length','The counter includes tags, URLs, text and styles. It is an estimate until all links are supplied. The copy button locks over a provider limit or HueDrop target. Try Compact or Text & links only. A mail app can add its own formatting when pasting.'],
+  ['Mail','Gmail and Outlook','Gmail signature settings allow 10,000 characters including images. Choose Gmail · Signature settings for saved signatures. Classic Outlook uses a separate picture above the text to avoid background-image and rounded-corner issues.'],
+  ['Video','Banner on top','Choose a public banner link in Preview. Download a smaller version with Resize & save and host that file. The image scales proportionally to fit 100 px in height. Older apps may only show the first frame.'],
+  ['Code2','Zoho, Thunderbird and iPhone','Select Zoho Mail and paste Copy HTML code in Insert HTML. In Thunderbird use the HTML signature field. For iPhone Mail, HueDrop prepares plain text with readable web addresses.'],
   ['Link','Edit a link in Gmail','Click the linked address or number, then choose Change to update both the words and the destination. Replacing an entire line by typing can remove the link. Check the destination after editing.'],
   ['HelpCircle','Email setup','Open Email setup in the header or the menu next to Copy signature. Pick Gmail, Outlook, Zoho Mail, Apple Mail or Other mail for the setup steps.'],
-  ['Image','Image missing after pasting?','Open Preview and expand Image missing after pasting? for an uploaded image. Copy or download it for Insert image, or use a public HTTPS image URL. Download email draft saves an .eml with inline pictures for supported desktop apps.'],
+  ['Image','Public image links','Open Preview → Public image links. Save an image, put it on your website and paste its direct HTTPS URL. Choose Keep links in design to remember it on this device. To avoid public links use Text & links only, or download an email draft with inline parts for supported desktop mail apps.'],
   ['FileText','Paste from email','Open the matching HueDrop design. Copy only the edited signature, choose Paste from email and paste the same number of text boxes. Review the matches, choose Apply to canvas and copy again. Check link destinations separately.'],
   ['Code2','HTML and plain text','Open the arrow next to Copy signature or Other formats in Preview. Copy HTML code for a source editor, download an HTML file or copy text only. Plain text removes formatting and pictures.'],
   ['Download','Copy as image and Download PNG','Copy as image uses the card’s pixel dimensions. Download PNG creates a picture at three times that size. These pictures have no editable text or separate clickable links.']
@@ -6974,12 +8053,37 @@ function guideExample(name){
  $('#demoStage').innerHTML=sample.map(o=>rect(o,'stroke="#8d9bb8" fill="none" stroke-dasharray="3 3"')).join('')+
   after.map((o,i)=>rect(o,'fill="'+['#365cf6','#6286fe','#253fab'][i]+'"')).join('')+lines
 }
+function gifHelp(){
+ return '<div class="gifHelp"><div class="urlExamples"><div><b>Direct image URL</b><code>https://example.com/images/banner.gif</code></div><div><b>Click destination</b><code>https://example.com/contact</code></div></div>'+
+  '<form id="gifUrlForm" novalidate><label for="guideGifUrl">Check a GIF or image URL</label><div><input id="guideGifUrl" type="url" maxlength="2048" placeholder="https://…" autocomplete="off" spellcheck="false">'+
+  '<button type="submit" class="primary">Check link</button></div><p id="guideGifStatus" role="status">Checks the address when you click. This leaves your design unchanged.</p>'+
+  '<div id="guideGifResult" hidden></div></form></div>'
+}
+function checkGifLink(e){
+ e.preventDefault();
+ const status=$('#guideGifStatus'),output=$('#guideGifResult'),field=$('#guideGifUrl');
+ const url=mailDelivery.address(field.value);
+ output.hidden=true;output.replaceChildren();
+ if(!url){status.textContent='Enter a public HTTPS link to an image. Local files and private addresses cannot be used.';field.focus();return}
+ const image=new Image();image.alt='Image at the supplied URL';image.referrerPolicy='no-referrer';
+ output.append(image);status.textContent='Checking the image…';
+ const failed=()=>{if(!image.isConnected)return;output.replaceChildren();status.textContent='The image did not load. Check the address, the network and the file’s sharing permissions.'};
+ const timer=setTimeout(failed,12000);
+ image.onerror=()=>{clearTimeout(timer);failed()};
+ image.onload=()=>{
+  clearTimeout(timer);if(!image.isConnected)return;
+  const w=image.naturalWidth,h=image.naturalHeight;
+  status.textContent='Image loads here · '+w+' × '+h+' px. '+(w>1000||h>100?'Resize it in Preview for Gmail. ':'')+'Check the link in a signed-out window too.';
+  output.hidden=false
+ };
+ image.src=url
+}
 function makeGuide(){
  const list=guideTopicList.map(([key,pic,label])=>'<a href="#controls/'+key+'" data-topic="'+key+'">'+guideIcon(pic)+'<span>'+esc(label)+'</span></a>').join('');
  const chapters=guideTopicList.map(([id,pic,title,intro,rows])=>{
   const items=id==='shortcuts'?guideKeys.map(([label,key])=>'<div class="helpEntry keyEntry"><span>'+esc(label)+'</span>'+guideKeyLabel(key)+'</div>').join(''):
    rows.map(([symbol,label,desc,key])=>'<div class="helpEntry"><div class="helpGlyph">'+guideIcon(symbol)+'</div><div class="helpText"><div class="helpLabel"><h3>'+esc(label)+'</h3>'+(key?guideKeyLabel(key):'')+'</div><p>'+esc(desc)+'</p></div></div>').join('');
-  return '<div class="guideChapter" data-chapter="'+id+'"><h2 tabindex="-1">'+esc(title)+'</h2><p class="chapterIntro">'+esc(intro)+'</p>'+(id==='align'?guideDemoMarkup():'')+'<div class="chapterEntries">'+items+'</div></div>'
+  return '<div class="guideChapter" data-chapter="'+id+'"><h2 tabindex="-1">'+esc(title)+'</h2><p class="chapterIntro">'+esc(intro)+'</p>'+(id==='align'?guideDemoMarkup():id==='gif'?gifHelp():'')+'<div class="chapterEntries">'+items+'</div></div>'
  }).join('');
  $('#controlsPage').innerHTML='<div class="guideTop"><div class="guideTopInner"><div class="brand">'+$('header .brand').innerHTML+'</div>'+
   '<div class="guideSearch">'+icon('Search',18)+'<input id="controlSearch" aria-label="Search controls and shortcuts" autocomplete="off" type="search" placeholder="Search controls and shortcuts"><kbd>/</kbd><button id="resetGuideSearch" title="Clear search" aria-label="Clear search" hidden>'+icon('X',16)+'</button></div>'+
@@ -6988,6 +8092,11 @@ function makeGuide(){
   '<div class="guideContent" role="main"><h1 tabindex="-1">Controls guide</h1><p class="guideIntro">Find a tool, check a shortcut or try the alignment controls on a sample.</p>'+
   '<label class="jumpLabel" for="jumpGuide">Jump to a topic<select id="jumpGuide">'+guideTopicList.map(([id,,label])=>'<option value="'+id+'">'+esc(label)+'</option>').join('')+'</select></label>'+
   '<div id="guideMatches" role="status" hidden></div>'+chapters+'<div class="guideEnd"><a href="#controls" data-topic="top">Back to top '+icon('MoveUp',15)+'</a></div></div></div>';
+ $('#gifUrlForm').addEventListener('submit',checkGifLink);
+ $('#guideGifUrl').addEventListener('input',()=>{
+  $('#guideGifResult').replaceChildren();$('#guideGifResult').hidden=true;
+  $('#guideGifStatus').textContent='Choose Check link to try this address.'
+ });
  guideExample('left')
 }
 function guideActive(id){
@@ -7044,7 +8153,7 @@ function showGuideRoute(){
    root.hidden=true;
    $('header').inert=$('main').inert=false;
    document.title='HueDrop · Email signature studio';
-   $('#guideLink').focus({preventScroll:true});fit();drawSelection()
+   $('#guideLink').focus({preventScroll:true});fit();drawSelection();mailDelivery.resume()
   }
   return
  }
