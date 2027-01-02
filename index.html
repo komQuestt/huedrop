@@ -1283,6 +1283,272 @@ header #toolFinder:focus-visible{outline:2px solid var(--blue);outline-offset:1p
  header #preview{padding-inline:5px}
 }
 
+.pageRow{position:relative;min-width:0;border:1px solid #dfe4ef;background:white;border-radius:10px}
+.pageRow.currentPage{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.pageRow:hover:not(.currentPage){border-color:#95a8ed}
+.pagePick{display:block;overflow:hidden;width:100%;height:auto;padding:0;border-radius:9px;color:#273450;font-size:13px}
+.pagePick:hover,.pagePick:focus-visible,.currentPage .pagePick{background:#f5f7ff}
+.pageLook{pointer-events:none;display:grid;place-items:center;padding:9px;background:#f3f5fa;border-bottom:1px solid #e5e9f2}
+.pagePaper{position:relative;display:flex;justify-content:center;align-items:center;overflow:hidden;box-shadow:0 1px 3px #1720361c;width:100%}
+.pagePaper .emptyPage{font-size:11px;font-weight:500;background:#edf1f9;color:#576681;padding:4px 7px;border-radius:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pagePaper .mini{font-weight:400;white-space:normal;color:var(--ink,#172036)}
+.pageLine{display:flex;align-items:center;gap:8px;height:39px;padding:0 38px 0 9px;text-align:left}
+.pageLine b{color:#56647c;background:#eff2f8;border-radius:5px;min-width:21px;height:21px;padding:0 4px;display:grid;place-items:center;font-size:11px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+.pageLine span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:530}
+.currentPage .pageLine{color:#2649d0}
+.currentPage .pageLine b{background:var(--blue);color:white}
+.pageActions{position:absolute;bottom:4px;right:4px;width:31px;height:31px;padding:0;color:#43516a}
+.pageGrip{position:absolute;cursor:grab;left:4px;top:4px;background:white;border:1px solid #dde2ee;border-radius:6px;width:23px;height:25px;display:grid;place-items:center;color:#62718c;opacity:0}
+.pageGrip svg{pointer-events:none}
+.pageRow:hover .pageGrip{opacity:1}
+.pageDragging{opacity:.45}
+.pageRow.pageDropBefore:before,.pageRow.pageDropAfter:after{content:"";position:absolute;background:var(--blue);left:0;right:0;height:3px;border-radius:5px}
+.pageRow.pageDropBefore:before{top:-8px}.pageRow.pageDropAfter:after{bottom:-8px}
+.pageHelp{font-size:12px;color:var(--dim);line-height:1.55;margin:15px 0 8px}
+#dialog:has(.pageOptions),#dialog:has(.pageConfirm){width:min(380px,calc(100vw - 24px))}
+.pageOptions{display:grid;gap:9px}
+.pageOptions label{margin:0}
+.pageOptions button{margin:0;font-size:13px;gap:6px}
+.pageOptions .renamePage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+.pageOptions .pageMove{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pageOptions .pageMove button{padding-inline:3px}
+.pageConfirm{display:flex;gap:12px;justify-content:flex-end;margin-top:18px}
+#dialog:has(.pageConfirm) p{overflow-wrap:anywhere}
+.pageOptions button:disabled,#pageNav button:disabled{opacity:.34;cursor:default}
+/* Selection-specific typography. */
+.groupSize{margin-top:14px}
+.selectionType .groupSize .between{margin:0 0 8px;gap:6px}
+.groupSize label,#inspector .groupSize label{margin:0;color:#44516c;font-size:13px}
+#sizeSpread{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px}
+.typeSizeRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px}
+.stepSize{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:2px;min-width:0}
+.stepSize:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px #365cf616}
+.stepSize:has([aria-invalid=true]){border-color:#bd621e}
+.stepSize button{height:32px;padding:0;width:100%;border-radius:6px;color:#28385c}
+.stepSize button:hover{color:#284cdd;background:var(--tint)}
+.stepSize svg{width:15px;height:15px}
+#selectionSizePx{min-width:0;width:100%;height:30px;padding:0 1px;text-align:center;font-size:14px;letter-spacing:0;appearance:textfield;border:0;background:transparent;box-shadow:none;outline:none;font-variant-numeric:tabular-nums}
+#selectionSizePx::placeholder{font-size:12px;color:#6c7890;opacity:1}
+#selectionSizePx::-webkit-inner-spin-button,#selectionSizePx::-webkit-outer-spin-button{appearance:none;margin:0}
+.typeSizeRow .primary{font-size:13px;padding-inline:13px;height:38px}
+#sizeIssue{font-size:12px;color:#9c4b0c;line-height:1.45;margin:7px 0 0}
+.selectTypeLink{width:100%;height:33px;gap:6px;color:#274acb;font-weight:520;font-size:13px;margin:9px 0 0;background:#f3f6ff}
+.selectTypeLink:hover{background:#e9eeff}
+#inspector .selectionTip{font-size:12px;line-height:1.55}
+.selectLayerRow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.selectLayerRow button{gap:5px;padding-inline:3px;font-size:12.5px;white-space:nowrap}
+@media(min-width:661px) and (max-width:1040px){
+ .typeSizeRow{gap:5px}.stepSize{grid-template-columns:26px minmax(0,1fr) 26px}
+ .typeSizeRow .primary{padding-inline:8px}
+ .selectLayerRow{gap:4px}.selectLayerRow button{gap:3px;font-size:12px}
+}
+@media(max-width:880px){.stepSize button{height:37px}.typeSizeRow .primary{height:43px}.selectLayerRow button{height:41px}}
+.typeCorner{display:block;position:absolute;z-index:1;width:calc(11px * var(--ui-scale));height:calc(11px * var(--ui-scale));border:calc(1.5px * var(--ui-scale)) solid #365cf6;border-radius:calc(3px * var(--ui-scale));background:white;pointer-events:auto;cursor:nwse-resize;touch-action:none;transform:translate(-50%,-50%)}
+.typeCorner:hover{background:#365cf6}
+.typeCorner:before{content:"";position:absolute;inset:calc(-5px * var(--ui-scale))}
+[data-type-corner^=n]{top:calc(-4px * var(--ui-scale))}[data-type-corner^=s]{top:calc(100% + 4px * var(--ui-scale))}
+[data-type-corner$=e]{left:calc(100% + 4px * var(--ui-scale))}[data-type-corner$=w]{left:calc(-4px * var(--ui-scale))}
+[data-type-corner=sw],[data-type-corner=ne]{cursor:nesw-resize}
+.selectionEdges[data-scaling]:after{content:attr(data-scaling);position:absolute;bottom:calc(100% + 12px * var(--ui-scale));left:50%;transform:translateX(-50%);font:560 calc(12px * var(--ui-scale))/1.4 Inter,sans-serif;background:#284acb;color:white;letter-spacing:0;padding:calc(3px * var(--ui-scale)) calc(8px * var(--ui-scale));border-radius:calc(6px * var(--ui-scale))}
+#workspace.scalingType .typeCorner{pointer-events:none}
+
+
+/* A single centered tab rail, shared by small and large screens. */
+#library,#inspector,#nav{overscroll-behavior:contain}
+#workspace{--tabsH:44px;container-type:inline-size}
+#pageNav{position:absolute;inset:0 0 auto;display:flex;align-items:center;height:var(--tabsH);justify-content:center;gap:6px;padding:5px 11px 0;z-index:7;background:#eef2f9;border-bottom:1px solid #dce3ee}
+#pageNav>button,#pageStrip .tabOptions{color:#526380;padding:0;height:31px;width:31px;flex-shrink:0;margin-bottom:4px}
+#pageNav>button:hover,#pageStrip .tabOptions:hover{background:#dfe7f6;color:#1f45d6}
+#pageNav>button:focus-visible,#pageStrip button:focus-visible{outline:2px solid #365cf6;outline-offset:-2px}
+#pageStrip{display:flex;max-width:100%;min-width:0;height:100%;align-items:stretch;gap:3px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;scroll-behavior:auto;touch-action:pan-x}
+#pageStrip::-webkit-scrollbar{display:none}
+.pageTab{position:relative;display:flex;align-items:center;gap:0;min-width:94px;max-width:164px;flex:0 1 152px;overflow:hidden;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;color:#58657f}
+.pageTab:first-child:last-child{min-width:140px}
+.pageTab:not(.here):hover{background:#e2e9f5}
+.pageTab.here{background:white;border-color:#dde3ee;box-shadow:0 2px 5px #17274c07;color:#274bce}
+.pageTab:not(.here):not(:last-child):after{content:"";height:18px;position:absolute;right:0;width:1px;background:#d4ddeb}
+.pageTab>button[role=tab]{container:tabLabel / inline-size;position:relative;display:flex;justify-content:flex-start;gap:8px;align-self:stretch;min-width:0;flex:1;height:auto;user-select:none;font-size:13px;font-weight:510;color:inherit;border-radius:8px;padding:0 3px 0 11px}
+.pageTab>button[role=tab]:hover{background:transparent}
+.pageTab>button[role=tab] span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.pageTab.here>button[role=tab]{font-weight:610}
+.pageMark{flex:none;margin:0;width:16px;height:13px;border-radius:3px;background:linear-gradient(var(--tintPage),var(--tintPage)) 2px 3px/8px 2px no-repeat,linear-gradient(#a7b3cb,#a7b3cb) 2px 7px/10px 1px no-repeat,var(--paper);border:1px solid #bbc7de}
+.pageTab.here .pageMark{border-color:#839bf4}
+#pageStrip .tabOptions{width:24px;height:25px;flex:none;margin:0 5px 0 0;border-radius:6px}
+.pageTab.here .tabOptions{color:#3d56a6}
+.pageTab.pageDropBefore{box-shadow:inset 3px 0 #375cf4}
+.pageTab.pageDropAfter{box-shadow:inset -3px 0 #375cf4}
+.pageTab.pageDragging{opacity:.5}
+#toolbar{top:calc(var(--tabsH) + 15px)}
+#nav button{flex-shrink:0}
+#dialog:has(.pageStudio){width:min(670px,calc(100vw - 24px));overflow:hidden;max-height:calc(100dvh - 22px)}
+.pageStudio{padding:0;min-width:0}
+.pageList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;min-width:0;padding:4px 4px 6px;max-height:min(56dvh,490px);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.pageBlank{border:1px dashed #aab9df;border-radius:10px;min-height:110px;height:100%;background:#f8faff;color:#2849c6;font-size:13px;gap:6px}
+.pagePick{height:100%;display:flex;flex-direction:column;gap:0;align-items:stretch}
+.pageLook{pointer-events:none;display:grid;place-items:center;width:100%;flex:1;min-height:75px;padding:8px;background:#f3f5fa;border-bottom:1px solid #e5e9f2}
+.pageLine{width:100%;align-self:stretch}
+#dialog:has(.pageSendBox){width:min(406px,calc(100vw - 24px));padding:22px}
+.sendTop,.sendTop label{display:flex;align-items:center;gap:6px;margin:0}
+.sendTop{justify-content:space-between;color:#5c6982;font-size:12.5px;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.sendTop label{font-weight:550;cursor:pointer;font-size:12.5px;color:#304cae}
+.sendChoices{display:grid;gap:7px;max-height:min(44dvh,344px);overflow:auto;padding:2px;scrollbar-width:thin;overscroll-behavior:contain}
+.sendRow{display:flex;align-items:center;margin:0;gap:11px;padding:9px 12px;border-radius:9px;border:1px solid #dfe4ee;cursor:pointer}
+.sendRow:has(input:checked){border-color:#5373fe;background:#f3f6ff}
+.sendRow:has(input:disabled){background:#f4f6fa;color:#697892;cursor:default}
+.sendRow:has(input:focus-visible){outline:2px solid #4866de}
+.sendIndex{display:grid;place-items:center;width:29px;height:29px;flex-shrink:0;border-radius:7px;background:#edf1fa;font-size:13px;font-weight:600;color:#405681}
+.sendRow:has(input:checked) .sendIndex{color:#3052d3;background:#e2e9ff}
+.sendChoice{display:flex;gap:2px;flex-direction:column;min-width:0;flex:1}
+.sendChoice strong{font-size:14px;line-height:1.4;font-weight:560;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#192445}
+.sendChoice small{font-size:11.5px;color:#6c768a}
+.pageSendBox input[type=checkbox]{appearance:auto;width:16px;height:16px;margin:0;accent-color:#365cf6;cursor:pointer}
+.sendRow input{order:3}
+#dialog .pageSendBox .sendNote{font-size:12px;margin:12px 2px 0;line-height:1.55}
+.pageSendBox .pageConfirm .primary{min-width:94px}
+.elementShortcuts{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.elementShortcuts:empty{display:none}
+#inspector .elementShortcuts button,#inspector .sendToPage,.layerIntro .sendToPage{margin:0;padding:0 6px;white-space:nowrap;font-size:12px;height:32px;border:1px solid #dae3f6;background:#f7f9ff;color:#304db8;border-radius:7px;gap:5px}
+#inspector .elementShortcuts button{flex:1}
+#inspector .elementShortcuts button:only-child{flex:0 1 auto;padding-inline:11px}
+#inspector .selectionSize{flex-wrap:wrap;gap:5px}
+#inspector .selectionSize .sendToPage{margin-left:auto}
+#inspector .elementShortcuts button:hover,#inspector .sendToPage:hover{background:#eaf0ff}
+@media(min-width:881px){.layerIntro .sendToPage,.layerIntro .mobileType{display:none}}
+@media(max-width:1200px) and (min-width:661px){
+ #inspector .selectionSize .sendToPage svg,.elementShortcuts:has(.editOnCard) button svg{display:none}
+ #inspector .selectionSize{font-size:11.5px}
+ #inspector .elementShortcuts button{font-size:11.5px}
+}
+@media(min-width:661px) and (max-height:620px){#workspace{--tabsH:36px}#toolbar{top:calc(var(--tabsH) + 7px)}}
+@container(max-width:540px){
+ #pageNav{padding-inline:6px;gap:3px}
+ .pageTab{min-width:88px;max-width:143px}
+ .pageTab>button[role=tab]{font-size:12px;gap:5px;padding-left:8px}
+
+ #pageStrip .tabOptions{margin-right:3px}
+}
+@container tabLabel (max-width:80px){.pageMark{display:none}}
+@media(max-width:660px){
+ #workspace{--tabsH:37px;min-height:calc(292px + var(--on-card-strip,0px));height:calc(45% + 20px + var(--on-card-strip,0px))}
+ #toolbar{top:calc(var(--tabsH) + 5px)}
+ #pageNav{padding-top:3px}
+ #pageStrip .tabOptions{height:30px;min-width:25px}
+ #inspector .elementShortcuts button,#inspector .sendToPage,.layerIntro .sendToPage{font-size:13px;height:37px}
+ .pageList{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .pageLine{gap:6px;padding-left:6px;font-size:12px}
+ .pageLine b{min-width:19px;height:19px}
+ .pageGrip{display:none}
+ #dialog:has(.pageSendBox){padding:16px}
+}
+@media(max-height:455px){
+ .pageList{max-height:45dvh}
+ .pageStudio .pageHelp{display:none}
+ #dialog:has(.pageStudio){overflow:auto}
+}
+@media(max-width:660px) and (max-height:510px){#library,#inspector,#nav{overscroll-behavior:auto}}
+@media(max-width:360px){.pageTab{min-width:84px}.pageList .pageLine{padding-right:33px}.pageMark{display:none}}
+@media(min-width:661px){body>#toast{bottom:75px;padding:10px 16px}}
+/* Fold the drawers without moving or scaling the signature itself. */
+#foldPanels{color:#405477;border-radius:10px;border:1px solid #dce3ef;background:white;box-shadow:0 2px 5px #24345609;flex:none;gap:5px;height:38px;width:38px;padding:0}
+#foldPanels:hover{color:#2649cd;background:#f7faff}
+#foldPanels svg{transform:rotate(90deg)}
+#foldPanels.expand svg{transform:rotate(-90deg)}
+main.panelsClosed #library,main.panelsClosed #inspector{display:none!important}
+main.panelsClosed #workspace{grid-row:1;grid-column:2}
+main.panelsClosed{grid-template-columns:84px minmax(0,1fr)}
+@media(max-width:1200px){main.panelsClosed{grid-template-columns:76px minmax(0,1fr)}}
+@media(max-width:660px){
+ main.panelsClosed #workspace{flex:1 0 auto;height:auto;min-height:calc(100% - 63px)}
+ #foldPanels{height:34px;width:38px}
+ #foldPanels svg{transform:none}#foldPanels.expand svg{transform:rotate(180deg)}
+ body>#toast{bottom:auto;top:65px;max-width:min(350px,88%);pointer-events:none}
+}
+@container(max-width:500px){
+ #footer{left:8px;right:8px;gap:5px}
+ #footer .footTools #shortcuts{display:none}
+ #footer #pasteMail{font-size:0;gap:0;padding:0;width:36px;height:35px}
+ #footer #pasteMail svg{display:block}
+}
+@container(max-width:356px){
+ #footer #zoom button{height:28px;width:31px}#footer #zoom .percent{min-width:43px;width:auto}
+ #footer #zoom{padding:2px}
+}
+#copy.copied{background:#146a57;border-radius:9px 0 0 9px}
+@media(min-width:661px){#copy.copied{min-width:156px}}
+@media(max-width:445px){#copy.copied::after{content:"Copied";font-size:12px;margin-left:2px}}
+@media(max-width:344px){#copy.copied::after{font-size:11px;margin-left:0}}
+#pageStrip .pageTab{width:156px;flex-basis:156px}
+@container(max-width:540px){#pageStrip .pageTab{flex-basis:128px;width:128px;min-width:clamp(92px,25cqw,110px)}}
+/* Keep matching actions together and leave secondary guidance in Guide. */
+#inspector section{padding-block:16px}
+#inspector .resizeHint{display:none}
+#inspector:not(:has(.selectionType,.editContent)) section:has([data-key=width]){padding-top:15px}
+#inspector section:has([data-key=width]) .row{margin-top:9px}
+#inspector section:has([data-key=width]) .colorControl{margin-top:11px}
+#inspector section:has([data-key=brand]) .palette{margin-top:12px}
+#inspector .cardType .between{margin-bottom:10px;gap:4px;flex-wrap:wrap}
+#inspector .cardType .selectTypeLink{width:auto;margin:0;gap:4px;padding:0 7px;font-size:12px;height:27px;border-radius:6px}
+#inspector .cardType .selectTypeLink svg{width:13px;height:13px}
+#inspector .cardType .hdFontPicker>label:first-child{margin-top:0}
+#inspector .selectionTip,.layerIntro p{margin-top:9px}
+#inspector .targetSection p{font-size:12px;line-height:1.5;margin-bottom:0}
+#library:has(.addTextBox) .addTextBox{margin-top:14px}
+#library .addTextBox+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
+#library .addTextBox+.grid .tile{padding:0 2px;height:62px;font-size:12px;gap:5px}
+#library .addTextBox+.grid .tile svg{width:20px;height:20px}
+#library .socialPanel{padding:17px 0 0}
+#library .fieldTiles{padding-top:13px}
+#library .fieldTiles>summary{font-size:14px;color:#26344c;font-weight:610;padding:5px 0;cursor:pointer}
+#library .fieldTiles .tile{font-size:12px;height:58px;padding-inline:4px}
+#library .fieldTiles .tile svg{width:18px;height:18px}
+@media(min-width:661px) and (max-width:1200px){
+ #library .addTextBox+.grid{gap:4px}
+ #library .addTextBox+.grid .tile{font-size:11px;letter-spacing:-.35px}
+ #inspector .cardType .selectTypeLink{font-size:11.5px;padding-inline:5px}
+ #inspector .cardType .selectTypeLink svg{display:none}
+}
+@media(max-width:660px){
+ #library .addTextBox+.grid{padding:0}
+ #library .addTextBox+.grid .tile{height:58px;font-size:12px}
+ #inspector .cardType .selectTypeLink{height:32px}
+}
+
+@media(max-width:419px){
+ #nav{display:grid;grid-template-columns:1.32fr 1.22fr 1fr .78fr 1fr .86fr .91fr;gap:1px;padding:4px 2px}
+ #nav button{width:100%;font-size:clamp(9.5px,2.73vw,11px);height:49px;padding-inline:0;letter-spacing:-.2px}
+}
+@media(max-width:343px){
+ #nav button{font-size:9px;letter-spacing:-.15px}
+ #pageNav[data-count="3"] .pageTab{min-width:0}
+ #pageNav[data-count="3"] .pageTab:not(.here) button.tabOptions{display:none}
+ #pageNav[data-count="3"] .pageTab:not(.here):hover button.tabOptions{display:flex}
+}
+/* Details are a live form. Add and remove are in the same position on every row. */
+.detailPanel>p{font-size:12.5px;line-height:1.5;margin:8px 0 12px}
+.detailPanel .detailGroup{border-top:1px solid #e1e6ef;padding-top:16px;margin-top:18px}
+.detailGroup h3{margin-bottom:10px}
+.detailRow{margin-top:11px;min-width:0}
+.detailRow label{font-size:12.5px;line-height:1.5;font-weight:500;color:#485778;display:block;margin:0 0 4px;overflow-wrap:anywhere}
+.detailLine,.detailPhoto{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:center;gap:7px}
+.detailLine input,.detailLine textarea{max-width:100%;min-width:0;font-size:13px;padding:8px 9px;border-radius:8px}
+.detailLine textarea{height:58px;line-height:1.4;resize:vertical}
+.detailLine input{height:37px}
+.detailLine input::placeholder,.detailLine textarea::placeholder{color:#77839c;font-size:12.5px}
+.detailSwitch{height:33px;width:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:#f0f4ff;border:1px solid #dbe3ff;color:#3456d3;padding:0}
+.detailSwitch[aria-pressed=true]{background:#fff;border-color:#dce2ee;color:#5b6782}
+.detailSwitch:hover{background:#e6edff}
+.detailSwitch[aria-pressed=true]:hover{background:#fff0f0;color:#ac2727;border-color:#f6cece}
+.detailPhoto .border{color:#344762;height:37px;gap:6px;padding-inline:4px;white-space:nowrap;font-size:13px}
+.detailPhoto .border:only-child{grid-column:1/-1}
+.detailHelp{font-size:12px;margin:8px 0 0}
+.detailPanel .detailGroup:last-child button.block{margin:6px 0;gap:6px;font-size:13px}
+@media(max-width:660px){
+ .detailLine,.detailPhoto{grid-template-columns:minmax(0,1fr) 38px}
+ .detailLine input,.detailPhoto .border{height:41px;font-size:14px}
+ .detailLine textarea{font-size:14px}
+ .detailSwitch{height:38px;width:38px}
+}
+
 </style></head>
 <body>
 <header><div class="brand"><svg width="38" height="36" viewBox="0 0 42 38" fill="none" stroke="#365CF6" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 27C9 26 33 6 25 3C17 0 5 34 11 34C16 34 28 12 27 18L24 26Q23 29 30 23T39 23"/></svg>HueDrop</div>
@@ -1296,14 +1562,15 @@ header #toolFinder:focus-visible{outline:2px solid var(--blue);outline-offset:1p
 <nav id="nav" aria-label="Design tools"></nav>
 <aside id="library" aria-label="Library"></aside>
 <div id="workspace">
+<div id="pageNav" role="group" aria-label="Pages"><button class="pageListButton" data-action="pages" title="Pages" aria-label="Pages" aria-haspopup="dialog"></button><div role="tablist" aria-label="Signature pages" id="pageStrip"></div><button class="tabAdd" data-action="pageAdd" title="Add page" aria-label="Add page"></button></div>
 <div class="toolbar" id="toolbar" role="group" aria-label="Editor tools">
 <div id="craftBar" role="group" aria-label="Select and edit"></div>
 <div id="arrangeBar" role="group" aria-label="Align and arrange"></div>
 </div>
 <div id="toolHint" role="tooltip" hidden></div>
 <div id="selectionNote" class="srOnly" role="status" aria-live="polite"></div>
-<div id="scene"><div id="frame"><div class="caption"><button id="detailBtn" title="Edit details"></button><button id="cardBtn" title="Edit the signature card color"><b id="cardChip"></b>Card color</button><button id="frameBtn" title="Change photo, logo or social icon shape"><b></b>Image shape</button><button id="dimensions" title="Resize card" aria-label="Resize card"></button></div><div id="board"></div><div id="cardGrips" aria-hidden="true" hidden></div></div></div><output id="cardMeasure" hidden></output>
-<div id="footer"><div class="footTools"><button id="pasteMail" title="Bring edited text back to the current design"></button><button id="shortcuts" title="Keyboard shortcuts"></button></div><div id="zoom"></div></div>
+<div id="scene" role="tabpanel" aria-label="Signature canvas"><div id="frame"><div class="caption"><button id="detailBtn" title="Edit details"></button><button id="cardBtn" title="Edit the signature card color"><b id="cardChip"></b>Card color</button><button id="frameBtn" title="Change photo, logo or social icon shape"><b></b>Image shape</button><button id="dimensions" title="Resize card" aria-label="Resize card"></button></div><div id="board"></div><div id="cardGrips" aria-hidden="true" hidden></div></div></div><output id="cardMeasure" hidden></output>
+<div id="footer"><div class="footTools"><button id="pasteMail" title="Bring edited text back to the current design"></button><button id="shortcuts" title="Keyboard shortcuts"></button></div><button id="foldPanels" type="button" aria-controls="library inspector"></button><div id="zoom"></div></div>
 </div>
 <aside id="inspector" aria-label="Properties"></aside>
 </main>
@@ -1921,6 +2188,7 @@ function fit(){
  const rect=scene.getBoundingClientRect();
  if(auto)zoom=Math.max(.04,Math.min(1,(rect.width-(phone?34:54))/D.w,Math.max(48,rect.height-12)/D.h));
  scale=zoom;dividerScale(scale);
+ if(!drag)workScroll.constrain();
  Object.assign($('#frame').style,{width:D.w*scale+'px',height:D.h*scale+'px',transform:'translate('+panX+'px,'+panY+'px)'});
  Object.assign($('#board').style,{width:D.w+'px',height:D.h+'px',background:D.bg,transform:'scale('+scale+')'});
  $('#cardChip').style.background=D.bg;$('#dimensions').textContent=D.w+' × '+D.h+' px';
@@ -1957,8 +2225,8 @@ const tile=(key,sym,label)=>'<button data-add="'+key+'" class="tile">'+icon(sym,
 function library(){
  let html='<h2>'+tab+'</h2>';
  if(tab=='Templates')html=templates();
- if(tab=='Elements')html+='<p>Click or drag onto the card.</p><button type="button" class="primary block addTextBox" data-add="paragraph">'+icon('Type',19)+'Paragraph</button><div class="grid">'+[['text','Type','Text'],['image','Image','Image'],['button','RectangleHorizontal','Button'],['shape','Square','Rectangle'],['circle','Circle','Circle'],['line','Minus','Divider']].map(a=>tile(...a)).join('')+'</div>'+renderNetworkPanel()+'<section><h3>Placeholders</h3><div class="grid">'+Object.keys(D.p).filter(k=>!['linkedin','instagram','xbrand','facebook','book'].includes(k)).map(k=>tile('field:'+k,({photo:'Camera',name:'UserRound',phone:'Phone',email:'Mail',web:'Globe',company:'Building2',role:'BriefcaseBusiness',address:'MapPin'})[k]||'Braces',fields[k]||k)).join('')+'</div>'+btn('newfield','Plus','Custom field','','border block')+'</section>';
- if(tab=='Details')html+='<p>Update the placeholders in your design. Clear an entry to hide its text.</p>'+btn('portrait','Camera','Change portrait','','border block')+Object.keys(D.p).filter(k=>k!='photo').map(k=>input(fields[k]||k,'p.'+k,D.p[k])).join('')+directSocialFields()+btn('newfield','Plus','Custom field','','border block');
+ if(tab=='Elements')html+='<button type="button" class="primary block addTextBox" title="Add a text box with wrapping" data-add="paragraph">'+icon('Type',19)+'Paragraph</button><div class="grid">'+[['text','Type','Text'],['image','Image','Image'],['button','RectangleHorizontal','Button'],['shape','Square','Rectangle'],['circle','Circle','Circle'],['line','Minus','Divider']].map(a=>tile(...a)).join('')+'</div>'+renderNetworkPanel()+'<details class="fieldTiles"><summary>Linked fields</summary><div class="grid">'+Object.keys(D.p).filter(k=>!['linkedin','instagram','xbrand','facebook','book'].includes(k)).map(k=>tile('field:'+k,({photo:'Camera',name:'UserRound',phone:'Phone',email:'Mail',web:'Globe',company:'Building2',role:'BriefcaseBusiness',address:'MapPin'})[k]||'Braces',fields[k]||k)).join('')+'</div>'+btn('newfield','Plus','Custom field','','border block')+'</details>';
+ if(tab=='Details')html+=detailStudio.panel();
  if(tab=='Logos')html+=logoPanel();if(tab=='Uploads')html+='<p>Drop files on the card or select them below.</p>'+'<button data-action="upload" class="upload" aria-label="Choose images">'+icon('ImageUp',22)+'Choose images<small>PNG, SVG, JPG, WebP, GIF, AVIF, BMP</small></button>'+motionShortcut()+'<details class="webImage"><summary>From a URL</summary>'+input('Image URL','remote','','url')+btn('remote','Plus','Add image','Add image','border block')+'</details><section><h3>Your images</h3><div class="grid">'+uploads.map((src,i)=>'<button data-add="upload:'+i+'" class="tile"><img style="max-width:100%;max-height:100%;pointer-events:none" src="'+esc(src)+'"></button>').join('')+'</div><p>Images stay in this browser.</p></section>';
  if(tab=='Layers')html+=layerHelp()+D.a.map((o,i)=>'<div class="layer '+(selectionOrder.includes(i)?'active':'')+'"><button aria-pressed="'+selectionOrder.includes(i)+'" data-action="layer'+i+'">'+icon(isDivider(o)?'Minus':o.cardBackground?'Video':({image:'Image',text:'Type',shape:'Square',button:'RectangleHorizontal',social:'Link2'})[o.type],16)+'<span>'+esc(isDivider(o)?'Divider':o.cardBackground?'Card background':o.type==='social'?socialTitle(o):resolve(o.text)||o.kind||o.alt||o.type)+'</span></button>'+(o.cardBackground?btn('motionPanel','Settings2','','Edit background'):btn('lock'+i,o.lock?'Lock':'LockOpen','',o.lock?'Unlock':'Lock'))+btn('hide'+i,o.hide?'EyeOff':'Eye','',o.hide?'Show':'Hide')+'</div>').reverse().join('');
  if(tab==='Design')html=innerWidth>880?myTemplates.designPanel():'';
@@ -1979,14 +2247,14 @@ function inspector(){
  if(!o){
  html=(tab==='Design'&&innerWidth<=880?myTemplates.designPanel():'')+'<h2>Card settings</h2>'+group('Canvas','<div class="row">'+num('width',D.w,'W')+num('height',D.h,'H')+'</div><p class="resizeHint">Drag a side to resize the card or a corner to scale everything.</p>'+cardTools())+motionControls()+
  group('Brand color','<div class="palette">'+colors.map((c,i)=>'<button aria-label="Use '+c+'" style="background:'+c+';--sw:'+c+'" class="'+(c==D.c?'active':'')+'" data-action="color'+i+'">'+(c==D.c?icon('Check',16):'')+'</button>').join('')+'</div>'+color('Brand color','brand',D.c))+
- group('Typography',fontAll())+
+ '<section class="cardType"><div class="between"><h3>Typography</h3>'+(D.a.filter((o,i)=>movable(i)&&['text','button'].includes(o.type)).length>1?btn('chooseType','Type','Select all text','Select all text','selectTypeLink'):'')+'</div>'+fontAll()+'</section>'+
  group('Workspace',toggle('snap','Snap to guides',snap)+'<p id="snapHint" '+(snap?'':'hidden')+'>Drag near edges or centers to snap. Hold Alt to move freely.</p>'+toggle('grid','Show grid',grid)+selectionTip())
  }else{
  let type=o.type,field=o.text.match(/^{{(\w+)}}$/)?.[1],linkField=o.link.match(/^{{(\w+)}}$/)?.[1];
- html='<div class="between"><h2>'+(isDivider(o)?'Divider':o.cardBackground?'Card background':({text:'Text',image:'Image',shape:'Shape',button:'Button',social:'Social icon'})[type])+'</h2>'+(['text','button'].includes(type)&&!o.lock?btn('editOnCard','Pencil','Edit on card','Edit on card','editOnCard'):'')+btn('close','X','','Canvas settings')+'</div>';
+ html='<div class="between"><h2>'+(isDivider(o)?'Divider':o.cardBackground?'Card background':({text:'Text',image:'Image',shape:'Shape',button:'Button',social:'Social icon'})[type])+'</h2>'+btn('close','X','','Canvas settings')+'</div><div class="elementShortcuts">'+(['text','button'].includes(type)&&!o.lock?btn('editOnCard','Pencil','Edit on card','Edit on card','editOnCard'):'')+pageStudio.sendButton()+'</div>';
  if(o.cardBackground)html+=motionControls();else if(o.lock)html+='<p>This layer is locked.</p>'+btn('unlock','LockOpen','Unlock','','border block');
  else{
- if(['text','button'].includes(type))html+=(field?input(fields[field]||field,'p.'+field,D.p[field]):'')+(field?'<details class="extraExports"><summary>Customize placeholder</summary>':'')+'<label class="editContent">'+(field?'Placeholder':'Content')+'<textarea rows="2" data-key="text" spellcheck="true">'+esc(o.text)+'</textarea></label><label>Insert placeholder<select data-key="insert"><option value="">Choose a field</option>'+Object.keys(D.p).filter(k=>k!='photo').map(k=>'<option value="'+k+'">'+esc(fields[k]||k)+'</option>').join('')+'</select></label>'+(field?'</details>':'');
+ if(['text','button'].includes(type))html+=detailStudio.textEditor(o,field);
  if(type=='image')html+=shapeControls(o)+(safeSrc(resolve(o.src))?btn('motionPromote','Video','Use as card background','Use as card background','border block motionPromote'):'')+btn('replace','ImageUp',o.src?'Replace image':'Add image','Choose image file','border block')+'<p class="mediaTip">PNG and SVG keep transparent areas.</p>'+toggle('matte','Fill behind image',!!o.matte)+(o.matte?color('Frame color','bg',o.bg):'')+input('Image URL', 'src',/^https?:/.test(resolve(o.src))?resolve(o.src):'','url')+input('Alt text','alt',o.alt)+choose('Image fit','fit',o.fit||'cover',['cover','contain','fill']);
  if(type=='social')html+=networkInspector(o,linkField);
  if(isDivider(o))html+=dividerControls(o);
@@ -1996,13 +2264,13 @@ function inspector(){
  if(type==='text')html+=position+btn('autofit','Scan',isParagraph(o)?'Fit height to text':'Fit box to text','Fit box to text','border block');
  if(type==='text')html+=group('Text box',toggle('textFill','Background fill',!!o.textFill)+(o.textFill?color('Fill','bg',o.bg)+input('Corner radius (%)','round',o.round,'number'):''));
  if(type!=='text'&&type!=='social')html+=(type!=='image'?color('Fill','bg',o.bg):'')+input('Corner radius (%)','round',o.round,'number');
- if(type!=='social')html+=(linkField?input('Link URL','p.'+linkField,D.p[linkField]):'')+input(linkField?'Link placeholder':'Link or URL','link',o.link);
+ if(type!=='social'){const target=linkField&&field!==linkField?input('Link URL','p.'+linkField,D.p[linkField]):'';const custom=input('Link or URL','link',o.link);html+=o.link.includes('{{')?target+'<details class="extraExports"><summary>Link settings</summary>'+custom+'</details>':custom}
  html+=group('Layer','<div class="row">'+btn('forward','MoveUp','','Bring forward')+btn('back','MoveDown','','Send backward')+btn('lock'+sel,'Lock','','Lock')+btn('duplicate','Copy','','Duplicate')+btn('delete','Trash2','','Delete','danger')+'</div>')
  }}
  let openPos=$$('#inspector details[open] summary').map(el=>el.textContent);$('#inspector').innerHTML=html;if(openPos)for(let d of $$('#inspector details'))if(openPos.includes(d.firstElementChild.textContent))d.open=true;$('#inspector').querySelectorAll('input[type=number][data-key]').forEach(n=>n.onkeydown=e=>{if(e.key=='Enter')n.blur()})
 }
 function toast(s){clearTimeout(toastTimer);let t=$('#toast');($('#dialog').open?$('#dialog'):document.body).append(t);t.hidden=false;t.textContent=s;toastTimer=setTimeout(()=>t.hidden=true,innerWidth<=660&&s.length<44?2150:4200)}
-function status(){showDraft();$('#title').value=D.title;$('#title').title=D.title;if(document.activeElement!==$('#title'))$('#title').scrollLeft=0;$('#title').style.width=Math.max(65,D.title.length*8.4+15)+'px';$('#history').innerHTML=btn('undo','Undo2','','Undo (Ctrl+Z)')+btn('redo','Redo2','','Redo (Ctrl+Y)');$('[data-action=undo]').disabled=!undo.length;$('[data-action=redo]').disabled=!redo.length}
+function status(){pageStudio.update();showDraft();$('#title').value=D.title;$('#title').title=D.title;if(document.activeElement!==$('#title'))$('#title').scrollLeft=0;$('#title').style.width=Math.max(65,D.title.length*8.4+15)+'px';$('#history').innerHTML=btn('undo','Undo2','','Undo (Ctrl+Z)')+btn('redo','Redo2','','Redo (Ctrl+Y)');$('[data-action=undo]').disabled=!undo.length;$('[data-action=redo]').disabled=!redo.length}
 // Track the most recent write. A render or an older transaction must never
 // announce a successful save before the matching transaction has finished.
 let draftState='loading',writeSerial=0,writeAlerted=false;
@@ -2031,7 +2299,7 @@ function persist(){
  if(!db){if(draftState!=='loading')writeFailed(serial);return}
  try{
   const tx=db.transaction('data','readwrite');
-  tx.objectStore('data').put({D,uploads,logos,socialLibrary},'draft');
+  tx.objectStore('data').put({D,uploads,logos,socialLibrary,pageSet:pageStudio.pack()},'draft');
   showDraft('writing');
   tx.oncomplete=()=>{if(serial===writeSerial){writeAlerted=false;showDraft('saved')}};
   tx.onabort=()=>writeFailed(serial)
@@ -2057,6 +2325,7 @@ function init(){
      if(r.result){
       const stored=r.result;
       if(!stored.D?.p||!Array.isArray(stored.D.a)||!(stored.D.w>0&&stored.D.h>0))throw Error();
+      pageStudio.restore(stored.pageSet);
       D=stored.D;syncCardBackground();clearSelection();
       D.a.forEach(o=>{if(!o.lock&&(o.x<0||o.y<0||o.x+o.w>D.w||o.y+o.h>D.h))bound(o)});
       uploads=Array.isArray(stored.uploads)?stored.uploads:[];
@@ -2066,7 +2335,7 @@ function init(){
      }
      render();showDraft(r.result?'saved':'fresh')
     }catch{
-     ({D,uploads,logos,socialLibrary,last}=previous);clearSelection();render();failed();
+     ({D,uploads,logos,socialLibrary,last}=previous);pageStudio.restore(null);clearSelection();render();failed();
      toast('Could not reopen the draft. Check your saved designs in Design.')
     }
    }
@@ -2076,11 +2345,11 @@ function init(){
 function commit(tag=''){
  syncCardBackground();
  let value=JSON.stringify(D);if(value===last)return;
- if(!tag||tag!==batch||Date.now()-batchTime>850)undo.push(last);
+ if(!tag||tag!==batch||Date.now()-batchTime>850)undo.push(pageStudio.point(last));
  if(undo.length>60)undo.shift();batch=tag;batchTime=Date.now();redo=[];last=value;persist()
 }
 function render(){tools();library();inspector();draw();status();hdFonts.sync()}
-function resetFit(){auto=true;panX=panY=0}
+function resetFit(){workScroll.cancel();auto=true;panX=panY=0}
 function select(i){setSelection(i<0?[]:[i]);refreshSelection()}
 function brand(c){for(let o of D.a)for(let k of ['color','bg','accent'])if(o[k]==D.c)o[k]=c;D.c=c}
 function bound(o){o.w=clamp(o.w,1,D.w);o.h=clamp(o.h,1,D.h);o.x=clamp(o.x,0,D.w-o.w);o.y=clamp(o.y,0,D.h-o.h)}
@@ -2102,8 +2371,9 @@ function add(key,x,y,src,imageOptions={}){
 const overlap=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
 function change(e){
  let el=e.target,k=el.dataset.key,v=el.value,o=selected();if(!k||k=='remote')return;if(gridDraft)cancelGrid();
+ if(k.startsWith('p.')&&tab==='Details'&&$('#library').contains(el))return detailStudio.apply(k.slice(2),v,el);
  if(k==='selectionFont')return setSelectionFont(v);
- if(k.startsWith('p.'))D.p[k.slice(2)]=v;
+ if(k.startsWith('p.')){D.p[k.slice(2)]=v;if(tab==='Details')detailStudio.mirror(k.slice(2),v);}
  else if(['brand','background','color','bg','accent'].includes(k)){if(!/^#[0-9a-f]{6}$/i.test(v))return;
  if(k=='brand')brand(v);else if(k=='background')D.bg=v;else o[k]=v;
  $$('[data-key="'+k+'"]').forEach(n=>{if(n!==el)n.value=v})}
@@ -2133,7 +2403,7 @@ function change(e){
  if(el.tagName=='SELECT'||el.type=='checkbox')inspector();
 }
 document.addEventListener('input',change);
-document.addEventListener('change',e=>{let k=e.target.dataset.key;if(k&&k!='remote'){if(e.target.type=='number')change(e);if($('#inspector').contains(e.target)&&['color','number'].includes(e.target.type))inspector();else if(tab=='Details')inspector();if(tab=='Details'&&!$('#library').contains(e.target))library()}});
+document.addEventListener('change',e=>{let k=e.target.dataset.key;if(k&&k!='remote'){if(tab==='Details'&&k.startsWith('p.'))return;if(e.target.type=='number')change(e);if($('#inspector').contains(e.target)&&['color','number'].includes(e.target.type))inspector();else if(tab=='Details')inspector();if(tab=='Details'&&!$('#library').contains(e.target))library()}});
 $('#title').oninput=e=>{D.title=e.target.value;commit('title')};
 $('#title').onchange=()=>{D.title=D.title.trim()||'My signature';commit();status()};
 $('#title').addEventListener('blur',()=>requestAnimationFrame(()=>{if(document.activeElement!==$('#title'))$('#title').scrollLeft=0}));
@@ -2332,7 +2602,12 @@ function dialog(title,html){
  let d=$('#dialog');document.body.append($('#toast'));$('#toast').hidden=true;d.innerHTML='<div class="dialogTitle"><h2 id="dialogHeading">'+esc(title)+'</h2>'+btn('dismiss','X','','Close')+'</div>'+html;if(!d.open)d.showModal()
 }
 function act(a){
+ if(a==='pages')return pageStudio.overview();
+ if(a==='copyToPage')return pageStudio.copyTo();
  if(!a)return;
+ if(a==='pageAdd')return pageStudio.add();
+ if(a==='pageCopy')return pageStudio.add(true);
+ if(groupTypeSize.handle(a))return;
  if(a==='toolFinder')return openToolFinder();
  if(a==='dimensions'||a==='resizeCard')return focusCardSize();
  let o=selected(),n=parseInt(a.match(/\d+$/)?.[0]);
@@ -2356,9 +2631,10 @@ function act(a){
  if(a=='image'){replaceIndex=null;return $('#imageFile').click()}
  if(a=='more')return toggleOptions($('#menu').hidden);
  if(a.startsWith('tab')){
+  panelView.show();
   tab=kinds[n]; mobileLayers=tab==='Layers'&&innerWidth<=880;
   if(tab==='Design'||innerWidth<=880&&!mobileLayers)clearSelection();
-  render();$('#library').scrollTop=0;if(tab==='Design'||innerWidth<=880)$('#inspector').scrollTop=0;return}
+  $('#toast').hidden=true;render();$('#library').scrollTop=0;if(tab==='Design'||innerWidth<=880)$('#inspector').scrollTop=0;return}
  if(a.startsWith('template')||a=='blank'){
   const keep=a!=='blank'&&!!$('#templateDetails')?.checked;
   const p=clone(keep?D.p:profile);
@@ -2366,7 +2642,7 @@ function act(a){
   D={...model(a=='blank'?-1:n,p),title:keep?D.title:a==='blank'?'My signature':names[n]||'My signature',tight:true};
   fitDetails();clearSelection();hand=false;multiPick=false;resetFit();if(a=='blank')tab='Elements'
  }
- else if(a=='undo'||a=='redo'){let from=a=='undo'?undo:redo;if(!from.length)return;(a=='undo'?redo:undo).push(last);last=from.pop();D=JSON.parse(last);batch='';clearSelection();resetFit();persist()}
+ else if(a==='undo'||a==='redo'){pageStudio.travel(a==='undo');render();return}
  else if(a=='hand'||a=='pointer'){hand=a==='hand';multiPick=false}
  else if(['in','out','actual','fit'].includes(a)){if(a=='fit')resetFit();else{auto=false;zoom=a=='actual'?1:Math.max(.15,Math.min(4,zoom+(a=='in'?.1:-.1)))}return fit()}
  else if(a=='close'){multiPick=false;return select(-1)}
@@ -2380,9 +2656,9 @@ function act(a){
  else if(['replace','upload','portrait'].includes(a)){replaceIndex=a=='upload'?null:a=='portrait'?'profile':sel;return $('#imageFile').click()}
  else if(a=='remote'){let s=$('[data-key=remote]').value;if(!/^https?:\/\//i.test(s))return toast('Enter a full image URL beginning with https://');uploads.push(s);library();return add('image',null,null,s)}
  else if(['text','image','shape','line'].includes(a))return add(a);
- else if(a=='shortcuts')return dialog('Keyboard shortcuts',[['Find a tool','/'],['Scale the card','Drag a corner'],['Resize the card','Drag a side'],['Pick a color','I'],['Select and move','V'],['Select multiple','Shift or Ctrl / ⌘ + click'],['Box select','Drag across the canvas'],['Select all unlocked','Ctrl / ⌘ + A'],['Constrain movement','Shift + drag'],['Ignore snapping','Alt + drag'],['Pan','H or hold Space'],['Add text','T'],['Edit on card','Enter or F2'],['Finish editing','Ctrl / ⌘ + Enter'],['Move selection','Arrow keys'],['Move by 10 pixels','Shift + arrow keys'],['Duplicate','Ctrl / ⌘ + D'],['Undo / redo','Ctrl / ⌘ + Z / Shift + Z'],['Delete','Delete or Backspace'],['Deselect','Esc']].map(([s,k])=>'<section class="between">'+s+'<b>'+k+'</b></section>').join(''));
+ else if(a=='shortcuts')return dialog('Keyboard shortcuts',[['Find a tool','/'],['Scale the card','Drag a corner'],['Resize the card','Drag a side'],['Pick a color','I'],['Select and move','V'],['Select multiple','Shift or Ctrl / ⌘ + click'],['Box select','Drag across the canvas'],['Select all unlocked','Ctrl / ⌘ + A'],['Constrain movement','Shift + drag'],['Ignore snapping','Alt + drag'],['Pan','Scroll or hold Space'],['Pan sideways','Shift + wheel'],['Zoom','Ctrl / ⌘ + wheel'],['Change page','Page Up / Down'],['Focused page tab','← / → · Home / End'],['Add text','T'],['Edit on card','Enter or F2'],['Finish editing','Ctrl / ⌘ + Enter'],['Move selection','Arrow keys'],['Move by 10 pixels','Shift + arrow keys'],['Duplicate','Ctrl / ⌘ + D'],['Undo / redo','Ctrl / ⌘ + Z / Shift + Z'],['Delete','Delete or Backspace'],['Deselect','Esc']].map(([s,k])=>'<section class="between">'+s+'<b>'+k+'</b></section>').join(''));
  else if(a=='open')return $('#openFile').click();
- else if(a=='save'){if($('#dialog').open&&$('#dialog [data-action=save]'))$('#dialog').close();return download(new Blob([JSON.stringify(D)],{type:'application/json'}),'json')}
+ else if(a=='save'){if($('#dialog').open&&$('#dialog [data-action=save]'))$('#dialog').close();return download(new Blob([JSON.stringify(pageStudio.file())],{type:'application/json'}),'json')}
  else if(['copyimage','preview','html','source','copy','plain','png','confirmcopy','draft'].includes(a))return output(a);
  else if(multiple()&&['duplicate','delete'].includes(a))return editGroup(a);
  else if(o){
@@ -2399,7 +2675,7 @@ function act(a){
  }
  commit();render()
 }
-document.addEventListener('click',e=>{if(drag?.card)return;let b=e.target.closest('button');if(b?.id!=='more'&&!$('#menu').hidden)toggleOptions(false,!!b?.closest('#menu'));if(!b)return;if(gridDraft&&!b.closest('#inspector,#zoom,#gridArrange'))cancelGrid();if(socialButton(b)||handleArrangeButton(b,e))return;if(b.dataset.add){if(!suppress){if(b.dataset.add==='image')act('image');else add(b.dataset.add)}return}act(b.dataset.action||b.id)});
+document.addEventListener('click',e=>{if(drag?.card)return;let b=e.target.closest('button');if(b?.id!=='more'&&!$('#menu').hidden)toggleOptions(false,!!b?.closest('#menu'));if(!b)return;if(gridDraft&&!b.closest('#inspector,#zoom,#gridArrange'))cancelGrid();if(b.dataset.detailToggle)return detailStudio.toggle(b.dataset.detailToggle,b);if(pageStudio.buttons(b)||groupTypeSize.handle(b.dataset.action,e)||socialButton(b)||handleArrangeButton(b,e))return;if(b.dataset.add){if(!suppress){if(b.dataset.add==='image')act('image');else add(b.dataset.add)}return}act(b.dataset.action||b.id)});
 // The properties and font panels can own a live input. Resizing should
 // reposition the saved-design list without recreating those controls.
 function syncPanelLayout(){
@@ -2415,7 +2691,7 @@ function syncPanelLayout(){
  target.scrollTop=0
 }
 window.onresize=()=>{
- if(drag?.card)stopDrag(true);
+ if(drag?.card||drag?.typeScale)stopDrag(true);
  hideToolHint();syncPanelLayout();fit();
  if(!sampler)drawSelection()
 };
@@ -2425,13 +2701,14 @@ const point=e=>{let r=$('#board').getBoundingClientRect();return {x:(e.clientX-r
 const readFile=f=>new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
 const loadImg=(src,cors=false)=>new Promise((ok,no)=>{let im=new Image();if(cors)im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=no;im.src=src});
 async function images(files,x,y){
- for(let f of files){try{let {data,im}=await imageAsset(f);let ratio=Math.min(1,1000/Math.max(im.width,im.height));
+ const targetCard=D;
+ for(let f of files){try{let {data,im}=await imageAsset(f);if(targetCard!==D)return toast("The page changed. Choose the file again.");let ratio=Math.min(1,1000/Math.max(im.width,im.height));
  if((ratio<1||f.size>500000)&&!data.startsWith('data:image/png')&&!data.startsWith('data:image/gif')){let c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*ratio));c.height=Math.max(1,Math.round(im.height*ratio));c.getContext('2d').drawImage(im,0,0,c.width,c.height);data=c.toDataURL('image/webp',.9)}
  uploads.push(data);
  // Wide logos should not lose their edges when replacing the default portrait.
- const dest=replaceIndex==='profile'?D.a.find(o=>o.src==='{{photo}}'&&!o.hide):replaceIndex!=null?D.a[replaceIndex]:null;
+ const dest=replaceIndex==='profile'?detailStudio.portrait():replaceIndex!=null?D.a[replaceIndex]:null;
  if(dest&&!dest.frame&&!dest.fit&&im.width>im.height*1.6){dest.round=0;dest.fit='contain'}
- if(replaceIndex=='profile'){D.p.photo=data;setSelection([D.a.findIndex(v=>v.src==='{{photo}}'&&!v.hide)]);$('#inspector').scrollTop=0}else if(replaceIndex!=null){let o=D.a[replaceIndex];if(o.src=='{{photo}}')D.p.photo=data;else o.src=data}
+ if(replaceIndex=='profile'){if(!dest){replaceIndex=null;return toast('No room for a portrait. Resize the card first.')}D.p.photo=data;setSelection([D.a.indexOf(dest)]);$('#inspector').scrollTop=0}else if(replaceIndex!=null){let o=D.a[replaceIndex];if(o.src=='{{photo}}')D.p.photo=data;else o.src=data}
  else{const factor=Math.min(170/im.width,115/im.height,D.w/im.width,D.h/im.height);add('image',x,y,data,{w:Math.max(1,Math.round(im.width*factor)),h:Math.max(1,Math.round(im.height*factor)),alt:f.name.replace(/\.[^.]+$/,'')})}
  replaceIndex=null;commit();persist();render()}catch(err){toast(err.message||'Choose a valid PNG, SVG, JPG, WebP, GIF, AVIF or BMP file.')}}
 }
@@ -2473,7 +2750,8 @@ function imagePaste(e){
  }
  if(/^https:\/\//i.test(src)){
   e.preventDefault();
-  return loadImg(src).then(im=>{
+  const pastedOn=D;return loadImg(src).then(im=>{
+   if(pastedOn!==D)return toast('The page changed. Paste again.');
    const f=Math.min(170/im.width,115/im.height,D.w/im.width,D.h/im.height);
    add('image',undefined,undefined,src,{w:Math.max(1,Math.round(im.width*f)),h:Math.max(1,Math.round(im.height*f)),alt})
   }).catch(()=>toast('That image link could not be opened. Upload the file instead.'))
@@ -2481,10 +2759,12 @@ function imagePaste(e){
 }
 document.addEventListener('paste',imagePaste);
 
-function parseDesignFile(raw){
+function parseDesignFile(raw,nested=false){
  const v=JSON.parse(raw),hex=c=>/^#[a-f0-9]{6}$/i.test(c),valid=n=>Number.isInteger(n)&&n>=0&&n<=1600;
  if(!v||!valid(v.w)||!valid(v.h)||!v.w||!v.h||!hex(v.bg)||!hex(v.c)||typeof v.title!='string'||!v.p||typeof v.p.photo!='string'||Object.keys(v.p).some(k=>!/^[a-zA-Z]\w*$/.test(k)||typeof v.p[k]!='string')||!Array.isArray(v.a)||v.a.length>500)throw Error();
+ if(v.parked!==undefined&&(!v.parked||typeof v.parked!=='object'||Array.isArray(v.parked)||Object.entries(v.parked).some(([k,s])=>!Object.hasOwn(v.p,k)||typeof s!=='string')))throw Error();
  for(let o of v.a){if(o.cardBackground!==undefined&&(typeof o.cardBackground!=='boolean'||o.type!=='image')||['transparentBg','divider','textFill'].some(k=>o[k]!==undefined&&typeof o[k]!=='boolean'))throw Error();if(o.unmasked&&(!Array.isArray(o.unmasked)||!valid(o.unmasked[0])||!valid(o.unmasked[1])||!['contain','cover','fill'].includes(o.unmasked[2])))throw Error();if(!['shape','image','text','social','button'].includes(o.type)||![o.w,o.h,o.x,o.y,o.round,o.size].every(valid)||![o.color,o.bg,o.accent||ink].every(hex)||!hdFonts.valid(o.font)||!validParagraph(o)||!['cover','fill','contain',undefined].includes(o.fit)||typeof o.text!='string'||typeof o.link!='string'||(o.type==='social'?!validBadgeDesign(o):o.kind&&!Object.hasOwn(paths,o.kind))||(o.src&&typeof o.src!='string'))throw Error()}
+ if(Object.hasOwn(v,'hdPages')){if(nested)throw Error();pageStudio.check(v.hdPages,true)}
  return v
 }
 let fileTurn=0;
@@ -2498,7 +2778,7 @@ $('#openFile').onchange=async e=>{
 
  if(turn!==fileTurn)return;
   if(prior!==last)return toast('Your card changed. Open the file again.');
-  D=v;restoreParagraphs();clearSelection();hand=false;multiPick=false;resetFit();commit();render();toast('Design opened')
+  const manyPages=pageStudio.load(v);restoreParagraphs();clearSelection();hand=false;multiPick=false;resetFit();if(manyPages){last=JSON.stringify(D);persist()}else commit();render();toast('Design opened')
  }catch{if(turn===fileTurn)toast('Choose a valid HueDrop .json file.')}};
 
 function download(blob,ext,title=D.title){let a=document.createElement('a');a.download=(title||'signature').replace(/[^a-zA-Z0-9_-]+/g,'-')+'.'+ext;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
@@ -2579,22 +2859,22 @@ function showQuick(){
  const used=new Set();
  for(const o of D.a.filter(o=>!o.hide))for(const f of [o.text,o.link])for(const m of f.matchAll(/\{\{(\w+)\}\}/g))used.add(m[1]);
  let keys=Object.keys(D.p).filter(k=>k!=='photo'&&used.has(k));
- if(!keys.length)keys=['name','role','company','phone','email','web'].filter(k=>Object.hasOwn(D.p,k));
- const editor=keys.map(k=>'<label>'+esc(fields[k]||k) +editLineInput(k,D.p[k])+'</label>').join('');
+ if(!keys.length)keys=['name','role','company','phone','email','web','address'].filter(k=>Object.hasOwn(D.p,k));
+ const quickRow=k=>'<label>'+esc(fields[k]||k)+editLineInput(k,detailStudio.value(k))+'</label>';const editor=keys.map(quickRow).join(''),extras=Object.keys(D.p).filter(k=>!keys.includes(k)&&k!=='photo'&&!detailStudio.placed(k));
  const custom=D.a.map((o,i)=>o.type==='text'&&!o.hide&&!o.lock&&!o.text.includes('{{')?'<label>Custom text<textarea data-line="'+i+'" rows="'+(isParagraph(o)?4:1)+'">'+esc(o.text)+'</textarea></label>':'').join('');
- dialog('Edit details','<div class="quick"><p>Update the details used in your signature. Linked fields update together.</p><div class="quickGrid">'+editor+custom+directSocialFields(true)+'</div>'+fontAll().replace('data-key="fonts"','id="quickFace"')+'<div class="quickActions">'+btn('dismiss','','Cancel')+btn('detailsSave','Check','Apply changes','Apply changes','primary')+'</div></div>');
+ dialog('Edit details','<div class="quick"><p>Apply your edits to the current page.</p><div class="quickGrid">'+editor+custom+directSocialFields(true)+'</div>'+(extras.length?'<details class="extraExports"><summary>Add more details</summary><div class="quickGrid">'+extras.map(quickRow).join('')+'</div></details>':'')+fontAll().replace('data-key="fonts"','id="quickFace"')+'<div class="quickActions">'+btn('dismiss','','Cancel')+btn('detailsSave','Check','Apply changes','Apply changes','primary')+'</div></div>');
  $('#quickFace').onchange=e=>e.target.style.fontFamily=face(e.target.value);
  $('#dialog input')?.focus()
 }
 function saveQuick(){
  for(const el of $$('#dialog [data-quick-social]')){const o=D.a[+el.dataset.quickSocial];if(o?.type==='social'&&!o.lock)o.link=el.value.trim()}
- for(const el of $$('#dialog [data-quick]'))D.p[el.dataset.quick]=el.value.trim();
+ const before=detailStudio.geometry();for(const el of $$('#dialog [data-quick]')){const k=el.dataset.quick,v=el.value.trim();if(v!==detailStudio.value(k))detailStudio.setValue(k,v)}
  for(const el of $$('#dialog [data-line]'))D.a[+el.dataset.line].text=el.value;
  const font=$('#quickFace').value;
  for(const o of D.a){
   if(font&&['text','button'].includes(o.type))o.font=font;
  }
- fitDetails();$('#dialog').close();commit();clearSelection();render()
+ fitDetails();detailStudio.layout(before);$('#dialog').close();commit();clearSelection();render()
 }
 
 
@@ -2652,7 +2932,7 @@ async function clipboard(s,html,localCount=0,message=''){
    const r=document.createRange();r.selectNodeContents($('#manual'));getSelection().removeAllRanges();getSelection().addRange(r);return false
   }
  }
- toast(message||(html?'Signature copied':'Copied to clipboard'));return true
+ if(message==='Signature copied'&&!$('#dialog').open){$('#toast').hidden=true;panelView.copied()}else toast(message||(html?'Signature copied':'Copied to clipboard'));return true
 }
 
 // Signature text uses an installed fallback when a mail client blocks web fonts.
@@ -6240,18 +6520,19 @@ const myTemplates=(()=>{
  }
  function picker(){
   const mine=mode==='mine';
+  const cards=entries.filter(m=>!(m.pageCount>1));
   const tabs='<div class="templateTabs" role="group" aria-label="Template library">'+
    '<button data-action="presetAll" aria-pressed="'+!mine+'">Built-in</button>'+
-   '<button data-action="presetMine" aria-pressed="'+mine+'">My templates'+(entries.length?' <span>'+entries.length+'</span>':'')+'</button></div>';
+   '<button data-action="presetMine" aria-pressed="'+mine+'">My templates'+(cards.length?' <span>'+cards.length+'</span>':'')+'</button></div>';
   const actions='<div class="templateActions">'+
    btn('presetNew','Save','Save as template','Save as template','border block')+
    btn('presetImport','Upload','','Import template (.json)','border importPreset')+'</div>';
   const header='<div class="between templateTitle"><h2>Templates</h2>'+btn('blank','FilePlus2','Blank','Start from scratch','scratch')+'</div>'+actions+tabs;
   if(!mine)return header;
-  if(!entries.length)return header+'<div class="presetEmpty">'+icon('LayoutTemplate',25)+'<h3>My templates</h3><p>Save this card or import a HueDrop file to reuse it in this browser.</p></div>';
+  if(!cards.length)return header+'<div class="presetEmpty">'+icon('LayoutTemplate',25)+'<h3>My templates</h3><p>Save this card or import a HueDrop file to reuse it in this browser.</p></div>';
   const keep='<label class="templateReuse"><input type="checkbox" id="templateDetails" '+(keepDetails?'checked':'')+'>Keep current details</label>';
-  const filter=entries.length<5?'':'<div class="templateSearch">'+icon('Search',16)+'<input type="search" id="findTemplates" aria-label="Search my templates" placeholder="Search my templates"></div><p id="noTemplateResults" hidden>No matching templates.</p>';
-  return header+filter+keep+entries.map(m=>{
+  const filter=cards.length<5?'':'<div class="templateSearch">'+icon('Search',16)+'<input type="search" id="findTemplates" aria-label="Search my templates" placeholder="Search my templates"></div><p id="noTemplateResults" hidden>No matching templates.</p>';
+  return header+filter+keep+cards.map(m=>{
 
 
 
@@ -6273,7 +6554,7 @@ const myTemplates=(()=>{
    const id=esc(m.id),name=esc(m.name);
    return '<div class="designRow">'+
     '<button type="button" class="designOpen" data-action="presetLoad_'+id+'" title="Open '+name+'">'+pic(m)+
-    '<span class="designName">'+name+'<small>'+m.w+' × '+m.h+(m.motion?' · GIF':'')+'</small></span></button>'+
+    '<span class="designName">'+name+'<small>'+m.w+' × '+m.h+(m.motion?' · GIF':'')+(m.pageCount>1?' · '+m.pageCount+' pages':'')+'</small></span></button>'+
     btn('presetMore_'+id,'Ellipsis','','Manage '+m.name,'designMore')+'</div>'
   }).join('');
   const colorsHTML=colors.map((c,i)=>'<button type="button" class="designTheme" data-action="theme'+i+'" aria-label="Apply '+esc(fonts[i])+' theme" title="'+esc(fonts[i])+' · '+esc(c)+'" style="color:'+c+';font-family:'+esc(fonts[i])+'">Aa</button>').join('');
@@ -6294,8 +6575,8 @@ const myTemplates=(()=>{
   const title=remove?'Delete '+what+'?':update?'Replace '+what+'?':rename?'Rename '+what:inDesign?'Save design':'Save as template';
   const submit=remove?'Delete':update?'Replace':rename?'Rename':'Save '+what;
   const note=remove?'Delete “'+esc(name)+'” from your library? The open card will stay as it is.':
-   update?'Replace “'+esc(name)+'” with the current card, including its text, links and artwork?':
-   rename?'Enter a new name.':source?'Add an editable copy to My templates. Your open card stays as it is.':'Save a reusable copy in this browser, including text, links and artwork.';
+   update&&inDesign&&(item?.pageCount>1||pageStudio.count>1)?'Replace “'+esc(name)+'” ('+(item.pageCount||1)+((item.pageCount||1)===1?' page':' pages')+') with '+(pageStudio.count===1?'only the current card':'all '+pageStudio.count+' open pages')+'?':update?'Replace “'+esc(name)+'” with the current card, including its text, links and artwork?':
+   rename?'Enter a new name.':source&&inDesign?'Save an editable copy in My designs.':source?'Add an editable copy to My templates. Your open card stays as it is.':inDesign&&pageStudio.count>1?'Save all '+pageStudio.count+' pages in this browser.':!inDesign&&pageStudio.count>1?'Save the current page as a reusable template.':'Save a reusable copy in this browser, including text, links and artwork.';
   dialog(title,'<div class="presetDialog"><p>'+note+'</p>'+
    (remove||update?'':'<label>'+(inDesign?'Design':'Template')+' name<input id="presetName" autocomplete="off" maxlength="55" value="'+esc(name)+'"></label>')+
    '<div class="quickActions">'+btn('dismiss','','Cancel')+btn('presetConfirm',remove?'Trash2':'Check',submit,submit,remove?'border danger':'primary')+'</div></div>');
@@ -6320,14 +6601,14 @@ const myTemplates=(()=>{
    const id=item?.id||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
    let meta={...item,name,id},design;
    if(kind==='save'||kind==='update'){
-    design=clone(state.source||D);design.title=name;design.templateKey=id;
+    design=clone(state.source||(state.inDesign?pageStudio.file():D));design.title=name;if(!design.hdPages)design.templateKey=id;
     const front=design.a.map((o,i)=>visibleFor(o,design.p)?i:-1).filter(i=>i>=0);
     const {bg,w,h}=design,motion=front.some(i=>design.a[i].type==='image'&&isMotionUrl(resolve(design.a[i].src,design.p)));
 
 
     const preview=await Promise.race([thumbnail(design,front),new Promise(ok=>setTimeout(()=>ok(''),4000))]);
     if(pending!==state||!state.el.isConnected||!$('#dialog').open)return;
-    Object.assign(meta,{bg,w,h,motion,preview})
+    Object.assign(meta,{bg,w,h,motion,preview,pageCount:design.hdPages?.items.length||1})
    }
    await mutate(kind,meta,design);
    if(pending!==state||!state.el.isConnected||!$('#dialog').open){reload();return}
@@ -6343,27 +6624,29 @@ const myTemplates=(()=>{
  function manage(item){
   const id=esc(item.id);
   const action=(a,g,label)=>btn('preset'+a+'_'+id,g,label,label,'border block');
-  dialog(item.name,'<div class="presetDialog">'+pic(item)+'<p>'+item.w+' × '+item.h+' px · Saved in this browser</p>'+
+  dialog(item.name,'<div class="presetDialog">'+pic(item)+'<p>'+item.w+' × '+item.h+' px'+(item.pageCount>1?' · '+item.pageCount+' pages':'')+' · Saved in this browser</p>'+
    btn('presetLoad_'+id,'LayoutTemplate','Edit a copy','Edit a copy','primary block')+
-   action('Details','UserRound','Use with current details')+action('Update','RefreshCw','Replace with current card')+
+   action('Details','UserRound',item.pageCount>1?'Open with details on active page':'Use with current details')+action('Update','RefreshCw',item.pageCount>1||tab==='Design'&&pageStudio.count>1?'Replace with current design':'Replace with current card')+
    action('Duplicate','Copy','Duplicate')+action('Rename','Pencil','Rename')+action('Download','Download',tab==='Design'?'Download design':'Download template')+
    btn('presetDelete_'+id,'Trash2',tab==='Design'?'Delete design':'Delete template',tab==='Design'?'Delete design':'Delete template','danger block')+'</div>')
  }
  async function open(item,action){
+  const openEpoch=pageStudio.epoch,openTab=tab;
   const before=last;
   try{
    const saved=await read(prefix+item.id);
    if(!saved||!Array.isArray(saved.a))throw Error('This design could not be opened. Check Saved designs again.');
    if(action==='Download'){download(new Blob([JSON.stringify({...saved,title:item.name})],{type:'application/json'}),'json',item.name);return}
    if(action==='Duplicate')return promptFor('save',null,{...saved,title:item.name});
-   if(before!==last)return toast('Your card changed. Choose the saved design again.');
+   if(before!==last||openEpoch!==pageStudio.epoch||openTab!==tab)return toast('Your card changed. Choose the saved design again.');
    if($('#dialog').open)$('#dialog').close();
-   const details=D.p;D=saved;D.title=item.name;
+   const details=D.p,multi=tab==='Design'&&!!saved.hdPages;
+   if(multi)pageStudio.load(saved);else{delete saved.hdPages;D=saved;D.title=item.name}
    if(action==='Details'){
     D.p={...saved.p,...details};fitDetails()
    }
-   D.templateKey=item.id;
-   restoreParagraphs();clearSelection();hand=false;multiPick=false;resetFit();commit();render();
+   if(!multi)D.templateKey=item.id;
+   restoreParagraphs();clearSelection();hand=false;multiPick=false;resetFit();if(multi){last=JSON.stringify(D);persist()}else commit();render();
    toast(innerWidth<660?'Opened an editable copy':'Opened an editable copy of '+item.name)
   }catch(e){toast(e.message||'Unable to open this design.')}
  }
@@ -6372,7 +6655,7 @@ const myTemplates=(()=>{
   e.target.value='';
   const turn=++fileTurn;
   try{
-   const source=parseDesignFile(await file.text());
+   const source=parseDesignFile(await file.text());delete source.hdPages;
    if(turn!==fileTurn||$('#dialog').open||drag||inlineEditing())return;
    if(tab!=='Templates')act('tab0');
    promptFor('save',null,source)
@@ -6933,6 +7216,7 @@ function drawBox(box){
  outline.className='selectionEdges';
  outline.setAttribute('aria-hidden','true');
  Object.assign(outline.style,{left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'});
+ groupTypeSize.handles(outline);
  $('#board').append(outline)
 }
 // One movement delta for the whole set, including near the four card edges.
@@ -6990,7 +7274,8 @@ function selectionTip(){
 }
 function layerHelp(){
  const n=selectedSocialIds().length;
- return '<div class="layerIntro"><p>Shift-click layers to select several, or use the multi-select tool.</p><button data-arr-ui="all" title="Select all unlocked elements" class="border">'+icon('SquareDashed',15)+'Select all</button>'+
+ return '<div class="layerIntro"><p>Shift-click layers to select several, or use the multi-select tool.</p><div class="selectLayerRow"><button data-arr-ui="all" title="Select all unlocked elements" class="border">'+icon('SquareDashed',15)+'Select all</button><button data-action="chooseType" title="Select all text" class="border">'+icon('Type',15)+'All text</button></div>'+
+  (multiple()&&selectedTypeIds().length?'<button class="border mobileType" data-action="showType">'+icon('Type',16)+'Resize selected text</button>':'')+(multiple()?pageStudio.sendButton():'')+
   (n>1?'<button class="primary openSocialSize" data-arr-ui="showSize">'+icon('Ruler',16)+'Size '+n+' social icons</button>':'')+'</div>'
 }
 function arrangeTools(){
@@ -7044,7 +7329,7 @@ function groupTypeControl(){
  if(!ids.length)return '';
  const families=new Set(ids.map(i=>D.a[i].font));
  return '<section class="selectionType"><div class="between"><h3>Typography</h3><span>'+ids.length+(ids.length===1?' text layer':' text layers')+'</span></div>'+
-  fontMenu('selectionFont','Font family',D.a[ids[0]].font,families.size>1)+'</section>'
+  fontMenu('selectionFont','Font family',D.a[ids[0]].font,families.size>1)+groupTypeSize.field(ids)+'</section>'
 }
 function setSelectionFont(k){
  if(!multiple()||!hdFonts.valid(k))return;
@@ -7115,7 +7400,7 @@ function arrangeInspector(){
   return '<div class="selectedRow"><button data-arr-edit="'+i+'" title="Edit '+name+'"><span>'+thumb+'</span><span>'+name+'</span></button><button data-arr-remove="'+i+'" title="Remove '+name+' from selection" aria-label="Remove '+name+' from selection">'+icon('Minus',16)+'</button></div>'
  }).join('');
  panel.innerHTML='<div class="between"><h2>'+ids.length+' selected</h2>'+btn('close','X','','Deselect all')+'</div>'+
-  '<div class="selectionSize">'+icon('SquareDashed',15)+'<span id="selectionSize">'+b.w+' × '+b.h+' px</span></div>'+
+  '<div class="selectionSize">'+icon('SquareDashed',15)+'<span id="selectionSize">'+b.w+' × '+b.h+' px</span>'+pageStudio.sendButton()+'</div>'+
   groupTypeControl()+socialSizeControl()+
   '<section class="targetSection"><h3>Alignment</h3><button class="border block targetLink" data-arr-ui="target" aria-label="Change alignment target"><span>Align to</span><strong>'+(alignReference==='canvas'?'Canvas':'Selection')+'</strong>'+icon('ChevronDown',15)+'</button>'+
   '<p>Use the toolbar above the canvas to align edges, center elements or equalize gaps.</p></section>'+
@@ -7152,6 +7437,7 @@ function gridPanel(){
   '<div class="gridActions"><button class="border" data-arr-ui="cancel">Cancel</button><button data-arrange="grid" class="primary" aria-label="Auto-Align">Auto-Align</button></div>'
 }
 function openGrid(){
+ panelView.show();
  if(gridDraft)return cancelGrid();
  if(movableIds().length<2)return;
  mobileLayers=false;gridDraft={...gridValues};
@@ -7412,6 +7698,7 @@ function syncCardGrips(){
  gripSpacing(D.w*scale,D.h*scale)
 }
 function focusCardSize(){
+ panelView.show();
  clearSelection();hand=false;if(innerWidth<=880)tab='Design';
  render();
  const field=$('#inspector [data-key=width]');
@@ -7613,6 +7900,7 @@ document.addEventListener('pointerdown',e=>{
  if(document.activeElement?.matches('input,textarea,select,button'))document.activeElement.blur();
  if(gridDraft){cancelGrid();return}
  if(hand||space||e.button===1){captureScene(e);drag={start,pointer,pan:true,panX,panY};return}
+ const typeGrip=e.target.closest('[data-type-corner]');if(typeGrip)return groupTypeSize.begin(typeGrip,e,start);
  const grip=e.target.closest('[data-card-grip]');
  if(grip&&e.button===0)return beginCardResize(grip.dataset.cardGrip,e,start);
  const additive=multiPick||e.shiftKey||e.metaKey||e.ctrlKey;
@@ -7632,7 +7920,7 @@ document.addEventListener('pointerdown',e=>{
  const toggle=additive&&!handle;
  const collapse=multiple()&&included&&!toggle;
  if(!included&&!toggle)select(i);
- if(!toggle&&!collapse&&!handle&&!multiple()&&e.timeStamp-(window.lastTap||-500)<320&&window.prevTap===i){
+ if(!toggle&&!collapse&&!handle&&!multiple()&&e.timeStamp-(window.lastTap||-500)<(e.pointerType==='touch'?550:320)&&window.prevTap===i){
   window.lastTap=0;editItem(e);return
  }
  window.lastTap=!toggle&&!collapse&&!handle?e.timeStamp:0;window.prevTap=i;
@@ -7648,6 +7936,7 @@ document.addEventListener('pointermove',e=>{
   multiChoose(drag.i,true);drag.rects=selectionRects()
  }
  drag.moved=true;window.lastTap=0;
+ if(drag.typeScale)return groupTypeSize.preview(drag,e);
  if(drag.card)return previewCardResize(drag,e);
  if(drag.key){
   if(!drag.el){const ghost=document.createElement('div');ghost.className='ghost';ghost.textContent=drag.name;document.body.append(ghost);drag.el=ghost}
@@ -7683,6 +7972,7 @@ document.addEventListener('pointermove',e=>{
 function stopDrag(cancel=false,e){
  if(!drag||e&&e.pointerId!==drag.pointer)return;
  const d=drag;drag=null;
+ if(d.typeScale)return groupTypeSize.finish(d,cancel);
  if(d.card)return finishCardResize(d,cancel,e);
  d.el?.remove();$('#board').classList.remove('selecting');
  if(cancel){
@@ -7709,7 +7999,7 @@ function stopDrag(cancel=false,e){
 }
 document.addEventListener('pointerup',e=>stopDrag(false,e));
 document.addEventListener('pointercancel',e=>stopDrag(true,e));
-$('#scene').addEventListener('lostpointercapture',e=>{if(drag?.card&&e.target.id==='scene')stopDrag(true,e)});
+$('#scene').addEventListener('lostpointercapture',e=>{if((drag?.card||drag?.typeScale)&&e.target.id==='scene')stopDrag(true,e)});
 window.addEventListener('blur',()=>{space=false;hideToolHint();if(drag)stopDrag(true)});
 // Single entry point for existing editing commands. Commands use the same
 // selection, file inputs, undo steps, and edit handlers as the regular panels.
@@ -7719,7 +8009,7 @@ function openToolFinder(){
  toggleOptions(false);hideToolHint();hideReference();space=false;
  const showPanel=(index,loc)=>{
   act('tab'+index);
-  const target=loc&&$(loc);
+  const target=loc&&$(loc);if(target?.closest('details'))target.closest('details').open=true;
   if(target){target.scrollIntoView({block:'nearest'});target.focus?.({preventScroll:true})}
  };
  const templates=action=>()=>{showPanel(0);myTemplates.handle('preset'+action)};
@@ -7777,7 +8067,7 @@ function openToolFinder(){
  const type=(...a)=>command('Text & images',...a);
  type('Google Fonts','Type',browseFonts('picks'),'typeface typography family styles library',scope);
  type('Import font','Upload',browseFonts('local'),'local ttf otf woff woff2 typeface',scope);
- type('Select all text','ListFilter',()=>choose(o=>['text','button'].includes(o.type),'Add or unlock text first.'),'multiple bulk font change typography headings');
+ type('Select all text','ListFilter',groupTypeSize.choose,'multiple bulk font size resize type text change typography headings labels');
  type('Social icon size','StretchHorizontal',resizeIcons,'resize group social links badges logos networks',selectedSocialIds().length>1?'Selection':'All icons');
  type('Image shape','Circle','frameBtn','mask rounded corner pill square crop social');
  type('Custom field','CirclePlus','newfield','new placeholder variable');
@@ -7788,6 +8078,7 @@ function openToolFinder(){
  layout('Layers','PanelLeft','tab5','order lock hide manage');
  layout('Align & space','AlignCenter',()=>$('#alignMore').click(),'left right top bottom center middle equal gaps distribute position canvas reference','',count?'':'Select a layer');
  layout('Arrange in grid','Grid3x3',openGrid,'layout rows columns distribute gaps alignment','',count>1?'':'Select 2+ layers');
+ if(pageStudio.canCopy())layout('Copy to page','PageStack','copyToPage','send transfer selected text image duplicate to another tab page', '',pageStudio.canCopy()?'':'Select elements first');
  layout('Snap to guides','Magnet',()=>settings('[data-key=snap]')?.click(),'magnetic align edges',snap?'On':'Off');
  layout('Show grid','Grid3x3',()=>settings('[data-key=grid]')?.click(),'background toggle canvas',grid?'On':'Off');
  layout('Pan','Hand','hand','move view','H');
@@ -7799,6 +8090,9 @@ function openToolFinder(){
  libraryTool('Built-in templates','LayoutTemplate',templates('All'),'all classic sample layouts defaults');
  libraryTool('Add design','FilePlus2','designAdd','blank open new start scratch file');
  libraryTool('Design & themes','SlidersHorizontal','tab6','saved designs color style brand');
+ libraryTool('Pages','PageStack','pages','manage page order cards duplicate rename tabs');
+ libraryTool('Add page','Plus','pageAdd','blank new page');
+ libraryTool('Duplicate page','Copy','pageCopy','copy page variation');
  libraryTool('Open design','FolderOpen','open','import file json');
  libraryTool('Download design','Download','save','save file json export backup');
  const help=(...a)=>command('Review & help',...a);
@@ -7917,17 +8211,27 @@ const guideSections=[
   ['Maximize','Resize an element','Select an unlocked item. Drag the outer handles or set W and H in the small bar next to the card. Drag a field label to scrub its value. Hold Shift when dragging a corner to keep proportions. Circle and Square keep equal sides.'],
   ['Square','Round the corners','Drag any inner dot inward for rounder corners or outward to square them. All four corners change together. On a small element use the corner control or zoom in to see the dots. For text, turn on Background fill first.'],
   ['Type','Size text on the card','Drag a corner to scale the box and letters together. Drag a side to change wrapping. Enter the desired pixel size or use minus and plus while editing. The size applies to the full text box or button.'],
+  ['Type','Resize several text layers','Choose Select all text in Card settings or Layers, or Shift-click specific text and buttons. Enter a pixel size and select Apply. Use − or + to change each by 1 px, or hold Shift for 5 px. Drag a corner of a text-only selection to scale the whole group. Locked and hidden layers stay unchanged.'],
   ['Ruler','Position & size','Open Position & size on a single element. X and Y locate its top left corner in pixels. W and H set its dimensions. The three buttons below move its box to the left, center or right of the card.'],
   ['X','Deselect or cancel','Click empty space or the panel’s X to clear a selection. Esc cancels an active drag, picker, grid preview or menu first.','Esc']
  ]],
  ['workspace','Magnet','Workspace & guides','Open Design or click empty space to find the canvas and workspace settings.',[
+  ['ChevronDown','Minimize panels','Use the arrow beside the zoom controls to hide the panels and enlarge your workspace. Use the arrow again or select a tool in the sidebar to restore them.'],
   ['Magnet','Snap to guides','Turn it on under Workspace. Drag a layer or group close to a card edge, center or another visible layer. Pink lines show the exact match. Handles also snap while you resize. The switch is remembered in this browser.'],
   ['Move','Move freely','Hold Alt on Windows or Option on Mac while dragging to ignore snapping. Use the arrow keys to fine-tune the position by one pixel.','Alt + drag'],
   ['Grid3x3','Show grid','Display a 10 px grid for visual reference. This overlay is separate from Snap to guides and Align to a grid. Neither grid lines nor selection marks appear in email.'],
   ['RectangleHorizontal','Resize the card','Press Esc or tap an empty spot to show the handles. Drag a side to add or remove space. Corners scale the design, including text. Hold Shift at a corner for free sizing. The background follows the card. Press Esc during a drag to cancel or undo after release.'],
   ['Ruler','Exact card size','Click the dimensions above the card or open Tools → Resize card. Enter W and H in pixels. The card fits its contents as you reduce space. Width ranges from 120 to 1,200 and height from 40 to 1,600.'],
   ['Hand','Pan','Choose the hand and drag to move the view. Hold Space while dragging or drag with the middle mouse button for a temporary pan. Press V to return to the arrow.','H'],
+  ['Hand','Scroll the canvas','Roll the wheel to move vertically and hold Shift to move sideways. Hold Ctrl or ⌘ to zoom at the pointer. With Fit canvas on, scrolling moves between pages. Zoom in for free panning. Lists and text editors scroll independently.'],
   ['ZoomIn','Zoom and fit','Use − and + at the bottom to change magnification. Click the percentage for 100%. Fit canvas recenters the card and adjusts the view to the available space.']
+ ]],
+ ['pages','PageStack','Pages','Keep different signatures in one design. Preview, Copy signature and picture exports use the page on screen.',[
+  ['Plus','Add or duplicate','Use + beside the tabs for a blank card at the current size. Open a tab’s menu and choose Duplicate page to carry over the artwork and contact details, then edit the copy independently.'],
+  ['PageStack','Change page','Choose a tab above the canvas or use Page Up and Page Down. On a focused tab, use the arrow keys or Home and End. Scroll over a fitted canvas to change pages.','Page Up / Down'],
+  ['Ellipsis','Manage pages','Use a tab’s three dots to rename, move, duplicate or delete a page. Drag tabs to reorder. Open Pages to see all thumbnails. Undo restores a deleted page.'],
+  ['Copy','Copy to page','Select one or more elements and choose Copy to page in the editing panel. Pick other pages or a new page. Each copy is independent. Undo reverses the whole transfer.'],
+  ['Save','Save every page','The browser saves your draft. Design → Save design and Download design include all pages. Use Design → Add design to reopen a file. Templates save and replace only the current page.']
  ]],
  ['build','LayoutTemplate','Templates & elements','Choose a starting layout, then add your own details and artwork.',[
   ['LayoutTemplate','Templates','Choose a layout from the 12 samples. Turn on Keep current details before choosing one to reuse the information from your open card.'],
@@ -7935,6 +8239,8 @@ const guideSections=[
   ['Upload','Import a template','Use the upload icon beside Save as template to add a HueDrop .json file to My templates. Your current design stays open. Download saved templates to transfer them to another browser.'],
   ['Ellipsis','Manage saved designs','Use the three dots to duplicate, rename, download or delete a design. Use with current details inserts your profile information. Replace with current card updates the saved original. Download a design before changing devices or clearing site data.'],
   ['FilePlus2','Start from scratch','Choose Blank in Templates. You can also use Design → Add design to open a file or start a new card.'],
+  ['UserRound','Details','Type in Details to update a line or add a missing one. Use − to take the value off the card, then + to restore it. Clear the entry to erase it. Changes affect this page only.'],
+  ['Braces','Linked fields','Choose Elements → Linked fields to place the same detail in a second location. Both copies follow edits in Details. Use Add custom detail for a new value.'],
   ['Shapes','Elements','Click a tile to add it, or drag it to a position on the card. Choose Text, Image, Button, Rectangle, Circle or Divider. The top toolbar also has shortcuts for text, images, rectangles and dividers.'],
   ['Type','Add a text box','Choose Paragraph in Elements. Start typing or paste a paragraph. New boxes sit beneath your design, or you can drag the button onto the card to choose a position. Use T for a short line.','T'],
   ['RectangleHorizontal','Buttons','Double-click a button to edit its label. Use its settings for the font, background and destination link.'],
@@ -8250,6 +8556,1022 @@ function setupControlsGuide(){
  for(const event of ['paste','drop','dragover'])root.addEventListener(event,e=>{e.stopPropagation();if(event!=='paste')e.preventDefault()})
 }
 
+// The drawing and mail engines always see exactly one active card. Other
+// pages are kept separate, so copying a signature cannot include another page.
+const pageStudio=(()=>{
+ paths.PageStack='<rect x="7.5" y="3" width="13" height="15" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10M11 7h6m-6 4h4"/>';
+ paths.PageRight='<path d="m14 6 6 6-6 6M4 12h16"/>';
+ paths.PageGrip='<path stroke-width="3.2" d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01"/>';
+ let at=0,items=[null],epoch=0,revision=0,dragIndex=-1,setting=null;
+ const title=(d,i)=>String(d.title||'').trim()||'Page '+(i+1);
+ function uniqueName(name){const used=new Set(all().map(title));let candidate=name,k=2;while(used.has(candidate))candidate=name+' '+k++;return candidate}
+ const all=()=>items.map((d,i)=>i===at?D:d);
+ const pack=()=>items.length>1?{version:1,index:at,title:D.title,items:items.slice()}:null;
+ function file(){
+  const hdPages=pack();
+  return hdPages?{...D,hdPages}:D
+ }
+ function check(set,fromFile=false){
+  if(!set)return;
+  if(set.version!==1||!Array.isArray(set.items)||!Number.isInteger(set.index)||set.index<0||set.index>=set.items.length||
+   set.items[set.index]!==null||typeof set.title!=='string')throw Error('Invalid pages');
+  const valid=set.items.every((d,i)=>{
+   if(i===set.index)return true;
+   if(!d||d.hdPages!==undefined||!Array.isArray(d.a)||!d.p||!Number.isFinite(d.w)||!Number.isFinite(d.h))return false;
+   if(fromFile)parseDesignFile(JSON.stringify(d),true);
+   return true
+  });
+  if(!valid)throw Error('Invalid page data')
+ }
+ function restore(set){
+  check(set);
+  items=set?set.items.slice():[null];at=set?.index??0;epoch++;revision++
+ }
+ function load(d){
+  const {hdPages,...card}=d;
+  if(hdPages){
+   check(hdPages);const prior=snapshot();
+   restore(hdPages);D=card;D.title=hdPages.title;
+   remember(prior)
+  }else D=card;
+  return !!hdPages
+ }
+ // Ordinary edits store the one card they affect. Page actions retain the
+ // immutable, inactive cards by reference. Switching by itself is not an edit.
+ const point=value=>({page:at,value});
+ const snapshot=()=>({set:items.slice(),at,card:last});
+ function remember(prior){
+  undo.push(prior);if(undo.length>60)undo.shift();
+  redo=[];batch='';last=JSON.stringify(D)
+ }
+ function travel(back){
+  const from=back?undo:redo,to=back?redo:undo;
+  if(!from.length)return;
+  const dest=from.pop();
+  const structure=!!dest.set,other=!structure&&dest.page!==at;
+  to.push(structure||other?snapshot():point(last));
+  if(structure){
+   items=dest.set.slice();at=dest.at;last=dest.card
+  }else{
+   if(other){items[at]=D;at=dest.page;items[at]=null}
+   last=dest.value
+  }
+  D=JSON.parse(last);batch='';cardScaleSeries=null;epoch++;revision++;
+  clearSelection();hand=false;resetFit();persist();
+  if(structure||other)requestAnimationFrame(()=>{reveal();announce()})
+ }
+ function finish(){
+  $('#toast').hidden=true;clearSelection();hand=false;multiPick=false;window.lastTap=0;replaceIndex=null;
+  gridDraft=null;cardScaleSeries=null;paragraphAdjustment=null;
+  resetFit();batch='';epoch++;revision++;
+  fileTurn++;last=JSON.stringify(D);
+  render();persist();renderTabs();reveal();announce()
+ }
+ const announce=()=>{$('#selectionNote').textContent='Page '+(at+1)+' of '+items.length+', '+title(D,at)};
+ const available=()=>!drag&&!sampler&&!gridDraft&&!inlineEditing()&&!onCardBusy()&&!$('#dialog').open&&!$('#controlsPage:not([hidden])');
+ function activate(i){
+  if(!available()||!Number.isInteger(i)||i<0||i>=items.length||i===at)return false;
+  items[at]=D;at=i;D=clone(items[i]);items[i]=null;
+  finish();return true
+ }
+ function add(duplicate=false,source=at){
+  if(!available()||source<0||source>=items.length)return;
+  const prior=snapshot(),list=all(),old=list[source];
+  const d=duplicate?clone(old):{...model(-1),w:old.w,h:old.h,bg:old.bg,c:old.c,tight:true};
+  delete d.templateKey;
+  d.title=uniqueName(duplicate?title(old,source)+' copy':'Page '+(list.length+1));
+  at=source+1;list.splice(at,0,null);items=list;D=d;
+  remember(prior);finish();
+  if(!duplicate)$('#selectionNote').textContent='Blank page added. Choose a template or add elements.'
+ }
+ function move(from,to){
+  if(!available()||from===to||from<0||from>=items.length||to<0||to>=items.length)return;
+  const prior=snapshot();items.splice(to,0,items.splice(from,1)[0]);at=items.indexOf(null);
+  remember(prior);epoch++;revision++;persist();renderTabs();reveal();announce()
+ }
+ function remove(i){
+  if(!available()||items.length<2||i<0||i>=items.length)return;
+  const prior=snapshot(),list=all();list.splice(i,1);
+  if(i<at||at===list.length)at--;
+  D=clone(list[at]);list[at]=null;items=list;remember(prior);finish();
+  toast('Page removed. Undo to restore it.')
+ }
+ const thumb=(d,i)=>{
+  const front=d.a.filter(o=>visibleFor(o,d.p));
+  if(!front.length)return '<span class="emptyPage">Blank page</span>';
+  return '<div aria-hidden="true" class="mini pageMini" style="width:'+d.w+'px;height:'+d.h+'px;background:'+d.bg+'">'+
+   front.map((o,k)=>markup(o,k,d.p)).join('')+'</div>'
+ };
+ const preview=(d,i)=>'<div class="pagePaper" style="aspect-ratio:'+d.w+'/'+d.h+';background:'+d.bg+';max-width:'+Math.max(1,Math.round(139*d.w/d.h))+'px">'+thumb(d,i)+'</div>';
+ function row(d,i){
+  const name=esc(title(d,i)),n=i+1;
+  return '<article class="pageRow'+(at===i?' currentPage':'')+'" data-row="'+i+'">'+
+   '<button type="button" class="pagePick" data-pick-page="'+i+'"'+(at===i?' aria-current="page"':'')+' aria-label="Page '+n+', '+name+'">'+
+    '<div class="pageLook">'+preview(d,i)+'</div>'+
+    '<span class="pageLine"><b>'+n+'</b><span>'+name+'</span></span></button>'+
+   '<button class="pageActions" type="button" data-page-settings="'+i+'" aria-label="Page '+n+' options" title="Rename, duplicate, move or delete" aria-haspopup="dialog">'+icon('Ellipsis',17)+'</button>'+
+   (items.length>1?'<div class="pageGrip" draggable="true" title="Drag to reorder" aria-hidden="true">'+icon('PageGrip',15)+'</div>':'')+'</article>'
+ }
+ function options(i){
+  const card=all()[i];if(!card||drag||sampler||gridDraft||inlineEditing())return;
+  setting={i,epoch};
+  const button=(s,g,label,disabled)=>'<button type="button" class="border" data-page-command="'+s+'"'+(disabled?' disabled':'')+'>'+icon(g,16)+label+'</button>';
+  dialog('Page '+(i+1),'<div class="pageOptions"><label for="pageName">Page name</label><div class="renamePage">'+
+    '<input id="pageName" type="text" maxlength="90" value="'+esc(title(card,i))+'"><button class="primary" data-page-command="rename">Save</button></div>'+
+    '<div class="pageMove">'+button('up','ArrowLeft','Move left',i===0)+button('down','PageRight','Move right',i===items.length-1)+'</div>'+
+    button('duplicate','Copy','Duplicate page',false)+
+    '<button class="danger" data-page-command="remove"'+(items.length===1?' disabled':'')+'>'+icon('Trash2',16)+'Delete page</button></div>');
+  const text=$('#pageName');text.focus();text.select();
+  text.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();handle('rename')}}
+ }
+ function handle(action){
+  if(!setting||setting.epoch!==epoch)return;
+  const {i}=setting;
+  if(action==='remove'){
+   dialog('Delete this page?','<p>Remove “'+esc(title(all()[i],i))+'” from this design? The other pages will stay in place.</p><div class="pageConfirm">'+btn('dismiss','X','Cancel','Cancel','border')+
+    '<button class="danger" data-page-command="confirm">Delete page</button></div>');
+   $('#dialog [data-action="dismiss"].border')?.focus();return
+  }
+  const name=$('#pageName')?.value.trim();
+  if(action==='rename'&&!name)return $('#pageName').focus();
+  $('#dialog').close();setting=null;
+  if(action==='rename'){
+   if(name===all()[i].title)return;
+   if(i===at){D.title=name;commit();return}
+   const prior=snapshot();items[i]={...items[i],title:name};remember(prior);revision++;persist();renderTabs();return
+  }
+  if(action==='confirm')return remove(i);
+  if(action==='duplicate')return add(true,i);
+  if(action==='up'||action==='down')return move(i,i+(action==='up'?-1:1))
+ }
+
+ // Copy the visible result and links. Matching fields on the target stay
+ // live. A different person's details must never replace the copied text.
+ let transfer=null;
+ const sendIds=()=>selectionOrder.filter(i=>D.a[i]&&visible(D.a[i])).sort((a,b)=>a-b);
+ function sendButton(){
+  return sendIds().length?'<button type="button" class="sendToPage" data-action="copyToPage" aria-haspopup="dialog" title="Copy selected elements to other pages">'+icon('PageStack',15)+'Copy to page</button>':''
+ }
+ function copyTo(){
+  if(!available())return;
+  const ids=sendIds();
+  if(!ids.length)return toast('Select an element to copy.');
+  transfer={ids,epoch,card:D,value:last};
+  const backdrop=ids.some(i=>D.a[i].cardBackground);
+  const other=all().flatMap((d,i)=>{
+   if(i===at)return [];
+   const reason=d.a.length+ids.length>500?'Layer limit':backdrop&&d.a.some(o=>o.cardBackground)?'Already has a background':'';
+   const name=esc(title(d,i));
+   return ['<label class="sendRow"><input type="checkbox" data-send-target="'+i+'"'+(reason?' disabled':'')+'>'+
+    '<span class="sendIndex">'+(i+1)+'</span><span class="sendChoice"><strong>'+name+'</strong><small>'+(reason||d.w+' × '+d.h+' px')+'</small></span></label>']
+  });
+  dialog('Copy to page','<div class="pageSendBox"><div class="sendTop"><span>'+ids.length+(ids.length===1?' element':' elements')+' selected</span>'+
+   (other.length>1?'<label><input type="checkbox" id="sendAll">All other pages</label>':'')+
+   '</div><div class="sendChoices">'+other.join('')+
+   '<label class="sendRow"><input type="checkbox" data-send-target="new"'+(!other.length?' checked':'')+'>'+
+   '<span class="sendIndex">'+icon('Plus',15)+'</span><span class="sendChoice"><strong>New page</strong><small>Same size as this page</small></span></label></div>'+
+   '<p class="sendNote">Copies stay editable on each page. Your other details stay as they are.</p>'+
+   '<div class="pageConfirm">'+btn('dismiss','','Cancel','Cancel','border')+'<button type="button" class="primary" data-send-pages>Copy</button></div></div>');
+  const choices=$$('[data-send-target]:not(:disabled)'),others=choices.filter(c=>c.dataset.sendTarget!=='new');
+  const allBox=$('#sendAll'),apply=$('[data-send-pages]');
+  if(!others.length)choices.at(-1).checked=true;
+  const count=()=>{
+   const checked=choices.filter(el=>el.checked).length;
+   if(allBox){
+    const selected=others.filter(c=>c.checked).length;
+    allBox.disabled=!others.length;allBox.checked=!!selected&&selected===others.length;
+    allBox.indeterminate=!!selected&&!allBox.checked
+   }
+   apply.disabled=!checked;apply.textContent=checked>1?'Copy to '+checked+' pages':'Copy'
+  };
+  if(allBox)allBox.onchange=()=>{for(const el of others)el.checked=allBox.checked;count()};
+  for(const el of choices)el.onchange=count;
+  count();choices[0]?.focus({preventScroll:true})
+ }
+ // Carry only referenced details. Existing values belong to the destination.
+ function withFields(card,ordered){
+  const p={...card.p},inUse=new Set();
+  const collect=(layers,visit)=>{
+   for(const o of layers)for(const key of ['text','link','src']){
+    const raw=o[key];if(!raw||!raw.includes('{{'))continue;
+    for(const m of raw.matchAll(/\{\{(\w+)\}\}/g))visit(m[1])
+   }
+  };
+  collect(card.a,k=>inUse.add(k));
+  collect(ordered,k=>{
+   if(!Object.hasOwn(D.p,k)||inUse.has(k)||Object.hasOwn(card.parked||{},k))return;
+   if(!Object.hasOwn(p,k)||!p[k]||p[k]===profile[k])p[k]=D.p[k]
+  });
+  return {...card,p}
+ }
+ function fitCopies(ordered,target){
+  const group=clone(ordered);
+  for(const o of group){
+   for(const k of ['text','link','src']){
+    if(!o[k]?.includes('{{'))continue;
+    const seen=resolve(o[k],D.p);
+    if(seen!==resolve(o[k],target.p))o[k]=seen
+   }
+  }
+  if(D.w===target.w&&D.h===target.h)return group;
+  const temp={w:D.w,h:D.h,a:group};
+  const plan=cardPlan(temp,cardExtents(temp),'se',target.w-D.w,target.h-D.h,false);
+  group.forEach((o,i)=>{
+   Object.assign(o,plan.rects[i]);
+   if(o.cardBackground)Object.assign(o,{x:0,y:0,w:target.w,h:target.h});
+   o.w=Math.min(o.w,target.w);o.h=Math.min(o.h,target.h);
+   o.x=clamp(o.x,0,target.w-o.w);o.y=clamp(o.y,0,target.h-o.h);
+   if(plan.f<1&&isParagraph(o))while(o.size>1&&paragraphLayout(o,target.p).height>o.h+.1)o.size--;
+   else if(plan.f<1&&(o.type==='button'||o.type==='text')){
+    for(;o.size>1;o.size--){
+     cardTextMeter.font=(o.italic?'italic ':'')+(o.bold?'bold ':'')+o.size+'px '+face(o.font);
+     const lines=wrappedText(o,target.p).split('\n');
+     if(o.h+.35>=o.size*1.15*lines.length&&lines.every(l=>cardTextMeter.measureText(l).width+(o.kind?o.size+13:0)<=o.w+.1))break
+    }
+   }
+  });
+  return group
+ }
+ // Try nearby free space when an existing address, photo or button would
+ // be hidden. Move the selection as one piece, keeping intentional overlaps.
+ function placeCopies(group,d){
+  const foreground=o=>!o.cardBackground&&!(o.type==='shape'&&o.x===0&&o.y===0&&o.w===d.w&&o.h===d.h);
+  const obstacles=d.a.filter(o=>foreground(o)&&visibleFor(o,d.p)&&!(o.type==='image'&&o.w===d.w&&o.h===d.h));
+  const moving=group.filter(foreground);
+  if(!obstacles.length||!moving.length||group.some(o=>o.cardBackground))return;
+  const hits=(dx,dy)=>moving.some(o=>obstacles.some(f=>o.x+dx<f.x+f.w&&o.x+dx+o.w>f.x&&o.y+dy<f.y+f.h&&o.y+dy+o.h>f.y));
+  if(!hits(0,0))return;
+  const b=rectBounds(group),xs=new Set([0,-b.x,d.w-b.w-b.x]),ys=new Set([0,-b.y,d.h-b.h-b.y]);
+  for(const f of obstacles){
+   xs.add(f.x+f.w+6-b.x);xs.add(f.x-6-b.w-b.x);
+   ys.add(f.y+f.h+6-b.y);ys.add(f.y-6-b.h-b.y)
+  }
+  const possible=(s,l,h)=>[...s].filter(n=>n>=l&&n<=h).sort((a,b)=>Math.abs(a)-Math.abs(b)).slice(0,20);
+  const X=possible(xs,-b.x,d.w-b.x-b.w),Y=possible(ys,-b.y,d.h-b.y-b.h);
+  const next=X.flatMap(x=>Y.map(y=>({x,y,dist:x*x+y*y}))).sort((a,b)=>a.dist-b.dist).find(t=>!hits(t.x,t.y));
+  if(next){for(const o of group){o.x+=next.x;o.y+=next.y}return}
+  // A crowded card can grow vertically, just as it does for a paragraph.
+  // Never obscure a recipient's existing name or shift any foreground layer.
+  const below=Math.max(...obstacles.map(o=>o.y+o.h)),gap=Math.min(9,1600-below-b.h);
+  if(gap<0)return false;
+  const dy=below+gap-b.y,oldHeight=d.h;
+  d.h=Math.max(d.h,Math.min(1600,below+gap+b.h+10));
+  for(const o of group)o.y+=dy;
+  if(d.h!==oldHeight)d.a=d.a.map(o=>
+   o.cardBackground||o.type==='shape'&&o.x===0&&o.y===0&&o.w===d.w&&o.h===oldHeight?{...o,h:d.h}:o
+  );
+  return d.h>oldHeight?'taller':undefined
+ }
+ function sendCopies(){
+  if(!transfer||transfer.card!==D||transfer.epoch!==epoch||transfer.value!==last){
+   modal.close();return toast('The selection changed. Select the elements again.')
+  }
+  const targets=$$('[data-send-target]:checked:not(:disabled)').map(c=>c.dataset.sendTarget);
+  if(!targets.length)return;
+  const original=transfer.ids.map(i=>D.a[i]),prior=snapshot(),list=items.slice(),name=uniqueName('Page '+(list.length+1));
+  let movedTo=-1,copied=[],grew=false;
+  for(const key of targets){
+   const isNew=key==='new',i=isNew?list.length:Number(key);
+   const destCard=isNew?{...model(-1),w:D.w,h:D.h,bg:D.bg,c:D.c,title:name,tight:true}:list[i];
+   const base=destCard&&withFields(destCard,original);
+   if(!base||i===at||base.a.length+original.length>500)return toast('This page cannot hold the selection.');
+   const group=fitCopies(original,base);
+   const placement=placeCopies(group,base);
+   if(placement===false)return toast('No room on '+title(base,i)+'. Choose another page or a smaller selection.');
+   if(placement==='taller')grew=true;
+   const layers=base.a.slice();
+   if(group[0]?.cardBackground){
+    if(layers.some(o=>o.cardBackground))return toast('That page already has a background.');
+    layers.unshift(...group);copied=[0]
+   }else{
+    copied=group.map((o,k)=>layers.length+k);
+    layers.push(...group)
+   }
+   list[i]={...base,a:layers,tight:true};movedTo=i
+  }
+  modal.close();transfer=null;
+  items=list;
+  if(targets.length===1){
+   items[at]=D;at=movedTo;D=clone(items[at]);items[at]=null;
+   remember(prior);finish();setSelection(copied);refreshSelection()
+  }else{
+   remember(prior);epoch++;revision++;persist();renderTabs()
+  }
+  const note=targets.length===1?'Copied to '+title(D,at):'Copied to '+targets.length+' pages';
+  toast(note+(grew?'. Added space below.':''))
+ }
+
+ // The tab strip is the single page navigator. The overview uses the same
+ // state and actions, and its thumbnails exist only while it is open.
+ const nav=$('#pageNav'),strip=$('#pageStrip'),modal=$('#dialog');
+ let scheduled=0,rendered='';
+ nav.querySelector('[data-action=pages]').innerHTML=icon('PageStack',17);
+ nav.querySelector('.tabAdd').innerHTML=icon('Plus',18);
+ const tabName=(d,i)=>title(d,i);
+ const tabAt=i=>strip.querySelector('[data-pick-page="'+i+'"]');
+ function tabMarkup(d,i){
+  const selected=i===at,n=i+1,name=esc(tabName(d,i)),hint='Page '+n+' · '+name;
+  return '<div class="pageTab'+(selected?' here':'')+'" role="presentation" data-row="'+i+'"'+(items.length>1?' draggable="true"':'')+'>'+
+    '<button type="button" role="tab" data-pick-page="'+i+'" aria-selected="'+selected+'" tabindex="'+(selected?0:-1)+'" title="'+hint+'" aria-label="'+hint+'" aria-controls="scene">'+
+    '<i aria-hidden="true" class="pageMark" style="--paper:'+esc(d.bg)+';--tintPage:'+esc(d.c)+'"></i><span>'+name+'</span></button>'+
+    '<button type="button" data-page-settings="'+i+'" class="tabOptions" aria-label="Page '+n+' options" aria-haspopup="dialog" title="Page options" tabindex="'+(selected?0:-1)+'">'+icon('Ellipsis',16)+'</button></div>'
+ }
+ function reveal(){
+  const t=tabAt(at)?.parentElement;
+  if(!t)return;
+  const view=strip.getBoundingClientRect(),b=t.getBoundingClientRect();
+  if(b.left<view.left)strip.scrollLeft+=b.left-view.left-1;
+  else if(b.right>view.right)strip.scrollLeft+=b.right-view.right+1
+ }
+ function renderTabs(focus=false){
+  const list=all(),key=JSON.stringify([at,list.map((d,i)=>[tabName(d,i),d.bg,d.c])]);
+  if(rendered!==key){
+   const inside=strip.contains(document.activeElement);
+   rendered=key;
+   const scrolled=strip.scrollLeft;
+   strip.innerHTML=list.map(tabMarkup).join('');
+   strip.scrollLeft=scrolled;
+   nav.dataset.count=list.length;
+   const button=nav.querySelector('[data-action=pages]');
+   button.title='Pages ('+(at+1)+' of '+list.length+') · Page Up / Down';
+   button.setAttribute('aria-label',button.title);
+   if(inside)focus=true;
+   reveal()
+  }
+  if(focus)tabAt(at)?.focus({preventScroll:true})
+ }
+ function update(){
+  if(!scheduled)scheduled=requestAnimationFrame(()=>{
+   scheduled=0;renderTabs()
+  })
+ }
+ function thumbScale(){
+  for(const m of $$('#dialog .pageMini'))m.style.transform='scale('+(m.parentNode.clientWidth/(parseFloat(m.style.width)||1))+')'
+ }
+ function overview(){
+  if(!available())return;
+  dialog('Pages','<div class="pageStudio"><div class="pageList">'+all().map(row).join('')+
+   '<button type="button" class="pageBlank" data-action="pageAdd">'+icon('Plus',19)+'Add page</button></div>'+
+   '<p class="pageHelp">Copy signature and Preview use the active page. Save design keeps all pages.</p></div>');
+  thumbScale();
+  $('.pageRow.currentPage .pagePick')?.focus({preventScroll:true});
+  $('.pageRow.currentPage')?.scrollIntoView({block:'nearest'})
+ }
+ function buttons(b){
+  if(b.dataset.pickPage!=null){
+   const pick=Number(b.dataset.pickPage),fromTabs=!!b.closest('#pageStrip');
+   if(!fromTabs)modal.close();
+   if(pick!==at)activate(pick);
+   renderTabs(true);reveal();return true
+  }
+  if(b.dataset.pageSettings!=null){options(Number(b.dataset.pageSettings));return true}
+  if(b.dataset.pageCommand){handle(b.dataset.pageCommand);return true}
+  if(b.dataset.action==='pageAdd'&&b.closest('.pageStudio')){modal.close();add();return true}
+  if(b.dataset.sendPages!=null){sendCopies();return true}
+  return false
+ }
+ nav.addEventListener('keydown',e=>{
+  if(!e.target.matches('[role=tab]')||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||!available())return;
+  const i=Number(e.target.dataset.pickPage);
+  if(e.key==='F2'){e.preventDefault();e.stopPropagation();options(i);return}
+  const dest={Home:0,End:items.length-1,ArrowLeft:i-1,ArrowRight:i+1}[e.key];
+  if(dest==null)return;
+  e.preventDefault();e.stopPropagation();
+  if(activate(dest)){renderTabs(true);reveal()}
+ });
+ strip.addEventListener('contextmenu',e=>{
+  const row=e.target.closest('.pageTab');if(!row||!available())return;
+  e.preventDefault();options(Number(row.dataset.row))
+ });
+ strip.addEventListener('dblclick',e=>{
+  const t=e.target.closest('[data-pick-page]');if(!t||!available())return;
+  e.preventDefault();options(Number(t.dataset.pickPage))
+ });
+ nav.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey)return;
+  if(strip.scrollWidth>strip.clientWidth){
+   e.preventDefault();strip.scrollLeft+=(e.deltaX||e.deltaY)*(e.deltaMode===1?17:1)
+  }
+  e.stopPropagation()
+ },{passive:false});
+ function clearDrop(){
+  for(const el of $$('.pageDropBefore,.pageDropAfter,.pageDragging'))el.classList.remove('pageDropBefore','pageDropAfter','pageDragging');
+  dragIndex=-1
+ }
+ for(const root of [strip,modal]){
+  root.addEventListener('dragstart',e=>{
+   const grip=e.target.closest('.pageGrip,.pageTab');
+   if(!grip||items.length<2||(root===strip&&!available())||!e.dataTransfer)return;
+   const row=grip.closest('[data-row]');
+   dragIndex=Number(row.dataset.row);
+   e.dataTransfer.setData('text/plain','Page '+(dragIndex+1));
+   e.dataTransfer.effectAllowed='move';e.dataTransfer.setDragImage(row,15,16);
+   row.classList.add('pageDragging')
+  });
+  root.addEventListener('dragover',e=>{
+   if(dragIndex===-1)return;
+   e.preventDefault();e.stopPropagation();
+   for(const el of $$('.pageDropBefore,.pageDropAfter'))el.classList.remove('pageDropBefore','pageDropAfter');
+   const row=e.target.closest('[data-row]');if(!row||Number(row.dataset.row)===dragIndex)return;
+   row.classList.add(dragIndex<Number(row.dataset.row)?'pageDropAfter':'pageDropBefore')
+  });
+  root.addEventListener('drop',e=>{
+   if(dragIndex===-1)return;
+   e.preventDefault();e.stopPropagation();
+   const row=e.target.closest('[data-row]'),from=dragIndex;
+   clearDrop();if(!row)return;
+   if(root===modal)modal.close();
+   move(from,Number(row.dataset.row));
+   if(root===modal)overview()
+  });
+  root.addEventListener('dragend',clearDrop)
+ }
+ window.addEventListener('drop',e=>{
+  if(dragIndex!==-1&&!strip.contains(e.target)&&!modal.contains(e.target)){
+   e.preventDefault();e.stopPropagation();clearDrop()
+  }
+ },true);
+ window.addEventListener('resize',()=>{reveal();if(modal.open)thumbScale()});
+ modal.addEventListener('close',()=>{
+  if(modal.open)return;
+  if(modal.querySelector('.pageStudio,.pageSendBox'))modal.innerHTML='';
+  setting=null;transfer=null
+ });
+ return {activate,add,pack,file,restore,load,check,point,travel,reveal,update,buttons,available,
+  overview,copyTo,sendButton,renderTabs,canCopy:()=>sendIds().length>0,
+  get index(){return at},get count(){return items.length},get epoch(){return epoch},get revision(){return revision},
+  neighbour:step=>items[at+step]}
+})();
+// Bulk text changes are a single history step. Other layers are read for
+// their bounds only, even if they are in the same mixed selection.
+const groupTypeSize=(()=>{
+ const meter=document.createElement('canvas').getContext('2d');
+ const types=o=>['text','button'].includes(o?.type);
+ const mixed=ss=>ss.every(s=>s===ss[0])?ss[0]:'';
+ const label=ss=>mixed(ss)?ss[0]+' px':Math.min(...ss)+'–'+Math.max(...ss)+' px';
+ function field(ids){
+  const ss=ids.map(i=>D.a[i].size);
+  return '<div class="groupSize"><div class="between"><label for="selectionSizePx">Text size</label><small id="sizeSpread">'+label(ss)+'</small></div>'+
+    '<div class="typeSizeRow"><div class="stepSize">'+
+    btn('shrinkText','Minus','','Decrease selected text by 1 px')+
+    '<input id="selectionSizePx" aria-label="Selected text size in pixels" type="number" inputmode="numeric" enterkeyhint="done" min="6" max="120" step="1" placeholder="Mixed" value="'+mixed(ss)+'">'+
+    btn('growText','Plus','','Increase selected text by 1 px')+
+    '</div>'+btn('applyTypeSize','','Apply','Set one size for selected text','primary')+'</div>'+
+    '<p hidden role="status" id="sizeIssue"></p></div>'
+ }
+ function choose(){
+  panelView.show();
+  const ids=D.a.map((o,i)=>types(o)&&movable(i)?i:-1).filter(i=>i>=0);
+  if(!ids.length)return toast('Add or unlock text to resize it.');
+  hand=multiPick=mobileLayers=false;setSelection(ids);refreshSelection();
+  focusSize()
+ }
+ function focusSize(){
+  const input=$('#selectionSizePx')||$('#inspector [data-key=size]');
+  if(input){input.scrollIntoView({block:'nearest'});input.focus({preventScroll:true});input.select()}
+ }
+ function measure(o){
+  meter.font=(o.italic?'italic ':'')+(o.bold?'bold ':'')+o.size+'px '+face(o.font);
+  const lines=resolve(o.text).split('\n'),pad=o.type==='button'?14:4;
+  const width=Math.ceil(Math.max(0,...lines.map(l=>meter.measureText(l).width)))+pad+(o.kind?o.size+13:0);
+  return {width,height:Math.ceil(o.size*1.15*lines.length)+(o.type==='button'?4:3),many:lines.length>1}
+ }
+ function natural(orig,size,others){
+  const o={...orig,size};
+  if(size===orig.size)return o;
+  const dims=measure(o),button=o.type==='button';
+  const align=!button&&o.align==='right'?1:!button&&o.align==='center'?.5:0;
+  const anchor=orig.x+orig.w*align;
+  // A neighbouring column bounds new lines. Intentional overlaps such as
+  // type over a picture or background remain untouched.
+  let start=0,end=D.w;
+  for(const other of others){
+   if(other===orig||other.y>=orig.y+orig.h||other.y+other.h<=orig.y)continue;
+   if(other.x>=orig.x+orig.w)end=Math.min(end,Math.max(orig.x+orig.w,other.x-3));
+   if(other.x+other.w<=orig.x)start=Math.max(start,Math.min(orig.x,other.x+other.w+3))
+  }
+  const room=Math.max(1,Math.floor(align===1?anchor-start:align===.5?Math.min(anchor-start,end-anchor)*2:end-anchor));
+  if(button){
+   o.w=Math.min(D.w,Math.max(o.w,dims.width));o.h=Math.max(o.h,dims.height);
+   o.x=Math.min(o.x,D.w-o.w);
+   if(dims.width>D.w)throw Error('Widen the card to fit this button at '+size+' px.');
+   return o
+  }
+  const fixed=isParagraph(o)||o.manual||o.flowText;
+  if(!fixed){
+   o.w=Math.min(dims.width,room);o.x=clamp(anchor-o.w*align,0,D.w-o.w)
+  }
+  if(fixed||dims.width>room||dims.many){
+   if(o.paragraph===false&&dims.width>o.w)throw Error('Turn on Auto wrap or widen the text box first.');
+   if(o.w<Math.ceil(o.size*.6)+(o.kind?o.size+13:0))throw Error('Widen the text box to fit '+size+' px.');
+   if(!isParagraph(o))turnedIntoParagraph(o);
+   const layout=paragraphLayout(o);
+   o.h=Math.max(Math.ceil(layout.height),Math.round(o.minTextH||0),1);
+   if(layout.lines.some(l=>l.width>o.w-(o.kind?o.size+13:0)+1))throw Error('Widen a text box to fit '+size+' px.')
+  }else{
+   o.h=dims.height;
+
+  }
+  return o
+ }
+ function calculate(ids,size,by){
+  const others=D.a.filter(o=>visible(o)&&!o.cardBackground);
+  const rows=ids.map(i=>({i,base:D.a[i],next:natural(D.a[i],by?clamp(D.a[i].size+by,Math.min(6,D.a[i].size),120):size,others)}));
+  rows.sort((a,b)=>a.base.y-b.base.y||a.base.x-b.base.x);
+  const fixed=others.filter(o=>!rows.some(r=>r.base===o));
+  let height=D.h;
+  for(let k=0;k<rows.length;k++){
+   const {next,base}=rows[k];
+   for(let t=0;t<k;t++){
+    const up=rows[t];
+    if(up.base.y+up.base.h<=base.y+1&&next.x+next.w>up.next.x&&next.x<up.next.x+up.next.w){
+     const gap=clamp(base.y-up.base.y-up.base.h,0,4);
+     next.y=Math.max(next.y,up.next.y+up.next.h+gap)
+    }
+   }
+   // Avoid hiding an unselected contact line or a button under enlarged type.
+   // Images and shapes are valid intentionally layered backgrounds.
+   for(const s of fixed){
+    if(!types(s)||overlap(base,s)||!overlap(next,s))continue;
+    if(s.y>=base.y+base.h&&s.y-next.h>=0&&s.y-next.h>=base.y-3){
+     const moved={...next,y:s.y-next.h};
+     if(rows.slice(0,k).every(r=>!overlap(moved,r.next)||overlap(base,r.base)))next.y=moved.y
+    }
+   }
+   // A wider button may now extend into the column beside it. Only
+   // resolve new collisions, preserving deliberately layered artwork.
+   const obstacles=rows.slice(0,k).filter(r=>!overlap(base,r.base)).map(r=>r.next);
+   for(const s of fixed)if((types(s)||(isDivider(s)&&s.w>s.h))&&!overlap(base,s))obstacles.push(s);
+   for(const s of obstacles.sort((a,b)=>a.y-b.y)){
+    if(overlap(next,s))next.y=s.y+s.h+4
+   }
+   const bottom=next.y+next.h;
+   if(bottom>1600)throw Error('Use a smaller size or widen the text boxes.');
+   if(bottom>D.h)height=Math.max(height,Math.min(1600,bottom+12))
+  }
+  return {rows,height}
+ }
+ function apply(by=0){
+  const input=$('#selectionSizePx'),ids=selectedTypeIds(),message=$('#sizeIssue');
+  if(!input||!multiple()||!ids.length||drag||gridDraft||$('#dialog').open||sampler)return;
+  const size=input.valueAsNumber;
+  const warn=note=>{input.setAttribute('aria-invalid','true');message.textContent=note;message.hidden=false;input.focus({preventScroll:true})};
+  if(!by&&(!Number.isInteger(size)||size<6||size>120))return warn('Enter a whole number from 6 to 120 px.');
+  let plan;
+  try{plan=calculate(ids,size,by)}catch(e){return warn(e.message)}
+  if(plan.rows.every(r=>r.base.size===r.next.size)){
+   message.textContent=by?'Size limit reached.':'This size is already applied.';message.hidden=false;return
+  }
+  const focus=by>0?'growText':by?'shrinkText':'applyTypeSize';
+  const hadFocus=$('#inspector')?.contains(document.activeElement);
+  D.h=plan.height;
+  for(const r of plan.rows)D.a[r.i]=r.next;
+  commit(by?'type-step:'+ids.join(','):'');refreshSelection(true);
+  $('#selectionNote').textContent='Text size changed for '+ids.length+' layers. '+label(ids.map(i=>D.a[i].size));
+  if(hadFocus)$('#inspector [data-action="'+focus+'"]')?.focus({preventScroll:true})
+ }
+ function handle(a,e){
+  if(a==='showType'){mobileLayers=false;refreshSelection();focusSize();return true}
+  if(a==='chooseType'){choose();return true}
+  if(!['applyTypeSize','growText','shrinkText'].includes(a))return false;
+  apply(a==='applyTypeSize'?0:(a==='growText'?1:-1)*(e?.shiftKey?5:1));return true
+ }
+ $('#inspector').addEventListener('keydown',e=>{
+  if(e.target.id!=='selectionSizePx'||e.isComposing)return;
+  if(e.key==='Enter'){e.preventDefault();e.stopPropagation();apply()}
+  else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();e.target.value=mixed(selectedTypeIds().map(i=>D.a[i].size));$('#sizeIssue').hidden=true;e.target.removeAttribute('aria-invalid');e.target.blur()}
+  else if((e.key==='ArrowUp'||e.key==='ArrowDown')&&e.target.value===''){
+   e.preventDefault();apply((e.key==='ArrowUp'?1:-1)*(e.shiftKey?5:1))
+  }
+ });
+ $('#inspector').addEventListener('input',e=>{
+  if(e.target.id!=='selectionSizePx')return;
+  e.target.removeAttribute('aria-invalid');$('#sizeIssue').hidden=true
+ });
+ function handles(outline){
+  if(!multiple()||gridDraft||hand||sampler||selectedTypeIds().length!==movableIds().length)return;
+  for(const edge of ['nw','ne','sw','se']){
+   const h=document.createElement('span');h.dataset.typeCorner=edge;
+   h.className='typeCorner';h.title='Drag to scale selected text';
+   outline.append(h)
+  }
+ }
+ function begin(el,e,start){
+  const ids=selectedTypeIds();
+  if(ids.length<2||ids.length!==movableIds().length||e.button!==0)return;
+  const box=rectBounds(selectionRects(ids)),corner=el.dataset.typeCorner,west=corner.includes('w'),north=corner.includes('n');
+  const ax=box.x+(west?box.w:0),ay=box.y+(north?box.h:0);
+  let max=Math.min((west?ax:D.w-ax)/box.w,(north?ay:D.h-ay)/box.h),min=0;
+  const source=ids.map(i=>{
+   const o=D.a[i];
+   max=Math.min(max,Math.max(1,120/o.size));min=Math.max(min,Math.min(1,6/o.size));
+   return {i,o}
+  });
+  captureScene(e);window.lastTap=0;
+  drag={typeScale:true,start,pointer:e.pointerId,box,ax,ay,min,max,west,north,source,z:scale};
+  $('#workspace').classList.add('scalingType')
+ }
+ function preview(d,e){
+  const {box,ax,ay,source,z}=d;
+  const dx=(e.clientX-d.start.x)*(d.west?-1:1)/z,dy=(e.clientY-d.start.y)*(d.north?-1:1)/z;
+  const f=Math.max(d.min,Math.min(d.max,1+(dx*box.w+dy*box.h)/(box.w*box.w+box.h*box.h)));
+  const round=n=>Math.round(n*f);
+  d.plan=source.map(({i,o})=>{
+   if(Math.abs(f-1)<.0001)return {i,r:{...o}};
+   const r={...o,x:ax+round(o.x-ax),y:ay+round(o.y-ay),w:Math.max(1,round(o.w)),h:Math.max(1,round(o.h)),size:clamp(o.size*f,Math.min(o.size,6),Math.max(o.size,120))};
+   if(o.tracking!=null)r.tracking=Math.max(-2,Math.min(12,Math.round(o.tracking*f*100)/100));
+   if(o.minTextH!=null)r.minTextH=clamp(o.minTextH*f,0,1600);
+   if(o.paragraphGap!=null)r.paragraphGap=clamp(o.paragraphGap*f,0,60);
+   const m=measure(r);
+   if(!isParagraph(r)&&!o.manual){
+    if(m.width>r.w&&m.width<=D.w)r.w=m.width;
+    r.h=Math.max(r.h,m.height)
+   }else if(isParagraph(r)){
+    r.h=Math.min(D.h,Math.max(1,Math.ceil(paragraphLayout(r).height),r.minTextH||0))
+   }
+   bound(r);return {i,r}
+  });
+  // Replace only the live type nodes. Never restart a GIF during the gesture.
+  for(const {i,r} of d.plan){
+   const el=$('#board .item[data-index="'+i+'"]');if(el)el.outerHTML=markup(r,i,D.p,true)
+  }
+  const b=rectBounds(d.plan.map(x=>x.r)),outline=$('#board .selectionEdges');
+  if(outline)Object.assign(outline.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'});
+  const sizes=d.plan.map(p=>p.r.size);
+  if($('#selectionSizePx'))$('#selectionSizePx').value=mixed(sizes);
+  if($('#sizeSpread'))$('#sizeSpread').textContent=label(sizes);
+  if($('#selectionSize'))$('#selectionSize').textContent=b.w+' × '+b.h+' px';
+  if(outline)outline.dataset.scaling=Math.round(f*100)+'%'
+ }
+ function finish(d,cancel){
+  $('#workspace').classList.remove('scalingType');
+  if(!cancel&&d.moved&&d.plan){
+   for(const {i,r} of d.plan)D.a[i]=r;
+   commit()
+  }
+  refreshSelection(true)
+ }
+ return {field,handle,choose,handles,begin,preview,finish}
+})();
+
+// Native scrolling belongs to the library, properties, and open editors.
+// Only the dotted work surface uses the wheel to move the viewport.
+const workScroll=(()=>{
+ const workspace=$('#workspace'),scene=$('#scene'),frame=$('#frame');
+ let next=null,tick=0,scrollTime=0,sum=0,direction=0,blockUntil=0;
+ const cap=(n,m)=>Math.min(m,Math.max(-m,n));
+ const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function cancel(){
+  if(tick)cancelAnimationFrame(tick);
+  tick=0;next=null;sum=0;direction=0
+ }
+ function place(){
+  frame.style.transform='translate('+panX+'px,'+panY+'px)';
+  positionOnCard()
+ }
+ function boundView(x,y,ratio=scale){
+  const extent=(card,area)=>Math.max(32,Math.abs(card-area)/2+Math.min(36,area*.12));
+  return {x:cap(x,extent(D.w*ratio,scene.clientWidth)),y:cap(y,extent(D.h*ratio,scene.clientHeight))}
+ }
+ function step(){
+  tick=0;
+  if(!next||drag||inlineEditing()||D!==next.design||scale!==next.z||$('#dialog').open||sampler||onCardBusy()){next=null;return}
+  const move=(n,v)=>Math.abs(v-n)<.7||reduced()?v:n+(v-n)*.48;
+  panX=move(panX,next.x);panY=move(panY,next.y);
+  place();
+  if(panX===next.x&&panY===next.y)next=null;
+  else tick=requestAnimationFrame(step)
+ }
+ function wheelZoom(e,delta){
+  cancel();
+  const b=scene.getBoundingClientRect();
+  const x=e.clientX-(b.left+b.width/2),y=e.clientY-(b.top+b.height/2);
+  const z=Math.min(4,Math.max(Math.min(.15,scale),scale*Math.exp(Math.max(-.35,Math.min(.35,-.0018*delta)))));
+  if(z===scale)return;
+  const t=boundView(x-(x-panX)*z/scale,y-(y-panY)*z/scale,z);
+  panX=t.x;panY=t.y;zoom=z;auto=false;fit()
+ }
+ function go(sign){
+  cancel();
+  if(!pageStudio.activate(pageStudio.index+sign))return false;
+  if(!reduced()&&frame.animate){
+   const from='translateY('+(sign*26)+'px)';
+   frame.animate([{transform:from,opacity:.48},{transform:frame.style.transform,opacity:1}],{duration:160,easing:'ease-out'})
+  }
+  return true
+ }
+ function turn(dy){
+  const now=performance.now(),dir=Math.sign(dy),idle=now-scrollTime;
+  scrollTime=now;
+  if(now<blockUntil&&direction===dir&&idle<170)return;
+  if(direction!==dir||idle>270)sum=0;
+  direction=dir;
+  sum+=dy;
+  if(Math.abs(sum)<68)return;
+  sum=0;
+  if(go(dir)){direction=dir;blockUntil=now+425}
+ }
+ workspace.addEventListener('wheel',e=>{
+  if(e.defaultPrevented||drag||sampler||gridDraft||inlineEditing()||onCardBusy()||$('#dialog').open||!$('#controlsPage').hidden||
+    e.target.closest('input,textarea,select,[contenteditable="true"],#inlineEditor,#onCardTools,#alignOptions,#toolbar,#pageNav'))return;
+  const unit=e.deltaMode===1?17:e.deltaMode===2?Math.max(80,scene.clientHeight*.82):1;
+  const y=e.deltaY*unit,x=e.deltaX*unit;
+  if(!x&&!y)return;
+  e.preventDefault();
+  if(e.ctrlKey||e.metaKey)return wheelZoom(e,y||x);
+  const dx=e.shiftKey?(x||y):x,dy=e.shiftKey?0:y;
+  if(auto&&pageStudio.count>1&&Math.abs(dy)>Math.abs(dx))return turn(dy);
+  const t=boundView((next?.x??panX)-dx,(next?.y??panY)-dy);
+  next={...t,design:D,z:scale};
+  if(!tick)tick=requestAnimationFrame(step)
+ },{passive:false});
+ document.addEventListener('pointerdown',cancel,true);
+ window.addEventListener('resize',cancel);
+ document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||!['PageDown','PageUp'].includes(e.key)||pageStudio.count<2||
+    e.target.closest('input,textarea,select,[contenteditable="true"],#dialog,#controlsPage')||!pageStudio.available())return;
+  e.preventDefault();go(e.key==='PageDown'?1:-1)
+ });
+ function constrain(){
+  const t=boundView(panX,panY);panX=t.x;panY=t.y
+ }
+ return {cancel,go,constrain}
+})();
+
+// Collapse the lower editor on small screens, or both side panels on desktop.
+// The panels stay mounted, preserving scroll position, selections and inputs.
+const panelView=(()=>{
+ const main=$('main'),button=$('#foldPanels'),copy=$('#copy');
+ const open=()=>!main.classList.contains('panelsClosed');
+ let reset=0;
+ const fullCopy=copy.innerHTML;
+ function describe(){
+  const expanded=open(),phone=innerWidth<=660;
+  const caption=(expanded?'Minimize':'Show')+(phone?' panel':' panels');
+  button.title=caption;
+  button.setAttribute('aria-label',caption);
+  button.setAttribute('aria-expanded',String(expanded));
+  button.innerHTML=icon('ChevronDown',17);
+  button.classList.toggle('expand',!expanded)
+ }
+ function set(visible){
+  if(open()===visible||drag||sampler||inlineEditing()||gridDraft)return;
+  main.classList.toggle('panelsClosed',!visible);
+  describe();syncPanelLayout();workScroll.cancel();fit();drawSelection();pageStudio.reveal();
+  if(!visible&&innerWidth<=660)main.scrollTop=0
+ }
+ function copied(){
+  clearTimeout(reset);
+  copy.classList.add('copied');
+  copy.innerHTML=icon('Check',17)+'Copied';
+  $('#selectionNote').textContent='Signature copied';
+  reset=setTimeout(()=>{copy.classList.remove('copied');copy.innerHTML=fullCopy},2000)
+ }
+ button.addEventListener('click',e=>{e.stopPropagation();set(!open())});
+ window.addEventListener('resize',describe);
+ describe();
+ return {show:()=>set(true),copied,open}
+})();
+// Details owns one value for each field on this page. A reusable field
+// can appear more than once. An unplaced value gets one layer on first edit.
+const detailStudio=(()=>{
+ const networks={linkedin:'Linkedin',instagram:'Instagram',xbrand:'Xbrand',facebook:'Facebook'};
+ const token=k=>'{{'+k+'}}',label=k=>fields[k]||k.replaceAll('_',' ');
+ const contacts=['phone','email','web','address'];
+ const personal=['name','role','company'];
+ const standard=[...personal,...contacts,...Object.keys(networks),'book','photo'];
+ const refers=(o,k)=>k==='photo'?o.type==='image'&&o.src===token(k):
+  networks[k]?o.type==='social'&&o.link===token(k):
+  k==='book'?o.type==='button'&&o.link===token(k):
+  o.type==='text'&&o.text.includes(token(k));
+ const direct=k=>networks[k]?D.a.find(o=>o.type==='social'&&o.kind===networks[k]&&!o.link.includes('{{')&&!o.lock):null;
+ const layers=k=>D.a.filter(o=>refers(o,k));
+ const literal=k=>!networks[k]&&k!=='book'&&k!=='photo'&&D.p[k]?.trim()?
+  D.a.find(o=>o.type==='text'&&!o.lock&&o.text.trim()===D.p[k].trim()&&!o.text.includes('{{')):null;
+ function matching(k){
+  const all=layers(k);
+  if(!all.length){const fallback=direct(k)||literal(k);if(fallback)all.push(fallback)}
+  return all
+ }
+ const placed=k=>matching(k).some(o=>visible(o)&&(k==='photo'?!!resolve(o.src):o===direct(k)||!!D.p[k]?.trim()));
+ const held=k=>D.parked&&Object.hasOwn(D.parked,k)&&typeof D.parked[k]==='string'?D.parked[k]:'';
+ function value(k){
+  const bound=layers(k);
+  if(!bound.length&&direct(k))return direct(k).link;
+  if(!bound.length&&!literal(k)&&profile[k]===D.p[k]&&!held(k))return '';
+  return D.p[k]||held(k)||''
+ }
+ const action=(k,on)=>on?'Remove '+label(k)+' from card':'Add '+label(k)+' to card';
+ function toggleField(k){
+  const on=placed(k),hint=esc(action(k,on));
+  return '<button type="button" class="detailSwitch" aria-pressed="'+on+'" data-detail-toggle="'+esc(k)+'" aria-label="'+hint+'" title="'+hint+'">'+icon(on?'Minus':'Plus',16)+'</button>'
+ }
+ function row(k){
+  const val=value(k),text=esc(label(k)),name=esc(k);
+  const box=k==='address'||/\r|\n/.test(val)?
+   '<textarea id="detail-'+name+'" rows="2" data-key="p.'+name+'" placeholder="Type to add">'+esc(val)+'</textarea>':
+   '<input id="detail-'+name+'" type="text" autocomplete="off" data-key="p.'+name+'" value="'+esc(val)+'" placeholder="'+(networks[k]||k==='book'?'https://…':'Type to add')+'">';
+  return '<div class="detailRow"><label for="detail-'+name+'">'+text+'</label><div class="detailLine">'+box+toggleField(k)+'</div></div>'
+ }
+ const rows=keys=>keys.filter(k=>Object.hasOwn(D.p,k)).map(row).join('');
+ function panel(){
+  const custom=Object.keys(D.p).filter(k=>!standard.includes(k));
+  const primary=new Set(Object.keys(networks).filter(k=>!layers(k).length).map(direct).filter(Boolean));
+  const extra=D.a.map((o,i)=>{
+   if(o.type!=='social'||primary.has(o)||o.lock||/^{{\w+}}$/.test(o.link))return '';
+   const hint=esc((o.hide?'Show ':'Remove ')+socialTitle(o)+(o.hide?' on card':' from card'));
+   return '<div class="detailRow"><label for="manual-'+i+'">'+esc(socialTitle(o))+'</label><div class="detailLine">'+
+   '<input id="manual-'+i+'" type="url" data-placed-social="'+i+'" placeholder="https://…" value="'+esc(o.link)+'">'+
+   '<button class="detailSwitch" data-action="hide'+i+'" aria-pressed="'+(!o.hide)+'" title="'+hint+'" aria-label="'+hint+'">'+icon(o.hide?'Plus':'Minus',16)+'</button></div></div>'
+  }).join('');
+  return '<div class="detailPanel"><p>Type to add a detail. Use − to hide it and + to bring it back.</p>'+
+   '<div class="detailPhoto"><button class="border" data-action="portrait" type="button">'+icon('Camera',16)+(placed('photo')?'Change portrait':'Add portrait')+'</button>'+
+   (matching('photo').length?toggleField('photo'):'')+'</div>'+
+   rows(personal)+'<div class="detailGroup"><h3>Contact</h3>'+rows(contacts)+'</div>'+
+   '<div class="detailGroup"><h3>Links</h3>'+rows(['book',...Object.keys(networks)])+extra+'</div>'+
+   '<div class="detailGroup">'+(custom.length?'<h3>Other details</h3>'+rows(custom):'')+
+   btn('newfield','Plus','Add custom detail','Add custom detail','border block')+'</div></div>'
+ }
+ function updateToggle(k){
+  const sw=$('#library [data-detail-toggle="'+k+'"]');
+  if(sw&&sw.getAttribute('aria-pressed')!==String(placed(k)))sw.outerHTML=toggleField(k)
+ }
+ function rememberValue(k,v){
+  if(v){if(!D.parked)D.parked={};D.parked[k]=v}
+  else if(D.parked){delete D.parked[k];if(!Object.keys(D.parked).length)delete D.parked}
+ }
+ const foreground=o=>!o.cardBackground&&visible(o)&&!((o.type==='shape'||o.type==='image')&&o.x===0&&o.y===0&&o.w>=D.w&&o.h>=D.h);
+ function makeText(k){
+  const other=D.a.filter(foreground);
+  const related=other.filter(o=>o.type==='text'&&!o.hide);
+  const name=k==='name',isContact=contacts.includes(k);
+  const example=related.find(o=>isContact&&o.kind)||related.find(o=>!o.bold)||related[0];
+  const margin=Math.min(18,Math.floor(D.w*.06));
+  let x=example&&example.align==='left'&&D.w-example.x>Math.min(165,D.w*.45)?example.x:margin;
+  let w=Math.max(1,D.w-x-margin);
+  const color=example?.color||networkTextColor(D.bg);
+  const o=isContact?contact(k,x,0,w,D.c,color):txt(token(k),x,0,w,24,name?26:15,color,name);
+  if(example){
+   o.font=example.font;
+   if(!name)o.size=clamp(example.size,11,18);
+   if(o.kind&&example.accent)o.accent=example.accent
+  }
+  if(example?.align==='center'){o.align='center';o.x=margin;o.w=D.w-margin*2}
+  o.manual=true;o.paragraph=true;o.autoDetail=k;
+  const body=related.filter(t=>t.x+t.w>o.x&&t.x<o.x+o.w);
+  let y=Math.max(14,...body.map(t=>t.y+t.h+7));
+  const height=Math.max(Math.ceil(paragraphLayout(o).height),Math.ceil(1.15*o.size));
+  o.h=height;
+  for(const item of other.slice().sort((a,b)=>a.y-b.y)){
+   if(item.x>=o.x+o.w||item.x+item.w<=o.x||y>=item.y+item.h+6||item.y>=y+height+5)continue;
+   y=item.y+item.h+7
+  }
+  if(y+height>1600)return;
+  o.y=y;
+  if(y+height>D.h-6)D.h=Math.min(1600,y+height+14);
+  return o
+ }
+ function mount(k){
+  if(D.a.length>=500)return false;
+  let o;
+  if(networks[k]){
+   o=newNetwork(networks[k]);o.link=token(k);
+   if(!placeSocialInRow(o)&&!placeInOpenSpace(o))return false
+  }else if(k==='book'){
+   o=cta(0,0,Math.min(150,D.w),38,D.c);
+   if(!placeInOpenSpace(o))return false
+  }else if(k==='photo'){
+   o=pic(0,0,Math.min(96,D.w,D.h));
+   if(!placeInOpenSpace(o))return false
+  }else o=makeText(k);
+  if(!o)return false;
+  D.a.push(o);return true
+ }
+ function linkExisting(k,old){
+  if(layers(k).length)return;
+  const social=direct(k);
+  if(social){social.link=token(k);return}
+  const text=literal(k);
+  if(!text)return;
+  text.text=token(k);
+  const prefix=({email:'mailto:',phone:'tel:'})[k]||'';
+  if(text.link===old||text.link===prefix+old||(!text.link&&contacts.includes(k)&&k!=='address'))text.link=prefix+token(k)
+ }
+ function setValue(k,v,{park=false,show=true}={}){
+  if(!Object.hasOwn(D.p,k))return;
+  const old=D.p[k];linkExisting(k,old);
+  rememberValue(k,park?old:'');
+  D.p[k]=String(v);
+  const all=layers(k),present=!!v.trim();
+  for(const o of all){
+   if(present&&show&&(o.detailHidden===k||all.every(b=>b.hide)&&!o.lock)){o.hide=false;delete o.detailHidden}
+   if(k==='book'&&!present&&!o.hide){o.detailHidden=k;o.hide=true}
+  }
+  if(present&&show&&!all.length){
+   if(!mount(k))toast('There’s no room for this detail. Resize the card or remove an element.')
+  }
+ }
+ // Preserve manual arrangements. Give new lines the same space as the column
+ // above, then move only content that an expanding row would actually cover.
+ function layout(before){
+  if(D.t===0&&D.a.filter(o=>!o.cardBackground&&o.type!=='social').length===7&&!D.a.some(o=>o.autoDetail)){
+   fitDetails();
+   if(D.flowAt)return
+  }
+  const frozen=new Map(before.map(o=>[o.layer,o]));
+  const visibleLayers=D.a.filter(foreground);
+  const rows=visibleLayers.filter(o=>o.type==='text'&&!o.lock).sort((a,b)=>a.y-b.y);
+  for(const o of rows){
+   const old=frozen.get(o);
+   if(!old||old.text===resolve(o.text))continue;
+   let end=D.w;
+   for(const f of before)if(f.layer!==o&&f.x>=old.x+old.w-1&&f.y<old.y+old.h&&f.y+f.h>old.y)
+    end=Math.min(end,Math.max(old.x+old.w,f.x-6));
+   if(isParagraph(o)){
+    o.h=Math.max(1,Math.ceil(paragraphLayout(o).height),Math.round(o.minTextH||0))
+   }else{
+    tighten(o);
+    if(!o.manual&&o.x+o.w>end&&old.x<end){
+     o.x=old.x;o.w=end-old.x;
+     turnedIntoParagraph(o);o.h=Math.max(1,Math.ceil(paragraphLayout(o).height))
+    }
+   }
+   if(o.h>old.h)o.y=old.y
+  }
+  const placed=[];
+  for(const o of visibleLayers.slice().sort((a,b)=>a.y-b.y)){
+   const old=frozen.get(o);
+   if(old&&!o.lock&&(o.type!=='shape'||(isDivider(o)&&o.w>o.h))){
+    for(const b of placed){
+     const above=frozen.get(b);
+     if(!above||above.y+above.h>old.y+1||b.x+b.w<=o.x||b.x>=o.x+o.w||b.y+b.h<=o.y)continue;
+     o.y=Math.max(o.y,b.y+b.h+Math.min(6,Math.max(0,old.y-above.y-above.h)))
+    }
+   }
+   if(o.y+o.h>D.h)D.h=Math.min(1600,o.y+o.h+12);
+   if(o.y+o.h>1600){o.y=Math.max(0,1600-o.h);o.h=Math.min(o.h,1600);warnTextLimit(o)}
+   placed.push(o)
+  }
+ }
+ const geometry=()=>D.a.filter(foreground).map(layer=>({layer,x:layer.x,y:layer.y,w:layer.w,h:layer.h,text:resolve(layer.text)}));
+ function apply(k,v,element,park=false){
+  const before=geometry();
+  setValue(k,v,{park});layout(before);
+  if(selected()&&!visible(selected())){clearSelection();tools();inspector()}
+  if(multiple())pruneSelection();
+  commit(element?'detail:'+k:'');draw();
+  if(element){
+   updateToggle(k);
+   for(const field of $$('#inspector [data-key="p.'+k+'"]'))field.value=v;
+   const h=$('#inspector [data-key=height]');if(h)h.value=D.h
+  }else render()
+ }
+ function toggle(k,button){
+  const on=placed(k);
+  if(k==='photo'){
+   const images=matching(k);
+   if(!images.length)return act('portrait');
+   for(const image of images)image.hide=on;
+   if(on&&images.includes(selected()))clearSelection();
+   commit();render()
+  }else{
+   const el=$('#library [data-key="p.'+k+'"]');
+   if(!el)return;
+   if(!on&&!el.value.trim()){
+    el.focus();el.placeholder='Type to add';
+    $('#selectionNote').textContent='Enter '+label(k)+' to add it to the card.';
+    return
+   }
+   apply(k,on?'':el.value,null,on)
+  }
+  const next=$('#library [data-detail-toggle="'+k+'"]');
+  next?.focus({preventScroll:true});
+  $('#selectionNote').textContent=label(k)+(on?' removed from card.':' added to card.')
+ }
+ function portrait(){
+  const portrait=matching('photo')[0];
+  if(portrait){portrait.hide=false;return portrait}
+  return mount('photo')?D.a.at(-1):null
+ }
+ function textEditor(o,field){
+  const keys=[...new Set([...o.text.matchAll(/\{\{(\w+)\}\}/g)].map(m=>m[1]).filter(k=>Object.hasOwn(D.p,k)&&k!=='photo'))];
+  const attached=keys.length>0;
+  return (attached?keys.map(k=>input(label(k),'p.'+k,D.p[k])).join(''):'')+
+   (attached?'<details class="extraExports"><summary>Linked text</summary>':'')+
+   '<label class="editContent">'+(attached?'Text pattern':'Content')+'<textarea rows="2" data-key="text" spellcheck="true">'+esc(o.text)+'</textarea></label>'+
+   (!attached?'<details class="extraExports"><summary>Insert a detail</summary>':'')+
+   '<p class="detailHelp">Linked details follow your entries in Details.</p><label>Add to text<select data-key="insert"><option value="">Choose a detail</option>'+
+   Object.keys(D.p).filter(k=>k!=='photo').map(k=>'<option value="'+esc(k)+'">'+esc(label(k))+'</option>').join('')+'</select></label></details>'
+ }
+ function mirror(k,v){
+  if(!/^\w+$/.test(k))return;
+  rememberValue(k,'');
+  const input=$('#library [data-key="p.'+k+'"]');
+  if(input&&input!==document.activeElement)input.value=v;
+  updateToggle(k)
+ }
+ return {panel,apply,setValue,portrait,toggle,textEditor,value,placed,geometry,layout,mirror}
+})();
 setupControlsGuide();setupPicker();setupLogos();setupSocial();setupArrange();setupFonts();setupParagraphControls();setupInlineEdit();setupDividers();setupOnCard();setupMotion();init();showGuideRoute();</script></body></html>
 
 <!--
