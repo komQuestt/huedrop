@@ -2178,7 +2178,8 @@ function markup(o,i,p=D.p,active=false){
  const style='left:'+o.x+'px;top:'+o.y+'px;width:'+o.w+'px;height:'+o.h+'px;font-family:'+face(o.font)+';font-size:'+o.size+'px;line-height:1.15;color:'+o.color+';font-weight:'+(o.bold?700:400)+';font-style:'+(o.italic?'italic':'normal')+';text-decoration:'+(o.underline?'underline':'none')+';text-align:'+(o.align==='force'?'justify':o.align)+';border-radius:'+cssRadius(o)+';justify-content:center;background:'+(o.type=='text'&&!o.textFill||o.type==='social'&&o.transparentBg?'transparent':o.type=='image'?(safeSrc(resolve(o.src,p))?(o.matte?o.bg:'transparent'):'#e7ebf2'):o.bg);
  return '<div data-index="'+i+'" '+(active&&!o.lock&&o.type==='text'?'title="Double-click to edit text" ':'')+'class="item '+(active?'sel ':'')+(o.lock?'locked':'')+dividerClass(o)+(o.cardBackground?' cardBackground':'')+'" style="'+esc(style)+'">'+content(o,p)+(active&&!o.lock&&!multiple()?isDivider(o)?dividerHandles(o):[[0,0],[1,0],[1,1],[0,1],[.5,0],[1,.5],[.5,1],[0,.5]].map(([x,y])=>'<span class="handle" data-handle="'+x+','+y+'" style="left:'+x*100+'%;top:'+y*100+'%;cursor:'+(x==.5?'ns':y==.5?'ew':x==y?'nwse':'nesw')+'-resize"></span>').join(''):'')+'</div>';
 }
-function fit(){
+function canvasFitScale(rect){const phone=innerWidth<=660;return Math.max(.04,Math.min(1,(rect.width-(phone?34:54))/D.w,Math.max(48,rect.height-12)/D.h));}
+function fit(source){
  const scene=$('#scene'), workspace=$('#workspace'), bar=$('#toolbar'), foot=$('#footer');
  const phone=innerWidth<=660;
  // Fit between the tools and zoom controls. Pan and manual zoom retain their own offsets.
@@ -2186,13 +2187,18 @@ function fit(){
  const below=workspace.clientHeight-foot.offsetTop+(phone?12:16)+(parseFloat(workspace.style.getPropertyValue('--on-card-strip'))||0);
  scene.style.top=above+'px'; scene.style.bottom=below+'px';
  const rect=scene.getBoundingClientRect();
- if(auto)zoom=Math.max(.04,Math.min(1,(rect.width-(phone?34:54))/D.w,Math.max(48,rect.height-12)/D.h));
+ if(auto)zoom=canvasFitScale(rect);
  scale=zoom;dividerScale(scale);
  if(!drag)workScroll.constrain();
+ $('#board').style.setProperty('--ui-scale',String(1/scale));
  Object.assign($('#frame').style,{width:D.w*scale+'px',height:D.h*scale+'px',transform:'translate('+panX+'px,'+panY+'px)'});
  Object.assign($('#board').style,{width:D.w+'px',height:D.h+'px',background:D.bg,transform:'scale('+scale+')'});
  $('#cardChip').style.background=D.bg;$('#dimensions').textContent=D.w+' × '+D.h+' px';
  gripSpacing(D.w*scale,D.h*scale);
+ if(source==='wheel'){
+  const percent=$('#zoom .percent');
+  if(percent){percent.textContent=Math.round(scale*100)+'%';positionOnCard();return}
+ }
  $('#zoom').innerHTML=btn('out','Minus','','Zoom out')+btn('actual','',Math.round(scale*100)+'%','Actual size','percent')+btn('in','Plus','','Zoom in')+'<i></i>'+btn('fit','Scan','','Fit canvas');
  $$('.mini').forEach(m=>m.style.transform='scale('+(m.parentNode.clientWidth/(parseFloat(m.style.width)||500))+')');
  positionOnCard();
@@ -2656,7 +2662,7 @@ function act(a){
  else if(['replace','upload','portrait'].includes(a)){replaceIndex=a=='upload'?null:a=='portrait'?'profile':sel;return $('#imageFile').click()}
  else if(a=='remote'){let s=$('[data-key=remote]').value;if(!/^https?:\/\//i.test(s))return toast('Enter a full image URL beginning with https://');uploads.push(s);library();return add('image',null,null,s)}
  else if(['text','image','shape','line'].includes(a))return add(a);
- else if(a=='shortcuts')return dialog('Keyboard shortcuts',[['Find a tool','/'],['Scale the card','Drag a corner'],['Resize the card','Drag a side'],['Pick a color','I'],['Select and move','V'],['Select multiple','Shift or Ctrl / ⌘ + click'],['Box select','Drag across the canvas'],['Select all unlocked','Ctrl / ⌘ + A'],['Constrain movement','Shift + drag'],['Ignore snapping','Alt + drag'],['Pan','Scroll or hold Space'],['Pan sideways','Shift + wheel'],['Zoom','Ctrl / ⌘ + wheel'],['Change page','Page Up / Down'],['Focused page tab','← / → · Home / End'],['Add text','T'],['Edit on card','Enter or F2'],['Finish editing','Ctrl / ⌘ + Enter'],['Move selection','Arrow keys'],['Move by 10 pixels','Shift + arrow keys'],['Duplicate','Ctrl / ⌘ + D'],['Undo / redo','Ctrl / ⌘ + Z / Shift + Z'],['Delete','Delete or Backspace'],['Deselect','Esc']].map(([s,k])=>'<section class="between">'+s+'<b>'+k+'</b></section>').join(''));
+ else if(a=='shortcuts')return dialog('Keyboard shortcuts',[['Find a tool','/'],['Scale the card','Drag a corner'],['Resize the card','Drag a side'],['Pick a color','I'],['Select and move','V'],['Select multiple','Shift or Ctrl / ⌘ + click'],['Box select','Drag across the canvas'],['Select all unlocked','Ctrl / ⌘ + A'],['Constrain movement','Shift + drag'],['Ignore snapping','Alt + drag'],['Zoom at pointer','Mouse wheel'],['Pan','H or Space + drag'],['Pan vertically','Alt + wheel'],['Pan sideways','Shift + wheel'],['Change page','Page Up / Down'],['Focused page tab','← / → · Home / End'],['Add text','T'],['Edit on card','Enter or F2'],['Finish editing','Ctrl / ⌘ + Enter'],['Move selection','Arrow keys'],['Move by 10 pixels','Shift + arrow keys'],['Duplicate','Ctrl / ⌘ + D'],['Undo / redo','Ctrl / ⌘ + Z / Shift + Z'],['Delete','Delete or Backspace'],['Deselect','Esc']].map(([s,k])=>'<section class="between">'+s+'<b>'+k+'</b></section>').join(''));
  else if(a=='open')return $('#openFile').click();
  else if(a=='save'){if($('#dialog').open&&$('#dialog [data-action=save]'))$('#dialog').close();return download(new Blob([JSON.stringify(pageStudio.file())],{type:'application/json'}),'json')}
  else if(['copyimage','preview','html','source','copy','plain','png','confirmcopy','draft'].includes(a))return output(a);
@@ -8222,13 +8228,12 @@ const guideSections=[
   ['Grid3x3','Show grid','Display a 10 px grid for visual reference. This overlay is separate from Snap to guides and Align to a grid. Neither grid lines nor selection marks appear in email.'],
   ['RectangleHorizontal','Resize the card','Press Esc or tap an empty spot to show the handles. Drag a side to add or remove space. Corners scale the design, including text. Hold Shift at a corner for free sizing. The background follows the card. Press Esc during a drag to cancel or undo after release.'],
   ['Ruler','Exact card size','Click the dimensions above the card or open Tools → Resize card. Enter W and H in pixels. The card fits its contents as you reduce space. Width ranges from 120 to 1,200 and height from 40 to 1,600.'],
-  ['Hand','Pan','Choose the hand and drag to move the view. Hold Space while dragging or drag with the middle mouse button for a temporary pan. Press V to return to the arrow.','H'],
-  ['Hand','Scroll the canvas','Roll the wheel to move vertically and hold Shift to move sideways. Hold Ctrl or ⌘ to zoom at the pointer. With Fit canvas on, scrolling moves between pages. Zoom in for free panning. Lists and text editors scroll independently.'],
-  ['ZoomIn','Zoom and fit','Use − and + at the bottom to change magnification. Click the percentage for 100%. Fit canvas recenters the card and adjusts the view to the available space.']
+  ['Hand','Pan','Drag with the hand tool or hold Alt and roll the wheel to pan vertically. Use Shift and the wheel to pan sideways. Hold Space while dragging or drag with the middle mouse button for a temporary pan. Press V to return to the arrow.','H'],
+  ['ZoomIn','Zoom and fit','Point at a detail on the card. Roll the wheel up to zoom in or down to zoom out. The point under the cursor stays in place. The − and + buttons also adjust zoom. Click the percentage for 100% or Fit canvas to recenter the card.','Mouse wheel']
  ]],
  ['pages','PageStack','Pages','Keep different signatures in one design. Preview, Copy signature and picture exports use the page on screen.',[
   ['Plus','Add or duplicate','Use + beside the tabs for a blank card at the current size. Open a tab’s menu and choose Duplicate page to carry over the artwork and contact details, then edit the copy independently.'],
-  ['PageStack','Change page','Choose a tab above the canvas or use Page Up and Page Down. On a focused tab, use the arrow keys or Home and End. Scroll over a fitted canvas to change pages.','Page Up / Down'],
+  ['PageStack','Change page','Choose a tab above the canvas or use Page Up and Page Down. On a focused tab, use the arrow keys or Home and End.','Page Up / Down'],
   ['Ellipsis','Manage pages','Use a tab’s three dots to rename, move, duplicate or delete a page. Drag tabs to reorder. Open Pages to see all thumbnails. Undo restores a deleted page.'],
   ['Copy','Copy to page','Select one or more elements and choose Copy to page in the editing panel. Pick other pages or a new page. Each copy is independent. Undo reverses the whole transfer.'],
   ['Save','Save every page','The browser saves your draft. Design → Save design and Download design include all pages. Use Design → Add design to reopen a file. Templates save and replace only the current page.']
@@ -9214,23 +9219,23 @@ const groupTypeSize=(()=>{
  return {field,handle,choose,handles,begin,preview,finish}
 })();
 
-// Native scrolling belongs to the library, properties, and open editors.
-// Only the dotted work surface uses the wheel to move the viewport.
+// Only the canvas captures the wheel. Lists, tabs, and editors keep native scrolling.
 const workScroll=(()=>{
  const workspace=$('#workspace'),scene=$('#scene'),frame=$('#frame');
- let next=null,tick=0,scrollTime=0,sum=0,direction=0,blockUntil=0;
+ let next=null,tick=0;
  const cap=(n,m)=>Math.min(m,Math.max(-m,n));
  const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  function cancel(){
   if(tick)cancelAnimationFrame(tick);
-  tick=0;next=null;sum=0;direction=0
+  tick=0;next=null
  }
  function place(){
   frame.style.transform='translate('+panX+'px,'+panY+'px)';
   positionOnCard()
  }
  function boundView(x,y,ratio=scale){
-  const extent=(card,area)=>Math.max(32,Math.abs(card-area)/2+Math.min(36,area*.12));
+  // Leave a small part of the card reachable even when zooming into empty space.
+  const extent=(card,area)=>(card+area)/2-Math.min(48,area*.18,card*.2);
   return {x:cap(x,extent(D.w*ratio,scene.clientWidth)),y:cap(y,extent(D.h*ratio,scene.clientHeight))}
  }
  function step(){
@@ -9245,11 +9250,15 @@ const workScroll=(()=>{
  function wheelZoom(e,delta){
   cancel();
   const b=scene.getBoundingClientRect();
-  const x=e.clientX-(b.left+b.width/2),y=e.clientY-(b.top+b.height/2);
-  const z=Math.min(4,Math.max(Math.min(.15,scale),scale*Math.exp(Math.max(-.35,Math.min(.35,-.0018*delta)))));
-  if(z===scale)return;
-  const t=boundView(x-(x-panX)*z/scale,y-(y-panY)*z/scale,z);
-  panX=t.x;panY=t.y;zoom=z;auto=false;fit()
+  // Multiplicative steps make opposite wheel ticks undo one another. Small
+  // trackpad deltas stay continuous. Normalize the largest OS wheel jumps.
+  const min=Math.min(.15,scale,canvasFitScale(b));
+  const z=Math.min(4,Math.max(min,scale*Math.pow(1.2,cap(-delta/100,2))));
+  if(Math.abs(z-scale)<1e-10)return;
+  const x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
+  // Scale around the document point directly under the pointer.
+  panX=x-(x-panX)*z/scale;panY=y-(y-panY)*z/scale;
+  zoom=z;auto=false;fit('wheel')
  }
  function go(sign){
   cancel();
@@ -9260,27 +9269,15 @@ const workScroll=(()=>{
   }
   return true
  }
- function turn(dy){
-  const now=performance.now(),dir=Math.sign(dy),idle=now-scrollTime;
-  scrollTime=now;
-  if(now<blockUntil&&direction===dir&&idle<170)return;
-  if(direction!==dir||idle>270)sum=0;
-  direction=dir;
-  sum+=dy;
-  if(Math.abs(sum)<68)return;
-  sum=0;
-  if(go(dir)){direction=dir;blockUntil=now+425}
- }
  workspace.addEventListener('wheel',e=>{
   if(e.defaultPrevented||drag||sampler||gridDraft||inlineEditing()||onCardBusy()||$('#dialog').open||!$('#controlsPage').hidden||
-    e.target.closest('input,textarea,select,[contenteditable="true"],#inlineEditor,#onCardTools,#alignOptions,#toolbar,#pageNav'))return;
+    e.target.closest('input,textarea,select,[contenteditable="true"],#inlineEditor,#onCardTools,#alignOptions,#toolbar,#pageNav,#footer,.caption'))return;
   const unit=e.deltaMode===1?17:e.deltaMode===2?Math.max(80,scene.clientHeight*.82):1;
   const y=e.deltaY*unit,x=e.deltaX*unit;
   if(!x&&!y)return;
   e.preventDefault();
-  if(e.ctrlKey||e.metaKey)return wheelZoom(e,y||x);
-  const dx=e.shiftKey?(x||y):x,dy=e.shiftKey?0:y;
-  if(auto&&pageStudio.count>1&&Math.abs(dy)>Math.abs(dx))return turn(dy);
+  if(e.ctrlKey||e.metaKey||(!e.altKey&&!e.shiftKey&&Math.abs(y)>=Math.abs(x)))return wheelZoom(e,y||x);
+  const dx=e.shiftKey?(x||y):x,dy=e.shiftKey||!e.altKey?0:y;
   const t=boundView((next?.x??panX)-dx,(next?.y??panY)-dy);
   next={...t,design:D,z:scale};
   if(!tick)tick=requestAnimationFrame(step)
